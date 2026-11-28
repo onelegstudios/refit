@@ -63,7 +63,7 @@ undo. `--force` skips this check and both of its halves.
 
 ## Ask
 
-Three questions, in order — and the order is the point, because each one narrows
+Four questions, in order — and the order is the point, because each one narrows
 the next:
 
 1. **Library.** Keep Flux, or replace it. See
@@ -71,10 +71,18 @@ the next:
    up for is still offered — installing it is the first thing the plan does.
 2. **Icons.** Only the sets your chosen library can resolve are offered. See
    [Icons](/docs/using-refit/guide/icons).
-3. **Tasks.** A multiselect of the tasks that fit the detected kit *and* the
+3. **Layouts.** Which of the kit's two app shells and three auth layouts the
+   application should render — one question per family, defaulting to the one it
+   renders now. See [Layouts](/docs/using-refit/guide/layouts).
+4. **Tasks.** A multiselect of the tasks that fit the detected kit *and* the
    chosen target. Only applicable tasks are listed, so you are never asked to
    pick something that would do nothing. See
    [Tasks](/docs/using-refit/guide/tasks).
+
+The layout answers come before the task list for the same reason the library
+comes before the icons: one of the cleanup tasks deletes the layouts nothing
+renders, and "nothing renders it" has to mean the shell this run is leaving
+rather than the one the kit shipped.
 
 Keeping Flux adds one question between the first two: whether to
 [add Flux Pro](/docs/using-refit/guide/libraries#flux-pro), asked only when the
@@ -147,6 +155,7 @@ php artisan refit --answers='{"icons":"lucide","tasks":["partials-to-components"
 |---|---|
 | `library` | `flux` or `sheaf`. Omitted means `flux`, which is what the kit ships. An unregistered key fails the run rather than falling back |
 | `icons` | An icon set your chosen library offers. Anything else falls back to that library's first choice |
+| `layouts` | An object keyed by layout family — `{"app":"header","auth":"split"}`. A family left out, or answered with a layout the kit does not have, keeps the one it renders now. See [Layouts](/docs/using-refit/guide/layouts) |
 | `tasks` | A list of task keys. Unknown keys are ignored — see [Tasks](/docs/using-refit/guide/tasks) for the list |
 | `flux-pro` | `true` to add [Flux Pro](/docs/using-refit/guide/libraries#flux-pro) using a licence Composer already holds, or an object with `email` and `key` for a machine where it does not. Omitted means no |
 | A task's own key | An object of that task's follow-up answers, for a task that asks any. A missing or unoffered answer falls back to the question's default; a question that takes several answers reads a list and drops the values it never offered one at a time |

@@ -48,7 +48,7 @@ for the exact wording of each failure.
 php artisan refit
 ```
 
-Refit summarises the kit it found, asks two questions, prints the plan, and waits
+Refit summarises the kit it found, asks its questions, prints the plan, and waits
 for a yes:
 
 ```
@@ -59,6 +59,10 @@ for a yes:
  ┌ The kit ships Heroicons with a few Lucide icons vendored in. What would you like? ┐
  │ › Lucide only                                                                     │
  └───────────────────────────────────────────────────────────────────────────────────┘
+
+ ┌ Which layout should the signed-in pages use? ┐
+ │ › Sidebar — navigation down the left         │
+ └──────────────────────────────────────────────┘
 
 Refit will make 34 change(s):
 
@@ -97,6 +101,8 @@ php artisan refit --dry-run
 ## Next steps
 
 - [Icons](/docs/using-refit/guide/icons) — what each of the three answers does.
+- [Layouts](/docs/using-refit/guide/layouts) — the two app shells and three auth
+  layouts the kit ships.
 - [Tasks](/docs/using-refit/guide/tasks) — the structural changes on offer.
 - [Configuration](/docs/using-refit/reference/configuration) — change the component map, the
   notes file, or the list of tasks.

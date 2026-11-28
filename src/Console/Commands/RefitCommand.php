@@ -12,6 +12,7 @@ use Onelegstudios\Refit\Contracts\Asks;
 use Onelegstudios\Refit\Contracts\Library;
 use Onelegstudios\Refit\Contracts\Task;
 use Onelegstudios\Refit\Icons\IconStrategy;
+use Onelegstudios\Refit\Layouts\LayoutChoice;
 use Onelegstudios\Refit\Libraries\Flux\Pro;
 use Onelegstudios\Refit\Libraries\FluxLibrary;
 use Onelegstudios\Refit\Plan\Actions\RunProcess;
@@ -100,6 +101,16 @@ class RefitCommand extends Command
         // Attached before the tasks are asked anything, so a task's own
         // questions can be written against the icon set the run is heading for.
         $project = $project->withIcons($strategy);
+
+        $layouts = $this->askLayouts($project, $answers);
+
+        if ($layouts instanceof LayoutChoice) {
+            // Attached for the same reason, and for one more: the cleanup task
+            // deletes the layouts nothing renders, and "nothing renders it" has
+            // to mean the shell this run is leaving rather than the one the kit
+            // shipped.
+            $project = $project->rendering($layouts);
+        }
 
         $tasks = $this->askTasks($refit, $project, $answers);
 
@@ -391,6 +402,46 @@ class RefitCommand extends Command
     }
 
     /**
+     * Which of the layouts the kit ships the application should render.
+     *
+     * Asked here rather than offered as a task, for the reason `askPro()` gives:
+     * it decides what the project *is* rather than what is done to it, and the
+     * questions after it read the answer. The kit ships two app shells and three
+     * auth layouts and renders one of each, so this is the one question whose
+     * answer is already true of the project — leaving it on the default is how
+     * you keep what you were given.
+     *
+     * `--answers` takes an object under `layouts`, keyed by family:
+     * `{"layouts": {"app": "header", "auth": "split"}}`. A family left out, or
+     * answered with a layout the kit does not have, keeps the one it renders now.
+     *
+     * @param  array<string, mixed>|null  $answers
+     */
+    private function askLayouts(Project $project, ?array $answers): ?LayoutChoice
+    {
+        $questions = LayoutChoice::questions($project);
+
+        if ($questions === []) {
+            return null;
+        }
+
+        $given = $answers === null ? null : $answers['layouts'] ?? null;
+        $given = is_array($given) ? $given : [];
+
+        $values = [];
+
+        foreach ($questions as $question) {
+            $values[$question->key] = $this->answer(
+                $question,
+                $given[$question->key] ?? null,
+                unprompted: $answers !== null,
+            );
+        }
+
+        return new LayoutChoice(new Answers($values));
+    }
+
+    /**
      * Which tasks to run, and whatever else each of them needs to know.
      *
      * @param  array<string, mixed>|null  $answers
@@ -531,6 +582,12 @@ class RefitCommand extends Command
         // the library, for the reason `askPro()` gives: this is the user's answer
         // to a question only Flux has.
         $pro?->contribute($plan, $project);
+
+        // Then the layout choice, which is the user's other answer about what the
+        // project is. It lands in the write stage either way, so where it is
+        // contributed only decides where it reads in the preview — above the
+        // migration, beside the rest of what was asked before the task list.
+        $project->layouts?->contribute($plan, $project, $report);
 
         // Migration first: the icon sweeps rewrite tags, so they have to run
         // against the ones the migration has already produced rather than the

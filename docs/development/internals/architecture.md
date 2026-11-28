@@ -35,16 +35,26 @@ not.
 which is what lets the entire package be pointed at a fixture directory during
 tests.
 
-`target` and `icons` are the two fields disk cannot answer: the library the user
-chose and what they want done about the kit's mixed icon set, attached by
-`Project::targeting()` and `Project::withIcons()` once those questions have been
-asked, in that order. `Project::upgrading()` is the third of the same kind and
-the one that overrides disk: a yes to Flux Pro marks that library's
-`LibraryInstall` as paid before the install it schedules has run, so every task
-asked afterwards is looking at the project the run will leave behind. Carrying them on the project rather than threading them
+`target`, `icons` and `layouts` are the fields disk cannot answer: the library the
+user chose, what they want done about the kit's mixed icon set, and which of the
+layouts the kit ships the application is to render — attached by
+`Project::targeting()`, `Project::withIcons()` and `Project::rendering()` once
+those questions have been asked, in that order. `Project::upgrading()` is a
+fourth of the same kind and the one that overrides disk: a yes to Flux Pro marks
+that library's `LibraryInstall` as paid before the install it schedules has run,
+so every task asked afterwards is looking at the project the run will leave
+behind. Carrying them on the project rather than threading them
 through every signature is what keeps the `Task` contract at the two arguments it
 has always had — and it is what lets a task's own follow-up question be narrowed
 to the run it is part of.
+
+`Project::renders()` is the one reader of the layout answer, and the reason it
+lives here rather than on the choice: it gives the user's answer where they gave
+one and reads the delegating layout off disk where they did not, so
+`Tasks\KeepOneLayout` plans against the shell the run ends on without having to
+know whether the question was asked. The shape of a layout family — the
+delegating layout, the folder of variants beside it, the tag each answers to —
+is `Layouts\LayoutFamily`, shared by the question, the deletions and the fold.
 
 `blades()` and `looseComponents()` are scanned live on every call, not cached.
 The plan moves and deletes files while it runs, and the reconcile pass has to see

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Onelegstudios\Refit\Tasks;
 
 use Onelegstudios\Refit\Contracts\Task;
+use Onelegstudios\Refit\Layouts\LayoutFamily;
 use Onelegstudios\Refit\Plan\Actions\ApplyLedgerRenames;
 use Onelegstudios\Refit\Plan\Actions\FlattenLayoutFamily;
 use Onelegstudios\Refit\Plan\Actions\RemoveDirectoryIfEmpty;
@@ -42,14 +43,9 @@ use Onelegstudios\Refit\Project\Project;
 final class FlattenLayouts implements Task
 {
     /**
-     * @var list<string>
-     */
-    private const array FAMILIES = ['auth', 'app'];
-
-    /**
      * @param  list<string>  $families  each the delegating layout's filename and the folder of variants beside it
      */
-    public function __construct(private readonly array $families = self::FAMILIES) {}
+    public function __construct(private readonly array $families = LayoutFamily::FAMILIES) {}
 
     public function key(): string
     {
@@ -73,8 +69,8 @@ final class FlattenLayouts implements Task
 
     public function appliesTo(Project $project): bool
     {
-        foreach ($this->families as $family) {
-            if ($this->variants($project, $family) !== []) {
+        foreach (LayoutFamily::all($this->families) as $family) {
+            if ($family->variants($project) !== []) {
                 return true;
             }
         }
@@ -87,13 +83,13 @@ final class FlattenLayouts implements Task
         $ledger = new RenameLedger;
         $flattening = false;
 
-        foreach ($this->families as $family) {
-            if ($this->variants($project, $family) === []) {
+        foreach (LayoutFamily::all($this->families) as $family) {
+            if ($family->variants($project) === []) {
                 continue;
             }
 
-            $plan->add(Stage::Reconcile, new FlattenLayoutFamily($family, $ledger));
-            $plan->add(Stage::Reconcile, new RemoveDirectoryIfEmpty($this->directory($family)));
+            $plan->add(Stage::Reconcile, new FlattenLayoutFamily($family->name, $ledger));
+            $plan->add(Stage::Reconcile, new RemoveDirectoryIfEmpty($family->directory()));
 
             $flattening = true;
         }
@@ -104,20 +100,5 @@ final class FlattenLayouts implements Task
                 'every reference to a layout that left its folder',
             ));
         }
-    }
-
-    private function directory(string $family): string
-    {
-        return sprintf('resources/views/layouts/%s', $family);
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function variants(Project $project, string $family): array
-    {
-        $matches = glob($project->path($this->directory($family)).'/*.blade.php');
-
-        return $matches === false ? [] : $matches;
     }
 }
