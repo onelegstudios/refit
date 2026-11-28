@@ -32,6 +32,59 @@ whichever [tasks](/docs/using-refit/guide/tasks) you pick.
 This is the default, and `--answers` treats a missing `library` key as Flux, so a
 payload written before this feature existed still means what it always did.
 
+### Flux Pro
+
+Staying on Flux adds one question, asked only when the project does not have the
+paid tier already:
+
+```
+ Add Flux Pro to this project?
+ A paid licence. Refit adds Flux's Composer repository and requires livewire/flux-pro.
+```
+
+Flux Pro is a licensed package in a private Composer repository, so it is never
+part of what `laravel new` installs. Answering yes puts up to three steps in the
+`Dependencies` stage, each skipped once it has been taken:
+
+| Step | When |
+|---|---|
+| `composer config --auth http-basic.composer.fluxui.dev <email> <key>` | Only when Composer does not already hold a licence for Flux's repository |
+| `composer config repositories.flux-pro composer https://composer.fluxui.dev` | Only when `composer.json` does not name the repository |
+| `composer require livewire/flux-pro` | Always |
+
+That is what `php artisan flux:activate` does, asked as part of the plan rather
+than as a command of its own. Refit runs the three commands itself because
+`flux:activate` prompts and then hands its terminal to Composer, and every step
+of a run has to be a line you can read before you agree to it.
+
+Refit asks for the email address and licence key only when Composer cannot
+already authenticate against Flux's repository — it looks in `COMPOSER_AUTH`,
+the project's `auth.json`, and Composer's own home directory, the same three
+places in the same order Composer does. If you have activated Flux before,
+anywhere on the machine, the question does not come up and the package is the
+only thing missing.
+
+The key is read with a hidden prompt and redacted everywhere refit writes the
+command down — the plan you confirm, the line echoed as it runs, and
+`REFIT-NOTES.md`:
+
+```
+run    composer config --auth http-basic.composer.fluxui.dev you@example.com ******** (Storing your Flux licence in auth.json)
+```
+
+Composer puts it in the project's `auth.json`, which the kit's `.gitignore`
+already covers.
+
+None of the three steps is required, unlike [Sheaf's install](#if-a-dependency-step-fails):
+nothing else in the plan rewrites a view onto a Pro component, so a mistyped
+licence costs you the upgrade rather than the run. The failure is reported at the
+end with the command to run by hand, and the rest of your answers are applied.
+
+Answering yes also takes
+[the `@source` cleanup](/docs/using-refit/guide/tasks#remove-the-flux-pro-source-line-from-appcss)
+off the task list, since that line stops being dead weight the moment the
+licensed stubs are on their way in.
+
 ## Sheaf UI
 
 Choosing Sheaf rewrites every view onto [Sheaf's components](https://sheafui.dev)

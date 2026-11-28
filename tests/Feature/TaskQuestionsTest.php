@@ -18,6 +18,7 @@ it('asks a chosen task its own questions, and plans with the answer', function (
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['greeting'])
         ->expectsQuestion('How should the greeting read?', 'casual')
@@ -34,6 +35,7 @@ it('asks nothing about a task the user did not pick', function (): void {
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', [])
         ->expectsOutputToContain('Nothing to do')
@@ -47,6 +49,7 @@ it('takes a question with a single option as answered', function (): void {
     // so the run only gets this far if that question was never put.
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['greeting'])
         ->expectsQuestion('How should the greeting read?', 'formal')

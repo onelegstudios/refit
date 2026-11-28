@@ -38,7 +38,10 @@ tests.
 `target` and `icons` are the two fields disk cannot answer: the library the user
 chose and what they want done about the kit's mixed icon set, attached by
 `Project::targeting()` and `Project::withIcons()` once those questions have been
-asked, in that order. Carrying them on the project rather than threading them
+asked, in that order. `Project::upgrading()` is the third of the same kind and
+the one that overrides disk: a yes to Flux Pro marks that library's
+`LibraryInstall` as paid before the install it schedules has run, so every task
+asked afterwards is looking at the project the run will leave behind. Carrying them on the project rather than threading them
 through every signature is what keeps the `Task` contract at the two arguments it
 has always had — and it is what lets a task's own follow-up question be narrowed
 to the run it is part of.
@@ -103,7 +106,7 @@ not have to know about each other:
 
 | Stage | For |
 |---|---|
-| `Dependencies` (10) | Installing what the plan is about to rewrite onto, before anything reads it. The one stage where a failure aborts the run rather than being noted — it is first, so nothing has changed yet |
+| `Dependencies` (10) | Installing what the plan is about to rewrite onto, before anything reads it. The only stage that can abort the run rather than note a failure, for the steps that are `required` — it is first, so nothing has changed yet |
 | `Write` (20) | Creating or overwriting files |
 | `Move` (30) | Moving, renaming and deleting files |
 | `Reconcile` (40) | Whole-tree reference rewriting, once every file has stopped moving |

@@ -48,6 +48,30 @@ final class Composer
     }
 
     /**
+     * Is a Composer repository with this URL configured?
+     *
+     * `composer.json` only — a repository is something the application asked
+     * for, and the lock file records what came out of it rather than where it
+     * came from.
+     */
+    public function hasRepository(string $url): bool
+    {
+        $repositories = $this->manifest()['repositories'] ?? null;
+
+        if (! is_array($repositories)) {
+            return false;
+        }
+
+        foreach ($repositories as $repository) {
+            if (is_array($repository) && ($repository['url'] ?? null) === $url) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Named in either file.
      */
     public function has(string $package): bool

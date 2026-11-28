@@ -76,6 +76,12 @@ the next:
    pick something that would do nothing. See
    [Tasks](/docs/using-refit/guide/tasks).
 
+Keeping Flux adds one question between the first two: whether to
+[add Flux Pro](/docs/using-refit/guide/libraries#flux-pro), asked only when the
+project does not have it already. It comes before the rest because it changes
+what the project *is* — one of the cleanup tasks is only worth offering to a
+project staying on the free tier.
+
 A task can then ask a follow-up question of its own, and only the tasks you
 picked get to ask — which corner [the toasts stack in](/docs/using-refit/guide/tasks#move-the-toast-stack-to-another-corner),
 what a guest gets [where the user menu was](/docs/using-refit/guide/tasks#what-the-way-in-shows),
@@ -142,6 +148,7 @@ php artisan refit --answers='{"icons":"lucide","tasks":["partials-to-components"
 | `library` | `flux` or `sheaf`. Omitted means `flux`, which is what the kit ships. An unregistered key fails the run rather than falling back |
 | `icons` | An icon set your chosen library offers. Anything else falls back to that library's first choice |
 | `tasks` | A list of task keys. Unknown keys are ignored — see [Tasks](/docs/using-refit/guide/tasks) for the list |
+| `flux-pro` | `true` to add [Flux Pro](/docs/using-refit/guide/libraries#flux-pro) using a licence Composer already holds, or an object with `email` and `key` for a machine where it does not. Omitted means no |
 | A task's own key | An object of that task's follow-up answers, for a task that asks any. A missing or unoffered answer falls back to the question's default; a question that takes several answers reads a list and drops the values it never offered one at a time |
 
 With `--answers` there is no confirmation step (passing answers *is* the

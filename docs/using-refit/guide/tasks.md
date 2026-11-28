@@ -947,7 +947,9 @@ Every variant ships this on line 6 of `resources/css/app.css`:
 
 It points at a directory that only exists with a Flux Pro licence. The task is
 offered only when Flux Pro is absent, so buying a licence later is never quietly
-broken.
+broken — including the licence you buy during the run itself, since answering yes
+to [Flux Pro](/docs/using-refit/guide/libraries#flux-pro) takes this task off the
+list before you are asked to pick any.
 
 It is also only offered while the project is
 [staying on Flux](/docs/using-refit/guide/libraries). A project that is leaving

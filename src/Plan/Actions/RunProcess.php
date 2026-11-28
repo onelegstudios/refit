@@ -27,12 +27,14 @@ final class RunProcess implements Action
     /**
      * @param  list<string>  $command
      * @param  bool  $required  Abort the run when this fails, rather than noting it.
+     * @param  list<string>  $secrets  Argument values to redact wherever this command is written down.
      */
     public function __construct(
         private readonly array $command,
         private readonly string $description,
         private readonly int $timeout = 300,
         private readonly bool $required = false,
+        private readonly array $secrets = [],
     ) {}
 
     /**
@@ -45,7 +47,7 @@ final class RunProcess implements Action
 
     public function describe(): string
     {
-        return sprintf('run    %s (%s)', implode(' ', $this->command), $this->description);
+        return sprintf('run    %s (%s)', $this->printable(), $this->description);
     }
 
     public function apply(Project $project, Report $report): void
@@ -69,7 +71,7 @@ final class RunProcess implements Action
                 "%s failed, so refit stopped before changing anything.\n\n%s\n\nRun `%s` yourself, then run refit again.",
                 $this->description,
                 $reason,
-                implode(' ', $this->command),
+                $this->printable(),
             ));
         }
 
@@ -77,7 +79,19 @@ final class RunProcess implements Action
             '%s failed (%s). Run `%s` yourself to see why.',
             $this->description,
             $reason,
-            implode(' ', $this->command),
+            $this->printable(),
         ));
+    }
+
+    /**
+     * The command in words, with any secret among its arguments redacted.
+     *
+     * Refit prints the plan, echoes every action as it runs and writes its
+     * warnings to a file, so a licence key passed as an argument would end up in
+     * all three. The process gets the real value; nothing that is read does.
+     */
+    private function printable(): string
+    {
+        return str_replace($this->secrets, '********', implode(' ', $this->command));
     }
 }
