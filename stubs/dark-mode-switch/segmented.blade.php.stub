@@ -1,0 +1,27 @@
+{{-- The three appearances side by side, in the library's own segmented control.
+
+     This is the shape the kit's appearance settings page is already written in,
+     down to the component: a radio group holding the three values, each segment
+     an icon with the name it stands for on it for a screen reader.
+
+     It is also the one shape that needs no state of its own. The group holds the
+     *stored* appearance — which is the whole reason to have a third segment,
+     since "system" and the theme the system happens to be on are two different
+     answers — and a radio group holding a value is what `x-model` is for.
+
+     This is the shape a placement is most likely to want a width on — a sidebar
+     gets `class="w-full"` so the pill spans the column the way every other row
+     in it does — so it states no width of its own. Two width utilities on one
+     element are decided by whichever Tailwind happens to emit last, which is not
+     a thing to leave a layout depending on. Without one it does what the box it
+     is in asks: a row leaves it at its contents, a column stretches it. --}}
+<{radiogroup}
+    x-data
+    {segmented}
+    {model}
+    {{ $attributes }}
+>
+    <{radio} value="light" icon="{name:light}" :aria-label="__('Light')" />
+    <{radio} value="dark" icon="{name:dark}" :aria-label="__('Dark')" />
+    <{radio} value="system" icon="{name:system}" :aria-label="__('System')" />
+</{radiogroup}>

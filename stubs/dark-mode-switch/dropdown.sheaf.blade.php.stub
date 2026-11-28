@@ -1,0 +1,42 @@
+{{-- The three appearances in a menu, behind one button.
+
+     Sheaf composes a dropdown differently enough to need its own copy of this
+     shape rather than a different set of tag names: the trigger and the panel are
+     named slots rather than children, and the panel's rows are plain items —
+     Sheaf's radio row belongs to a form, not to a menu holding a runtime value.
+     So each row writes the appearance it names, and the mark against the one in
+     force is the icon the trigger wears.
+
+     `portal` teleports the panel to the body, which is what Sheaf's docs ask for
+     whenever a dropdown lives in a navlist: a sidebar is scrollable, and a panel
+     rendered in place is clipped at its edge.
+
+     Each icon starts hidden in the markup and is shown by `x-show`, which is the
+     one thing that stops all three from being on screen together for the frame
+     before Alpine boots. --}}
+<{dropdown} x-data position="bottom-start" portal {{ $attributes }}>
+    <x-slot:button>
+        <{button} variant="{quiet}" aria-label="{{ __('Appearance') }}">
+            <span class="contents" x-show="{stored} === 'light'" style="display: none">
+                <span class="sr-only">{{ __('Appearance: light') }}</span>
+                {icon:light:size-5}
+            </span>
+
+            <span class="contents" x-show="{stored} === 'dark'" style="display: none">
+                <span class="sr-only">{{ __('Appearance: dark') }}</span>
+                {icon:dark:size-5}
+            </span>
+
+            <span class="contents" x-show="{stored} === 'system'" style="display: none">
+                <span class="sr-only">{{ __('Appearance: system') }}</span>
+                {icon:system:size-5}
+            </span>
+        </{button}>
+    </x-slot:button>
+
+    <x-slot:menu>
+        <{menuitem} icon="{name:light}" @click="{choose:light}">{{ __('Light') }}</{menuitem}>
+        <{menuitem} icon="{name:dark}" @click="{choose:dark}">{{ __('Dark') }}</{menuitem}>
+        <{menuitem} icon="{name:system}" @click="{choose:system}">{{ __('System') }}</{menuitem}>
+    </x-slot:menu>
+</{dropdown}>

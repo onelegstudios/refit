@@ -31,6 +31,7 @@ return [
         PromotePartialsToComponents::class,
         MoveAuthViewsOutOfPages::class,
         MoveComponentsOutOfPages::class,
+        DarkModeSwitch::class,
         NamespaceComponents::class,
         PositionToasts::class,
         IconButtons::class,
@@ -72,6 +73,14 @@ resolved from the container, so a task may type-hint its own dependencies.
 Only tasks whose `appliesTo()` returns true for the detected starter kit are
 shown, so listing one that does not fit is harmless. Remove a class to stop
 offering it; add your own to offer it alongside the shipped ones.
+
+The list is in plan order rather than in the order the tasks are offered in —
+the prompt sorts them by group and label, and this is the order they contribute
+their work in. Stages keep tasks out of each other's way, so it almost never
+matters; where two tasks rewrite the same tree in the same stage it does.
+`DarkModeSwitch` is ahead of `NamespaceComponents` for that reason: it writes
+`<x-dark-mode-switch />` into the layouts, and the rename that moves every
+component reference into its new folder has to see it there.
 
 ### `notes`
 

@@ -16,6 +16,7 @@ use Onelegstudios\Refit\Project\Project;
 use Onelegstudios\Refit\Project\ProjectDetector;
 use Onelegstudios\Refit\Questions\Answers;
 use Onelegstudios\Refit\Refit;
+use Onelegstudios\Refit\Tasks\DarkModeSwitch;
 use Onelegstudios\Refit\Tasks\FlattenLayouts;
 use Onelegstudios\Refit\Tasks\IconButtons;
 use Onelegstudios\Refit\Tasks\IconSettings;
@@ -57,6 +58,7 @@ it('registers the configured tasks', function (): void {
             'partials-to-components',
             'auth-views-out-of-pages',
             'components-out-of-pages',
+            'dark-mode-switch',
             'namespace-components',
             'position-toasts',
             'icon-buttons',
@@ -1653,4 +1655,303 @@ it('falls back to the one account the kit seeds when --answers names none it kno
     ])->assertSuccessful();
 
     expect(loginPage($root))->toContain('email="test@example.com"');
+});
+
+/**
+ * Run the dark mode switch over a copied fixture, as a project heading for one
+ * library and one icon set.
+ *
+ * @return array{Project, Plan, Report}
+ */
+function runSwitch(
+    string $kit = 'livewire',
+    ?Library $target = null,
+    ?IconStrategy $icons = null,
+    ?Report $report = null,
+    ?OverrideGenerator $generator = null,
+    string $settings = DarkModeSwitch::KEEP,
+): array {
+    $project = (new ProjectDetector)->detect(copyFixture($kit))
+        ->targeting($target ?? new FluxLibrary)
+        ->withIcons($icons ?? IconStrategy::Keep);
+
+    $plan = new Plan;
+    $report ??= new Report;
+
+    (new DarkModeSwitch(generator: $generator ?? new OverrideGenerator))
+        ->answered(new Answers(['settings' => $settings]))
+        ->contribute($plan, $project, $report);
+
+    (new Applier)->apply($plan, $project, $report);
+
+    return [$project, $plan, $report];
+}
+
+it('offers a dark mode switch to every kit', function (string $kit): void {
+    expect((new DarkModeSwitch)->appliesTo(detectFixture($kit)->targeting(new FluxLibrary)))->toBeTrue();
+})->with(starterKits());
+
+it('stops offering one to a project that already has it', function (): void {
+    $root = copyFixture('livewire');
+
+    file_put_contents($root.'/'.DarkModeSwitch::WHERE, "<button></button>\n");
+
+    expect((new DarkModeSwitch)->appliesTo((new ProjectDetector)->detect($root)))->toBeFalse();
+});
+
+it('writes every shape, and renders one in every app shell', function (): void {
+    [$project] = runSwitch();
+
+    expect($project->get(DarkModeSwitch::WHERE))
+        ->toContain("@props(['variant' => '".DarkModeSwitch::DEFAULT->value."'])")
+        ->toContain("@case('cycle')")
+        ->toContain("@case('segmented')")
+        ->toContain('@click="$flux.appearance = $flux.dark ? \'light\' : \'dark\'"')
+        ->toContain('<span class="dark:hidden"><flux:icon.moon class="size-5" /></span>');
+
+    foreach (appLayouts($project) as $path) {
+        $source = $project->get($path);
+
+        // Every shell that renders a user menu renders the switch above it, and
+        // the delegating layout — which renders neither — is left alone.
+        expect(str_contains($source, '<x-dark-mode-switch'))
+            ->toBe(str_contains($source, '<x-desktop-user-menu'));
+    }
+});
+
+it('renders the switch at the foot of the sidebar, above the menu it belongs with', function (): void {
+    [$project] = runSwitch();
+
+    expect($project->get('resources/views/layouts/app/sidebar.blade.php'))->toContain(implode("\n", [
+        '            </flux:sidebar.nav>',
+        '',
+        '            <x-dark-mode-switch variant="segmented" class="w-full" />',
+        '',
+        '            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />',
+    ]));
+});
+
+it('gives each shell of each kit the shape that suits it', function (string $kit): void {
+    [$project] = runSwitch($kit);
+
+    // Three segments across the sidebar column, one icon in the header bar.
+    expect($project->get('resources/views/layouts/app/sidebar.blade.php'))
+        ->toContain('<x-dark-mode-switch variant="segmented" class="w-full" />')
+        ->and($project->get('resources/views/layouts/app/header.blade.php'))
+        ->toContain('<x-dark-mode-switch variant="cycle" />');
+})->with(starterKits());
+
+it('binds the switch to the runtime of the library the run ends on', function (): void {
+    [$flux] = runSwitch();
+    [$sheaf] = runSwitch(target: new SheafLibrary);
+
+    expect($flux->get(DarkModeSwitch::WHERE))
+        ->toContain('x-model="$flux.appearance"')
+        ->toContain('<flux:radio value="system" icon="computer-desktop"');
+
+    // Sheaf has no `$flux` at all, and writing its stored theme is a call rather
+    // than an assignment — so the switch is written against `$theme` rather than
+    // written in Flux and left for the migration's rebind to translate.
+    expect($sheaf->get(DarkModeSwitch::WHERE))
+        ->toContain('x-model="$theme.storedTheme" x-on:change="$theme.setTheme($event.target.value)"')
+        ->toContain('<x-ui.radio.item value="system" icon="computer-desktop"')
+        ->not->toContain('$flux');
+});
+
+it('spells the switch icons in the set the run is heading for', function (): void {
+    [$lucide] = runSwitch(icons: IconStrategy::Lucide);
+    [$phosphor] = runSwitch(target: new SheafLibrary, icons: IconStrategy::Phosphor);
+
+    expect($lucide->get(DarkModeSwitch::WHERE))
+        ->toContain('<flux:icon.monitor class="size-5" />')
+        ->not->toContain('computer-desktop')
+        // And the artwork to draw them with, which is what a Flux project reads
+        // a Lucide name out of.
+        ->and($lucide->get('resources/views/flux/icon/monitor.blade.php'))->toContain('Credit: Lucide');
+
+    expect($phosphor->get(DarkModeSwitch::WHERE))->toContain('<x-ui.icon name="ps:desktop" class="size-5" />');
+});
+
+it('leaves the switch\'s overrides to the icon pass where it is already writing them', function (): void {
+    // All three appearances are named by the kit's own settings page, so on a
+    // stock kit the Lucide pass is already generating every override this task
+    // would have brought. The same file planned twice is a preview line
+    // promising work nobody needs.
+    $project = detectFixture('livewire')->targeting(new FluxLibrary)->withIcons(IconStrategy::Lucide);
+    $plan = new Plan;
+    $report = new Report;
+
+    (new FluxLibrary)->planIcons($plan, $project, IconStrategy::Lucide, $report);
+    (new DarkModeSwitch)->contribute($plan, $project, $report);
+
+    $lines = $plan->describe();
+
+    expect(array_filter($lines, fn (string $line): bool => str_contains($line, 'flux/icon/monitor.blade.php')))
+        ->toHaveCount(1);
+});
+
+it('offers nothing where it could not draw the three appearances', function (): void {
+    $project = detectFixture('livewire')->targeting(new FluxLibrary)->withIcons(IconStrategy::Lucide);
+    $task = new DarkModeSwitch(generator: emptyBundle());
+    $plan = new Plan;
+    $report = new Report;
+
+    $task->contribute($plan, $project, $report);
+
+    expect($task->appliesTo($project))->toBeFalse()
+        ->and($plan->isEmpty())->toBeTrue()
+        ->and(implode("\n", $report->warnings()))->toContain('cannot spell all three appearances');
+});
+
+it('says so rather than writing a switch for a runtime it does not know', function (): void {
+    $library = Mockery::mock(Library::class);
+    $library->shouldReceive('key')->andReturn('nobody');
+    $library->shouldReceive('label')->andReturn('Nobody');
+
+    $project = detectFixture('livewire')->targeting($library);
+    $plan = new Plan;
+    $report = new Report;
+
+    (new DarkModeSwitch)->contribute($plan, $project, $report);
+
+    expect($plan->isEmpty())->toBeTrue()
+        ->and(implode("\n", $report->warnings()))->toContain('how Nobody holds the appearance');
+});
+
+it('says in the report which shape each shell is wearing', function (): void {
+    [, , $report] = runSwitch();
+
+    expect(implode("\n", $report->notes()))
+        ->toContain('a segmented control in the sidebar')
+        ->toContain('a cycling icon button in the header');
+});
+
+it('asks nothing about the shape, and one thing about the settings', function (): void {
+    $root = useKit('livewire');
+
+    // The prompt queue below holds no answer for a question about the shape, so
+    // the run only gets this far if no such question was ever put.
+    $this->artisan('refit', ['--force' => true])
+        ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
+        ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
+        ->expectsQuestion('Which layout should the signed-in pages use?', 'sidebar')
+        ->expectsQuestion('Which layout should the login and registration pages use?', 'simple')
+        ->expectsQuestion('Which tasks would you like to run?', ['dark-mode-switch'])
+        ->expectsQuestion('And the appearance page in the settings?', DarkModeSwitch::KEEP)
+        ->expectsQuestion('Apply these changes?', true)
+        ->expectsQuestion('Remove refit from this project now?', false)
+        ->assertSuccessful();
+
+    expect(file_get_contents($root.'/'.DarkModeSwitch::WHERE))->toContain('<flux:radio.group')
+        ->and(file_get_contents($root.'/resources/views/layouts/app/sidebar.blade.php'))
+        ->toContain('<x-dark-mode-switch variant="segmented" class="w-full" />')
+        // Kept, which is the default and what the kit does.
+        ->and(file_exists($root.'/resources/views/pages/settings/⚡appearance.blade.php'))->toBeTrue();
+});
+
+it('removes the appearance page, its route and its row when that is the answer', function (string $kit): void {
+    [$project] = runSwitch($kit, settings: DarkModeSwitch::REMOVE);
+
+    $views = array_filter(
+        $project->blades(),
+        fn (string $path): bool => str_contains($path, 'settings/') && str_contains($path, 'appearance'),
+    );
+
+    expect($views)->toBe([])
+        ->and($project->get('routes/settings.php'))->not->toContain(DarkModeSwitch::ROUTE)
+        // Including the import the class-component kit's route needed, which has
+        // nothing left to name.
+        ->and($project->get('routes/settings.php'))->not->toContain('Settings\\Appearance;')
+        ->and($project->livewireClasses())->not->toContain('app/Livewire/Settings/Appearance.php');
+
+    foreach ($project->blades() as $path) {
+        expect($project->get($path))->not->toContain("route('".DarkModeSwitch::ROUTE."')");
+    }
+})->with(starterKits());
+
+it('leaves the appearance page where it is unless it is told to', function (): void {
+    [$project] = runSwitch();
+
+    expect($project->exists('resources/views/pages/settings/⚡appearance.blade.php'))->toBeTrue()
+        ->and($project->get('routes/settings.php'))->toContain(DarkModeSwitch::ROUTE);
+});
+
+it('points the tests that named the page at another route behind the same middleware', function (): void {
+    // The kit's own EmailVerificationTest uses the appearance page as an example
+    // of a page behind the `verified` middleware, and the security page is
+    // another one — so the test keeps asking what it was written to ask.
+    [$project, , $report] = runSwitch(settings: DarkModeSwitch::REMOVE);
+    $test = $project->get('tests/Feature/Auth/EmailVerificationTest.php');
+
+    expect($test)->toContain("route('".DarkModeSwitch::INSTEAD."')")
+        ->not->toContain(DarkModeSwitch::ROUTE)
+        // And nothing else in the file moved with it.
+        ->toContain("route('verification.notice')")
+        ->and(implode("\n", $report->notes()))
+        ->toContain('tests/Feature/Auth/EmailVerificationTest.php')
+        ->and($report->warnings())->toBe([]);
+});
+
+it('names application code pointing at the page rather than repointing it', function (): void {
+    // Where a test names an example, application code names a destination — and
+    // which destination it should be now is not refit's to decide.
+    $root = copyFixture('livewire');
+
+    file_put_contents($root.'/app/Providers/AppearanceRedirect.php', "<?php\n\nreturn route('".DarkModeSwitch::ROUTE."');\n");
+
+    $project = (new ProjectDetector)->detect($root)->targeting(new FluxLibrary);
+    $plan = new Plan;
+    $report = new Report;
+
+    (new DarkModeSwitch)->answered(new Answers(['settings' => DarkModeSwitch::REMOVE]))
+        ->contribute($plan, $project, $report);
+
+    expect(implode("\n", $report->warnings()))
+        ->toContain('app/Providers/AppearanceRedirect.php')
+        ->toContain('it will throw where the page used to be')
+        ->not->toContain('EmailVerificationTest');
+});
+
+it('asks nothing about a settings page that is not there', function (): void {
+    $root = copyFixture('livewire');
+
+    unlink($root.'/resources/views/pages/settings/⚡appearance.blade.php');
+
+    expect((new DarkModeSwitch)->questions((new ProjectDetector)->detect($root)))->toBe([]);
+});
+
+it('reads what becomes of the settings page out of --answers', function (): void {
+    $root = useKit('livewire');
+
+    $this->artisan('refit', [
+        '--force' => true,
+        '--answers' => json_encode([
+            'tasks' => ['dark-mode-switch'],
+            'dark-mode-switch' => ['settings' => DarkModeSwitch::REMOVE],
+        ]),
+    ])->assertSuccessful();
+
+    expect(file_exists($root.'/resources/views/pages/settings/⚡appearance.blade.php'))->toBeFalse()
+        ->and(file_get_contents($root.'/resources/views/pages/settings/layout.blade.php'))
+        ->not->toContain('appearance');
+});
+
+it('moves the switch in with the chrome when the folders task runs too', function (): void {
+    // The switch is written as a loose component and renamed with every other
+    // reference when the folders move, which only works because the task order
+    // in config/refit.php puts this task's own edit ahead of that rename.
+    $root = useKit('livewire');
+
+    $this->artisan('refit', [
+        '--force' => true,
+        '--answers' => json_encode([
+            'tasks' => ['dark-mode-switch', 'namespace-components'],
+        ]),
+    ])->assertSuccessful();
+
+    expect(file_exists($root.'/resources/views/components/layout/dark-mode-switch.blade.php'))->toBeTrue()
+        ->and(file_exists($root.'/'.DarkModeSwitch::WHERE))->toBeFalse()
+        ->and(file_get_contents($root.'/resources/views/layouts/app/sidebar.blade.php'))
+        ->toContain('<x-layout.dark-mode-switch variant="segmented" class="w-full" />');
 });

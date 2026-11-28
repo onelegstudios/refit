@@ -1,0 +1,46 @@
+{{-- The three appearances in a menu, behind one button.
+
+     The shape for a shell with no room to spare and a reader who should still be
+     able to say "system": a trigger the width of an icon, and the whole choice
+     one click away. It is the library's own dropdown and its own menu, so the
+     panel, the placement and the keyboard handling are the ones every other menu
+     in the application has.
+
+     The menu holds the appearance as a radio group, which is what puts the mark
+     against the one in force — the same thing the segmented control says by
+     filling a segment. The trigger says it too, in the icon it wears, because a
+     closed menu shows nothing of what is inside it.
+
+     The rows carry no icon of their own: a radio row keeps that side of itself
+     for the mark, and Flux's reads no `icon` at all — a prop a component does not
+     read is a stray HTML attribute.
+
+     Each icon starts hidden in the markup and is shown by `x-show`, which is the
+     one thing that stops all three from being on screen together for the frame
+     before Alpine boots. --}}
+<{dropdown} x-data {{ $attributes }}>
+    <{button} variant="{quiet}"{square} aria-label="{{ __('Appearance') }}">
+        <span class="contents" x-show="{stored} === 'light'" style="display: none">
+            <span class="sr-only">{{ __('Appearance: light') }}</span>
+            {icon:light:size-5}
+        </span>
+
+        <span class="contents" x-show="{stored} === 'dark'" style="display: none">
+            <span class="sr-only">{{ __('Appearance: dark') }}</span>
+            {icon:dark:size-5}
+        </span>
+
+        <span class="contents" x-show="{stored} === 'system'" style="display: none">
+            <span class="sr-only">{{ __('Appearance: system') }}</span>
+            {icon:system:size-5}
+        </span>
+    </{button}>
+
+    <{menu}>
+        <{menugroup} {model}>
+            <{menuradio} value="light">{{ __('Light') }}</{menuradio}>
+            <{menuradio} value="dark">{{ __('Dark') }}</{menuradio}>
+            <{menuradio} value="system">{{ __('System') }}</{menuradio}>
+        </{menugroup}>
+    </{menu}>
+</{dropdown}>

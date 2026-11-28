@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Onelegstudios\Refit\Libraries\FluxLibrary;
 use Onelegstudios\Refit\Libraries\SheafLibrary;
+use Onelegstudios\Refit\Tasks\DarkModeSwitch;
 use Onelegstudios\Refit\Tasks\FlattenLayouts;
 use Onelegstudios\Refit\Tasks\IconButtons;
 use Onelegstudios\Refit\Tasks\IconSettings;
@@ -60,6 +61,7 @@ return [
         PromotePartialsToComponents::class,
         MoveAuthViewsOutOfPages::class,
         MoveComponentsOutOfPages::class,
+        DarkModeSwitch::class,
         NamespaceComponents::class,
         PositionToasts::class,
         IconButtons::class,

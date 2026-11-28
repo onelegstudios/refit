@@ -1,0 +1,20 @@
+{{-- A switch between light and dark: a sun, the library's own switch, a moon.
+
+     The switch is the library's, so it wears the accent colour, the focus ring
+     and the sizing every other switch in the application has. What it is not is
+     a field: there is no model behind it, only the appearance, and that is three
+     words where a switch is a boolean. The getter and setter on the row translate
+     between the two, and they sit on the row rather than on the switch because
+     the component declares an `x-data` of its own and a second one passed in is a
+     duplicate attribute the parser drops.
+
+     `w-fit` because a sidebar is a flex column, which would otherwise stretch the
+     row the full width of the panel and leave the sun, the switch and the moon
+     huddled at one end of it. --}}
+<div x-data="{binding}" {{ $attributes->class('inline-flex w-fit items-center gap-2') }}>
+    {icon:light:size-4 shrink-0 text-zinc-500 dark:text-zinc-400}
+
+    <{switch} x-model="on" :aria-label="__('Dark mode')" />
+
+    {icon:dark:size-4 shrink-0 text-zinc-500 dark:text-zinc-400}
+</div>

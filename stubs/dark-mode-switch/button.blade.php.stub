@@ -1,0 +1,20 @@
+{{-- One button that flips between light and dark.
+
+     The library's own button, so the hover, the focus ring and the quiet variant
+     are the ones the rest of the chrome uses. The icon is in the slot rather than
+     in the button's `icon` prop, because which one it shows is decided by `.dark`
+     on the document rather than by Alpine — a `dark:` variant is already correct
+     before the first paint, and a prop cannot be two names at once. The label
+     beside it is swapped the same way, and only one of the two is ever rendered,
+     so the hidden one is out of the accessible name as well as out of the page.
+
+     The icon is the theme you would get, not the one you are in: a moon in
+     daylight is a button that says where it takes you, which is the same thing
+     the label under it says. --}}
+<{button} x-data variant="{quiet}"{square} @click="{toggle}" {{ $attributes }}>
+    <span class="sr-only dark:hidden">{{ __('Switch to dark mode') }}</span>
+    <span class="sr-only hidden dark:inline">{{ __('Switch to light mode') }}</span>
+
+    <span class="dark:hidden">{icon:dark:size-5}</span>
+    <span class="hidden dark:inline">{icon:light:size-5}</span>
+</{button}>
