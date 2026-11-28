@@ -4,6 +4,23 @@
 
 ### Added
 
+- A new `dark-mode-switch` task installs a dark mode switch as an anonymous Blade
+  component and renders it above the user menu in every app layout. Nothing is
+  asked: the sidebar shell gets the segmented control across the column
+  (`variant="segmented" class="w-full"`) and the header shell the button that
+  steps through the three appearances (`variant="cycle"`), decided by which
+  container the menu is written inside. All five shapes — a cycling button (the
+  default), a segmented control, a dropdown, a switch and an icon button — are
+  written into the component behind a `variant` prop, so another placement asks
+  for one by name and swapping a shell's shape is a word in that layout. The one
+  question it asks is what to do about the appearance settings page: kept by
+  default, or removed along with its route and its row in the settings menu —
+  in which case the kit's own tests are pointed at `security.edit`, another
+  route behind the same middleware, and any application code still naming the
+  removed route is reported rather than rewritten. Every shape is built out
+  of the target library's own components — `flux:switch` / `x-ui.switch`, its
+  button in the quiet variant, its segmented radio group — and bound to Flux's
+  `$flux` or Sheaf's `$theme` depending on where the run is heading.
 - The run now asks which of the kit's layouts to render — two app shells and
   three auth layouts — and points `layouts/app.blade.php` and
   `layouts/auth.blade.php` at the answer. Asked after the icon set and before the

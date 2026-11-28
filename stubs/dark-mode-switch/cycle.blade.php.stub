@@ -1,0 +1,35 @@
+{{-- One button that steps through light, dark and system.
+
+     The compact shape that still reaches "system", and like the segmented one it
+     has to ask Alpine: the stored appearance is not something a CSS variant can
+     see, because `system` and the dark it currently resolves to are the same
+     document and two different answers.
+
+     Each appearance brings its own icon and its own label, and `x-show` reveals
+     one of the three. They start hidden in the markup, which is the one thing
+     that stops all three from being on screen together for the frame before
+     Alpine boots. The label is a hidden line rather than a bound `aria-label`
+     because this is a component rather than an element: Blade reads a colon
+     attribute as PHP to evaluate, and an escaped one as a string to pass on
+     verbatim — neither of which leaves room for a translated string inside an
+     Alpine expression. Only the shown line is in the accessible name, so the
+     button reads as the appearance it is on.
+
+     `contents` so the wrapper is not a box: the icon stays the button's own
+     child for the centring a square button does. --}}
+<{button} x-data variant="{quiet}"{square} @click="{cycle}" {{ $attributes }}>
+    <span class="contents" x-show="{stored} === 'light'" style="display: none">
+        <span class="sr-only">{{ __('Appearance: light') }}</span>
+        {icon:light:size-5}
+    </span>
+
+    <span class="contents" x-show="{stored} === 'dark'" style="display: none">
+        <span class="sr-only">{{ __('Appearance: dark') }}</span>
+        {icon:dark:size-5}
+    </span>
+
+    <span class="contents" x-show="{stored} === 'system'" style="display: none">
+        <span class="sr-only">{{ __('Appearance: system') }}</span>
+        {icon:system:size-5}
+    </span>
+</{button}>

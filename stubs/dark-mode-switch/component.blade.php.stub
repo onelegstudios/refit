@@ -1,0 +1,23 @@
+{{-- A dark mode switch, in every shape refit knows how to draw one: a switch, an
+     icon button, a segmented control of all three appearances, and a button that
+     steps through them.
+
+     The shape chosen when this was installed is the one the prop defaults to, so
+     `<x-dark-mode-switch />` is that shape wherever you render it. The others came
+     along with it — ask for one by name:
+
+         <x-dark-mode-switch variant="segmented" />
+
+     Change the default below to change the shape the shell wears, drop a `@case`
+     you have no use for, and render whichever you like wherever you like. Every
+     shape reads and writes the same stored appearance, which is the one the
+     appearance settings page writes too, so two of them on a page agree with each
+     other and with it.
+
+     Anything else passed to the component lands on the control itself, so a
+     placement can size or space it: `<x-dark-mode-switch class="ms-auto" />`. --}}
+@props(['variant' => '{default}'])
+
+@switch($variant)
+{shapes}
+@endswitch

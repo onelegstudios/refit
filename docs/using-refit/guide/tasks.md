@@ -15,6 +15,7 @@ you are never asked to choose something that would do nothing.
 | Structure | Use components instead of partials | `partials-to-components` |
 | Structure | Move the auth views out of pages | `auth-views-out-of-pages` |
 | Structure | Move the non-page components out of pages | `components-out-of-pages` |
+| Structure | Add a dark mode switch to the shell | `dark-mode-switch` |
 | Structure | Group components into folders | `namespace-components` |
 | Structure | Move the toast stack to another corner | `position-toasts` |
 | Structure | Put an icon on the buttons that have none | `icon-buttons` |
@@ -162,6 +163,213 @@ Blade tags are not the only place a component is named. `Livewire::test()` names
 one as a string, and the kit's own test suite does it a few dozen times, so the
 task rewrites the quoted names in `app/`, `routes/` and `tests/` too — a moved
 component should not leave a green suite red.
+
+## Add a dark mode switch to the shell
+
+The kit gives light and dark a settings page and nowhere else. The appearance is
+already stored per browser and the runtime that reads it is loaded on every page,
+but changing it means opening the user menu, going to Settings and finding the
+third tab — three clicks away from the page you wanted to read differently.
+
+This installs the control in the chrome instead. The component is written to
+`resources/views/components/dark-mode-switch.blade.php` and rendered above the
+user menu, in every app layout that has one.
+
+Which shape each shell gets is not asked, because it is a property of the shell
+rather than a matter of taste. The sidebar has a column of width going spare, so
+it gets the three appearances side by side, spanning the column the way every
+other row in it does:
+
+```blade
+<x-dark-mode-switch variant="segmented" class="w-full" />
+
+<x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+```
+
+The header already has other people's icons in it, so it gets the button that
+steps through the three — one icon wide, and still reaching all of them:
+
+```blade
+<x-dark-mode-switch variant="cycle" />
+
+<x-desktop-user-menu />
+```
+
+What encloses the menu is what decides it, not the file it is in: the layouts
+move, `install:features` deletes one of the two, [flatten the layout
+folders](/docs/using-refit/guide/tasks#flatten-the-layout-folders) renames what
+is left, and a Sheaf run writes both from stubs under other tag names. A user
+menu inside a sidebar is a sidebar either way.
+
+In the sidebar shell that spot is also inside the panel the mobile toggle opens,
+so one placement is reachable at every width.
+
+### All five shapes are installed
+
+The two the shells wear are not the only ones written. Every shape goes into the
+component as a `@case`, and the `variant` prop is how you ask for one:
+
+| Variant | What it is | Offers `system` |
+|---|---|---|
+| `cycle` | One icon button, stepping light → dark → system — the default, and what the header gets | yes |
+| `segmented` | Three segments side by side — what the sidebar gets | yes |
+| `dropdown` | One icon button opening a menu of the three | yes |
+| `toggle` | A sun, a switch and a moon | no |
+| `button` | One icon button, wearing the appearance it would switch you to | no |
+
+```blade
+@props(['variant' => 'cycle'])
+
+@switch($variant)
+    @case('toggle')
+    @default
+        ...
+
+    @case('segmented')
+        ...
+@endswitch
+```
+
+So `<x-dark-mode-switch />` is the cycling button wherever you render it — one
+icon wide, and it reaches all three appearances — and anywhere that wants
+another shape asks by name. Swapping what a shell wears is a
+word in that layout, a shape you have no use for is a `@case` to delete, and
+neither needs refit run again — which matters, because its changes are one-way.
+
+Anything else you pass lands on the control itself: the sidebar's `w-full` is
+exactly that, and the segmented shape states no width of its own so the two
+cannot fight over which wins.
+
+The third column is the only part of this that is about the feature rather than
+the look of the shell. Light and dark are a pair, and a control with two states
+is the honest drawing of a pair — a switch cannot sit half way across its track
+to mean "whatever the laptop says". The three that carry `system` are the ones
+the chrome uses; the two that do not are there for a placement of your own.
+
+Every shape reads and writes the same stored appearance, so two of them on a page
+agree with each other — and with the settings page, which keeps its own control.
+
+### What the switch is made of
+
+The library's own components. A switch is `<flux:switch>` or `<x-ui.switch>`, a
+button is that library's button in the variant it draws a quiet one in, and three
+segments are its segmented radio group — the same component the kit's own
+appearance page is written in:
+
+```blade
+<flux:radio.group x-data variant="segmented" size="sm" x-model="$flux.appearance" class="w-fit">
+    <flux:radio value="light" icon="sun" :aria-label="__('Light')" />
+    <flux:radio value="dark" icon="moon" :aria-label="__('Dark')" />
+    <flux:radio value="system" icon="computer-desktop" :aria-label="__('System')" />
+</flux:radio.group>
+```
+
+So the control picks up the accent colour, the focus ring, the hover and the
+sizing the rest of the application already has, and restyling the library's
+button restyles this one with it. On a run heading for Sheaf the same shapes come
+out in Sheaf's components, down to the two props a segmented group needs there
+that Flux folds into the variant:
+
+```blade
+<x-ui.radio.group x-data variant="segmented" size="sm" direction="horizontal" :indicator="false"
+    x-model="$theme.storedTheme" x-on:change="$theme.setTheme($event.target.value)" class="w-fit">
+```
+
+What is left hand-written is only what no library ships: the row a switch sits in
+between its two icons, and the spans that swap one icon for another.
+
+A shape whose *composition* differs between the two — Sheaf takes a dropdown's
+trigger and panel as named slots, and its menu rows are items rather than a radio
+group — has a copy of its own in `stubs/dark-mode-switch`, which refit picks over
+the shared one when the run is heading there. The rest are the same markup in a
+different set of tag names.
+
+The bindings are the one thing that cannot come from a component, because there
+is no field behind this control — it writes straight to the appearance runtime,
+and the two libraries hold that differently:
+
+| | Stored appearance | Resolved to dark | Writing it |
+|---|---|---|---|
+| Flux | `$flux.appearance` | `$flux.dark` | an assignment |
+| Sheaf | `$theme.storedTheme` | `$theme.isResolvedToDark` | `$theme.setTheme(…)` |
+
+A radio group holds the appearance itself, so `x-model` is the whole binding —
+plus, on Sheaf, the `change` listener that puts the choice through the setter,
+because assigning to `storedTheme` would move the control and persist nothing. A
+switch is a boolean where the appearance is three words, so a getter and a setter
+on the row it sits in translate between them, and the switch stays
+`x-model="on"` in both libraries.
+
+Light-or-dark is read off the document wherever it can be. `.dark` on the `<html>`
+element is already correct before the first paint, so a `dark:` variant swaps the
+icon with no JavaScript at all. The stored appearance is the part only the runtime
+knows — `system` and the dark it currently resolves to are the same document and
+two different answers — so the two shapes that offer it bind their state, and for
+the frame before Alpine boots the `cycle` button is blank and no segment is
+marked.
+
+The icons are spelled in [whichever set the run is heading
+for](/docs/using-refit/guide/icons), and on a Lucide run refit brings the artwork
+for any of them the icon pass is not already generating.
+
+### What about the settings page?
+
+That is the one question the task asks, once there is a switch in the chrome:
+
+| Answer | What happens |
+|---|---|
+| `keep` | Nothing — the same choice in two places, which is where the kit leaves it. The default. |
+| `remove` | The page, its route and its row in the settings menu all go. |
+
+```
+--answers='{"tasks":["dark-mode-switch"],"dark-mode-switch":{"settings":"remove"}}'
+```
+
+All three go together, because two of them fail loudly without the third:
+`route('appearance.edit')` throws once the route is gone, and the route points at
+a view that is no longer there. So refit deletes the page (and its Livewire class
+on the kit that has one), drops the route and the import it needed, and takes the
+row out of the settings menu — found by the route it names rather than the words
+on it, so a translated menu and a migrated one are both covered.
+
+The PHP that still names the route matters more than it looks: `route()` on a
+name Laravel cannot find throws, so every one of those is a page that stops
+rendering or a test that stops passing.
+
+The kit's own is one line in `EmailVerificationTest`, which uses the appearance
+page as an example of a page behind the `verified` middleware — and refit points
+it at `security.edit` instead, which is another one, two lines further down the
+same middleware group:
+
+```php
+$response = $this->actingAs($user)->get(route('security.edit'));
+```
+
+That rewrite is for `tests/` only. A test naming a route is naming an example,
+and swapping the example keeps the test asking what it was written to ask;
+application code naming a route is naming a destination, and where it should
+point now is a decision to leave to whoever made it — so anything under `app/` is
+named in the report instead.
+
+The question is not put to a kit whose appearance page has already gone.
+
+### What is left alone
+
+Kept, the appearance settings page keeps the control it shipped with, and the
+switch agrees with it: both read and write the same stored appearance, so
+changing one moves the other.
+
+A layout that already renders the switch is left as it is, and so is a project
+that already has a component of that name — the task is not offered at all in
+that case. A shell refit cannot place — a user menu in neither a sidebar nor a
+header — gets the component with nothing said about it, so it renders the shape
+the prop defaults to; one with no user menu at all gets nothing, and the run says
+where to render it yourself.
+
+Picked together with [group components into
+folders](/docs/using-refit/guide/tasks#group-components-into-folders), the switch
+moves into `components/layout/` with the rest of the chrome and the reference
+follows it as `<x-layout.dark-mode-switch />`.
 
 ## Group components into folders
 

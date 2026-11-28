@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Onelegstudios\Refit\Plan\Actions;
 
+use Onelegstudios\Refit\Appearance\SwitchControls;
 use Onelegstudios\Refit\Blade\Attribute;
 use Onelegstudios\Refit\Blade\Edits;
 use Onelegstudios\Refit\Blade\Tag;
@@ -43,9 +44,13 @@ final class ShapeSegmentedGroups extends BladeSweep
     /**
      * What a segment needs said, and what Sheaf would otherwise assume.
      *
+     * Public because a segmented control refit writes from scratch has to say
+     * the same two things as one it migrated — see
+     * {@see SwitchControls}.
+     *
      * @var array<string, string>
      */
-    private const array SHAPE = [
+    public const array SHAPE = [
         'direction' => 'direction="horizontal"',
         'indicator' => ':indicator="false"',
     ];

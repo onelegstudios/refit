@@ -42,6 +42,9 @@ final class NamespaceComponents implements Task
         'auth-session-status' => 'auth/session-status',
         'passkey-registration' => 'auth/passkey-registration',
         'passkey-verify' => 'auth/passkey-verify',
+        // Refit's own, where the task that writes it puts it: beside the user
+        // menu, which is the component it is rendered above.
+        'dark-mode-switch' => 'layout/dark-mode-switch',
         'desktop-user-menu' => 'layout/desktop-user-menu',
         'head' => 'layout/head',
         'settings-heading' => 'settings/heading',
