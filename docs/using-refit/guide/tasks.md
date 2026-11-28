@@ -1,14 +1,14 @@
 ---
 title: Tasks
 description: The structural, tooling and cleanup tasks refit offers once the icon set is chosen.
-order: 4
+order: 5
 ---
 
 # Tasks
 
-After the icon question you pick from a list of tasks. Only tasks that fit the
-kit refit detected are offered, so you are never asked to choose something that
-would do nothing.
+After the icon and [layout](/docs/using-refit/guide/layouts) questions you pick
+from a list of tasks. Only tasks that fit the kit refit detected are offered, so
+you are never asked to choose something that would do nothing.
 
 | Group | Task | Key |
 |---|---|---|
@@ -553,10 +553,11 @@ resources/views/layouts/
 └── auth-split.blade.php
 ```
 
-Which one is folded is read from the delegating layout, the same way
+Which one is folded is the layout you chose when refit
+[asked which to render](/docs/using-refit/guide/layouts), the same one
 [Delete the layouts the kit does not render](#delete-the-layouts-the-kit-does-not-render)
-reads it. Swap to `<x-layouts::app.header>` first and the header shell is the one
-that moves in, with the sidebar flattened beside it.
+keeps. Answer the app question with the header shell and that is the one that
+moves in, with the sidebar flattened beside it.
 
 Nothing points at a renamed file afterwards: `auth/card.blade.php` was
 `<x-layouts::auth.card>` and is `<x-layouts::auth-card>`, and every reference to
@@ -921,10 +922,13 @@ shell is the expensive one: a whole navigation chrome with its own brand mark,
 navigation and user menu, quietly drifting out of step with the shell you do use
 every time you touch one of them.
 
-Which variant survives is read out of each delegating layout rather than asked, so
-the task cannot pick a different answer than your application already has. Swap
-`layouts/app.blade.php` over to `<x-layouts::app.header>` before running the task
-and refit follows you — it keeps whichever variant that file names.
+Which variant survives is not asked here. The run has already asked it: the
+[layout question](/docs/using-refit/guide/layouts) comes before the task list, and
+this task keeps whichever layout the run is going to leave rendered. Pick a new
+shell and this task together and the deletions follow your choice rather than the
+kit's. Answer nothing and they follow the kit, which is what the task did before
+there was a question — and editing `layouts/app.blade.php` by hand before a run
+still works the same way, because the question reads that file for its default.
 
 Both families are one task because they are one decision, and every kit ships
 both. The plan still lists each file it will delete, so a single answer hides

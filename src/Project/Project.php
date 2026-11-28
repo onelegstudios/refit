@@ -6,6 +6,8 @@ namespace Onelegstudios\Refit\Project;
 
 use Onelegstudios\Refit\Contracts\Library;
 use Onelegstudios\Refit\Icons\IconStrategy;
+use Onelegstudios\Refit\Layouts\LayoutChoice;
+use Onelegstudios\Refit\Layouts\LayoutFamily;
 use Symfony\Component\Finder\Finder;
 
 /**
@@ -15,11 +17,13 @@ use Symfony\Component\Finder\Finder;
  * are resolved against the project root so the whole package can be pointed at a
  * fixture directory during tests.
  *
- * `target` and `icons` are the two fields disk cannot answer — the library the
- * user chose to end on and what they want done about the kit's mixed icon set,
- * attached by {@see targeting()} and {@see withIcons()} once those questions
- * have been asked. Carrying them here rather than threading them through every
- * signature keeps the `Task` contract to the two arguments it has always had.
+ * `target`, `icons` and `layouts` are the fields disk cannot answer — the
+ * library the user chose to end on, what they want done about the kit's mixed
+ * icon set, and which of the layouts it ships the application is to render —
+ * attached by {@see targeting()}, {@see withIcons()} and {@see rendering()} once
+ * those questions have been asked. Carrying them here rather than threading them
+ * through every signature keeps the `Task` contract to the two arguments it has
+ * always had.
  */
 final class Project
 {
@@ -35,6 +39,7 @@ final class Project
         public readonly bool $chiselPending,
         public readonly ?Library $target = null,
         public readonly ?IconStrategy $icons = null,
+        public readonly ?LayoutChoice $layouts = null,
     ) {}
 
     public function has(Feature $feature): bool
@@ -77,6 +82,7 @@ final class Project
             chiselPending: $this->chiselPending,
             target: $library,
             icons: $this->icons,
+            layouts: $this->layouts,
         );
     }
 
@@ -97,6 +103,7 @@ final class Project
             chiselPending: $this->chiselPending,
             target: $this->target,
             icons: $icons,
+            layouts: $this->layouts,
         );
     }
 
@@ -124,7 +131,50 @@ final class Project
             chiselPending: $this->chiselPending,
             target: $this->target,
             icons: $this->icons,
+            layouts: $this->layouts,
         );
+    }
+
+    /**
+     * The same project, with the chosen layouts attached.
+     *
+     * Asked after the icon set and before the tasks, so a task planning against
+     * the layouts can plan against the ones the run is going to leave behind.
+     */
+    public function rendering(LayoutChoice $layouts): self
+    {
+        return new self(
+            root: $this->root,
+            componentStyle: $this->componentStyle,
+            features: $this->features,
+            libraries: $this->libraries,
+            chiselPending: $this->chiselPending,
+            target: $this->target,
+            icons: $this->icons,
+            layouts: $layouts,
+        );
+    }
+
+    /**
+     * The variant of a layout family the application is going to render.
+     *
+     * The user's answer where they gave one, and what the delegating layout
+     * names on disk where they did not — so a task reading this plans against
+     * the shell the run ends on rather than the one the kit shipped, and reads
+     * the same either way.
+     *
+     * An answer naming a variant that is not there falls back to disk as well.
+     * Nothing offers one, but a hand-written `--answers` payload can, and
+     * "render a file that does not exist" is not an answer worth honouring.
+     */
+    public function renders(string $family): ?string
+    {
+        $layout = new LayoutFamily($family);
+        $chosen = $this->layouts?->variant($family);
+
+        return $chosen !== null && $this->exists($layout->variant($chosen))
+            ? $chosen
+            : $layout->rendered($this);
     }
 
     /**

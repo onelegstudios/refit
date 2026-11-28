@@ -36,11 +36,13 @@ The command runs in five stages — detect, ask, plan, confirm, apply. Nothing
 touches disk until you have seen the plan and agreed to it, and it will not start
 unless `install:features` has already run and your git working tree is clean.
 
-It asks two questions:
+It asks about:
 
 - **Icons.** A fresh kit speaks Heroicons *and* Lucide at once. Refit takes you
   to one or the other, including the icons Flux renders from inside its own
   components.
+- **Layouts.** The kit ships two app shells and three auth layouts and renders
+  one of each. Refit asks which you want and points the layouts at it.
 - **Tasks.** Partials become components, loose components get sorted into folders,
   the layouts nothing renders go. Only tasks that fit the kit it detected are
   offered.
@@ -58,6 +60,7 @@ Full documentation lives in [`docs/`](docs), and is served by
 - [Getting started](docs/getting-started.md)
 - [The refit command](docs/using-refit/guide/the-refit-command.md) — stages, options, and the checks that stop a run
 - [Icons](docs/using-refit/guide/icons.md)
+- [Layouts](docs/using-refit/guide/layouts.md)
 - [Tasks](docs/using-refit/guide/tasks.md)
 - [Configuration](docs/using-refit/reference/configuration.md)
 - [Writing your own task](docs/using-refit/guide/custom-tasks.md)

@@ -1,7 +1,7 @@
 ---
 title: Writing your own task
 description: The Task interface, the plan API, and the actions refit ships.
-order: 5
+order: 6
 ---
 
 # Writing your own task

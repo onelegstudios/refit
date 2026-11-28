@@ -164,6 +164,8 @@ it('asks whether to add Flux Pro, and asks for a licence when Composer holds non
             ->expectsQuestion('Which email address is your Flux licence under?', 'dev@example.com')
             ->expectsQuestion('Your Flux Pro licence key', 'flux-licence-key')
             ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
+            ->expectsQuestion('Which layout should the signed-in pages use?', 'sidebar')
+            ->expectsQuestion('Which layout should the login and registration pages use?', 'simple')
             ->expectsQuestion('Which tasks would you like to run?', [])
             ->expectsOutputToContain('composer require livewire/flux-pro')
             ->doesntExpectOutputToContain('flux-licence-key')
@@ -180,6 +182,8 @@ it('leaves a project alone when the answer is no', function (): void {
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
         ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
+        ->expectsQuestion('Which layout should the signed-in pages use?', 'sidebar')
+        ->expectsQuestion('Which layout should the login and registration pages use?', 'simple')
         ->expectsQuestion('Which tasks would you like to run?', ['remove-flux-pro-source'])
         ->doesntExpectOutputToContain('livewire/flux-pro')
         ->assertSuccessful();
