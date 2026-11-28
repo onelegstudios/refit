@@ -116,6 +116,16 @@ entrypoint there is nowhere to put the lines. Import
 `resources/js/globals/*.js` and `resources/js/components/*.js` from whichever file
 your build actually reads.
 
+**"Installing Flux Pro failed"**
+
+Composer could not resolve `livewire/flux-pro`. A 401 means the licence it sent
+was not accepted — the email address and key are the two
+`php artisan flux:activate` asks for, and a key stored earlier on the machine is
+reused without asking, so an old or revoked one is the usual cause. Everything
+else in the run still applied, and the project is on the free tier it started on.
+Run `php artisan flux:activate` to store a working licence, then
+`composer require livewire/flux-pro`.
+
 **"Formatting with Pint failed"**
 
 The finishing Pint pass could not run — usually because the project has no

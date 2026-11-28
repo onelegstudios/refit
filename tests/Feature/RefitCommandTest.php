@@ -58,6 +58,7 @@ it('asks a chosen task its own question before planning', function (): void {
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['position-toasts'])
         ->expectsQuestion('Which corner should the toasts stack in?', 'bottom-left')
@@ -74,6 +75,7 @@ it('asks what a guest\'s way in should show, and plans with the answer', functio
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['guests-in-app-layouts'])
         ->expectsQuestion('What should the way in a guest gets show?', 'icon')
@@ -163,6 +165,7 @@ it('deletes the published config when it is asked to remove itself', function ()
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['remove-flux-pro-source'])
         ->expectsQuestion('Apply these changes?', true)
@@ -180,6 +183,7 @@ it('leaves the published config alone when refit is staying', function (): void 
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['remove-flux-pro-source'])
         ->expectsQuestion('Apply these changes?', true)

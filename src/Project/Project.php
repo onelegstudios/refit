@@ -101,6 +101,33 @@ final class Project
     }
 
     /**
+     * The same project, with one installed library's paid tier taken as given.
+     *
+     * The tier the run is heading for rather than what is on disk — installing it
+     * is the first thing the plan does, and a task deciding whether to offer
+     * itself has to be looking at the project the run will leave behind. A
+     * library that is not installed is left alone: there is no tier without an
+     * install.
+     */
+    public function upgrading(string $key): self
+    {
+        return new self(
+            root: $this->root,
+            componentStyle: $this->componentStyle,
+            features: $this->features,
+            libraries: array_map(
+                fn (LibraryInstall $install): LibraryInstall => $install->key === $key
+                    ? new LibraryInstall(key: $install->key, pro: true, version: $install->version)
+                    : $install,
+                $this->libraries,
+            ),
+            chiselPending: $this->chiselPending,
+            target: $this->target,
+            icons: $this->icons,
+        );
+    }
+
+    /**
      * Resolve a project-relative path to an absolute one.
      */
     public function path(string $relative = ''): string

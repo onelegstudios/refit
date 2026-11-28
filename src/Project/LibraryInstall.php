@@ -11,6 +11,10 @@ namespace Onelegstudios\Refit\Project;
  * library was found. `pro` is the paid tier both libraries refit knows about
  * happen to have — Flux through a licensed Composer package, Sheaf through an
  * account the CLI logs in to.
+ *
+ * `pro` is the one field a run can set ahead of disk: a user who answers yes to
+ * Flux Pro is on the paid tier from that moment as far as the rest of the run is
+ * concerned, with the install itself sitting in the plan — {@see Project::upgrading()}.
  */
 final class LibraryInstall
 {

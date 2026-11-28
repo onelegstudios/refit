@@ -1608,6 +1608,7 @@ it('asks which developer logins to offer, and writes the ones picked', function 
 
     $this->artisan('refit', ['--force' => true])
         ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
         ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
         ->expectsQuestion('Which tasks would you like to run?', ['login-links'])
         ->expectsQuestion('Which developer logins should the login page offer?', ['admin', 'new'])

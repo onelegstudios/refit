@@ -12,6 +12,7 @@ use Onelegstudios\Refit\Contracts\Asks;
 use Onelegstudios\Refit\Contracts\Library;
 use Onelegstudios\Refit\Contracts\Task;
 use Onelegstudios\Refit\Icons\IconStrategy;
+use Onelegstudios\Refit\Libraries\Flux\Pro;
 use Onelegstudios\Refit\Libraries\FluxLibrary;
 use Onelegstudios\Refit\Plan\Actions\RunProcess;
 use Onelegstudios\Refit\Plan\Applier;
@@ -28,8 +29,10 @@ use Onelegstudios\Refit\Support\Git;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\multiselect;
+use function Laravel\Prompts\password;
 use function Laravel\Prompts\select;
 use function Laravel\Prompts\spin;
+use function Laravel\Prompts\text;
 
 /**
  * Refit a freshly installed Livewire starter kit.
@@ -82,6 +85,16 @@ class RefitCommand extends Command
             return self::FAILURE;
         }
 
+        $pro = $this->askPro($project, $answers);
+
+        if ($pro instanceof Pro) {
+            // Attached before the icon and task questions, because it changes
+            // what the project is rather than what is done to it: the cleanup
+            // task that drops the Flux Pro `@source` line is only worth offering
+            // to a project staying on the free tier.
+            $project = $project->upgrading(FluxLibrary::KEY);
+        }
+
         $strategy = $this->askIcons($target, $answers);
 
         // Attached before the tasks are asked anything, so a task's own
@@ -91,7 +104,7 @@ class RefitCommand extends Command
         $tasks = $this->askTasks($refit, $project, $answers);
 
         $report = new Report;
-        $plan = $this->build($refit, $project, $target, $strategy, $tasks, $report);
+        $plan = $this->build($refit, $project, $target, $strategy, $tasks, $pro, $report);
 
         if ($plan->isEmpty()) {
             $this->components->info('Nothing to do — the choices you made leave the project as it is.');
@@ -265,6 +278,84 @@ class RefitCommand extends Command
     }
 
     /**
+     * Whether to add Flux's paid tier, for a project that is staying on Flux.
+     *
+     * Asked here rather than offered as a task because it is not one: it decides
+     * what the project *is* before anything is planned, and the questions after
+     * it read the answer. Named libraries rather than asked generically — Flux
+     * Pro is a Composer package behind a licence, where Sheaf's paid tier is an
+     * account its own CLI logs in to, so there is no second case to abstract over
+     * yet.
+     *
+     * `--answers` takes `true` for "add it, the licence is already on this
+     * machine", or an object with `email` and `key` for one where it is not.
+     * Anything else, including the key being absent, leaves the project alone.
+     *
+     * @param  array<string, mixed>|null  $answers
+     */
+    private function askPro(Project $project, ?array $answers): ?Pro
+    {
+        if (! Pro::offered($project)) {
+            return null;
+        }
+
+        if ($answers !== null) {
+            return $this->givenPro($answers['flux-pro'] ?? null);
+        }
+
+        $wanted = confirm(
+            label: 'Add Flux Pro to this project?',
+            default: false,
+            hint: 'A paid licence. Refit adds Flux\'s Composer repository and requires livewire/flux-pro.',
+        );
+
+        if (! $wanted) {
+            return null;
+        }
+
+        // Nothing to ask: Composer can already authenticate against Flux's
+        // repository, so the package is the only thing missing.
+        if (Pro::licensed($project->root)) {
+            return new Pro;
+        }
+
+        return new Pro(
+            email: text(
+                label: 'Which email address is your Flux licence under?',
+                required: true,
+                hint: 'The two answers `php artisan flux:activate` asks for.',
+            ),
+            key: password(
+                label: 'Your Flux Pro licence key',
+                required: true,
+                hint: 'Composer stores it in auth.json, which the kit gitignores. Refit never prints it.',
+            ),
+        );
+    }
+
+    /**
+     * The same decision, out of an `--answers` payload.
+     */
+    private function givenPro(mixed $given): ?Pro
+    {
+        if ($given === true) {
+            return new Pro;
+        }
+
+        if (! is_array($given)) {
+            return null;
+        }
+
+        $email = $given['email'] ?? null;
+        $key = $given['key'] ?? null;
+
+        return new Pro(
+            email: is_string($email) ? $email : '',
+            key: is_string($key) ? $key : '',
+        );
+    }
+
+    /**
      * @param  array<string, mixed>|null  $answers
      */
     private function askIcons(Library $target, ?array $answers): IconStrategy
@@ -431,9 +522,15 @@ class RefitCommand extends Command
     /**
      * @param  list<Task>  $tasks
      */
-    private function build(Refit $refit, Project $project, Library $target, IconStrategy $strategy, array $tasks, Report $report): Plan
+    private function build(Refit $refit, Project $project, Library $target, IconStrategy $strategy, array $tasks, ?Pro $pro, Report $report): Plan
     {
         $plan = new Plan;
+
+        // Before the migration, so the licensed package is in place by the time
+        // anything reads the vendor directory. Contributed here rather than by
+        // the library, for the reason `askPro()` gives: this is the user's answer
+        // to a question only Flux has.
+        $pro?->contribute($plan, $project);
 
         // Migration first: the icon sweeps rewrite tags, so they have to run
         // against the ones the migration has already produced rather than the
