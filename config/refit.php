@@ -15,6 +15,7 @@ use Onelegstudios\Refit\Tasks\MoveComponentsOutOfPages;
 use Onelegstudios\Refit\Tasks\NamespaceComponents;
 use Onelegstudios\Refit\Tasks\OpenLayoutsToGuests;
 use Onelegstudios\Refit\Tasks\PositionToasts;
+use Onelegstudios\Refit\Tasks\ProfileImage;
 use Onelegstudios\Refit\Tasks\PromotePartialsToComponents;
 use Onelegstudios\Refit\Tasks\RemoveFluxOverrides;
 use Onelegstudios\Refit\Tasks\RemoveFluxProSource;
@@ -62,6 +63,7 @@ return [
         MoveAuthViewsOutOfPages::class,
         MoveComponentsOutOfPages::class,
         DarkModeSwitch::class,
+        ProfileImage::class,
         NamespaceComponents::class,
         PositionToasts::class,
         IconButtons::class,

@@ -1,0 +1,53 @@
+<section class="mt-6 w-full space-y-6">
+    <div class="relative mb-5">
+        <flux:heading>{{ __('Profile image') }}</flux:heading>
+        <flux:subheading>{{ __('Shown wherever the application shows your name') }}</flux:subheading>
+    </div>
+
+    <div class="flex items-center gap-4">
+        <flux:avatar
+            size="xl"
+            :name="auth()->user()->name"
+            :initials="auth()->user()->initials()"
+            :src="auth()->user()->avatarUrl()"
+        />
+
+        <div class="space-y-2">
+            <div class="flex items-center gap-3">
+                {{-- A label rather than a button with a click handler: the browser
+                     opens the picker for the input it wraps, so the control needs
+                     no JavaScript of its own and the button is only dressing. --}}
+                <label class="inline-flex cursor-pointer">
+                    <input
+                        type="file"
+                        wire:model="avatar"
+                        accept="image/*"
+                        class="sr-only"
+                        data-test="profile-image-input"
+                    >
+
+                    <flux:button as="div" size="sm" class="cursor-pointer">
+                        {{ auth()->user()->avatar ? __('Replace') : __('Choose an image') }}
+                    </flux:button>
+                </label>
+
+                @if (auth()->user()->avatar)
+                    <flux:button
+                        variant="subtle"
+                        size="sm"
+                        wire:click="removeAvatar"
+                        data-test="remove-profile-image-button"
+                    >
+                        {{ __('Remove') }}
+                    </flux:button>
+                @endif
+
+                <p wire:loading wire:target="avatar" class="text-sm text-zinc-500 dark:text-zinc-400">
+                    {{ __('Uploading…') }}
+                </p>
+            </div>
+
+            <flux:error name="avatar" />
+        </div>
+    </div>
+</section>

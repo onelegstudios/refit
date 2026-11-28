@@ -4,6 +4,22 @@
 
 ### Added
 
+- A new `profile-image` task gives the user somewhere to put a photograph. It
+  writes a migration adding a nullable `avatar` column to `users`, an
+  `avatarUrl()` on the user model beside the `initials()` the kit already has, a
+  Livewire uploader rendered above the form on the profile settings page, and
+  `php artisan storage:link` where nothing has linked the `public` disk yet.
+  Choosing a file is the submit — Livewire has already uploaded it by then — and
+  both replacing and removing delete the file they replaced. The uploader lands
+  where the detected kit keeps a component, one file or two, and answers to
+  `<livewire:settings.profile-image />` either way. The one question it asks is
+  what the user menu does: the image by default, with the initials left in place
+  as the fallback for anyone without one, or the initials kept and the image
+  shown on the settings page only. The swap is driven by the
+  `:initials="auth()->user()->initials()"` attribute rather than by a path, so it
+  finds every avatar in the chrome and leaves a team's or another member's alone.
+  Nothing is offered on the WorkOS variations, whose `avatar` column belongs to
+  AuthKit, or to any project that declares an `avatar` of its own.
 - A new `dark-mode-switch` task installs a dark mode switch as an anonymous Blade
   component and renders it above the user menu in every app layout. Nothing is
   asked: the sidebar shell gets the segmented control across the column

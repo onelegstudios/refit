@@ -177,9 +177,14 @@ Eight kinds of entry:
   `VALUES` reads literals, so `:level="$depth"` goes untranslated however complete
   the table is, and a warning is all refit has left.
 - **`UNMAPPED`** — a tag with no counterpart, and the sentence explaining why.
-- **`SUPPORTING`** — the components refit writes itself, which no Flux tag becomes:
-  `field`, `label` and `error`. They are in the map because the install list is
-  built from it, not because anything renames into them.
+- **`SUPPORTING`** — the components refit writes itself: `field`, `label` and
+  `error`. They are in the map because the install list is built from it, not
+  because anything renames into them. `error` is the one of the three that also
+  has a `TAGS` entry, because refit writes a `flux:error` of its own in the write
+  stage — beside the bare file input the [profile
+  image](/docs/using-refit/guide/tasks#let-the-user-upload-a-profile-image) task
+  installs — and the rename reads that like any other tag. It stays here too,
+  since the install list has to hold it whether that task ran or not.
 
 ### The manifest keeps it honest
 
@@ -192,8 +197,8 @@ registry is the authority on tag names rather than a reading of the docs.
 `composer sheaf:check` fails when a mapping points at a component Sheaf no
 longer ships, which is the same job `flux:check` does for icons. It checks
 `ComponentMap::SUPPORTING` as well — `field`, `label` and `error`, the three
-components refit writes for itself rather than renaming anything into, which no
-entry in `TAGS` would otherwise vouch for. Only names are recorded; none of
+components refit writes for itself, two of which no entry in `TAGS` would
+otherwise vouch for. Only names are recorded; none of
 Sheaf's source is copied into this repository, because its CLI is what puts
 components in a project and refit runs that CLI.
 

@@ -1,0 +1,65 @@
+    use WithFileUploads;
+
+    /**
+     * The image being uploaded, before it has been stored.
+     *
+     * Left untyped, unlike everything else the kit declares: Livewire carries a
+     * file property between requests as a string and converts it back on the way
+     * in, and a `?TemporaryUploadedFile` declaration is a property that string
+     * cannot land in. The docblock is what static analysis reads instead.
+     *
+     * @var TemporaryUploadedFile|null
+     */
+    public $avatar = null;
+
+    /**
+     * Store the image as soon as one is chosen.
+     *
+     * Livewire has already uploaded it to temporary storage by the time this
+     * runs, so there is nothing left for a Save button to do — the choice is the
+     * submit, and "Remove" is the way back.
+     */
+    public function updatedAvatar(): void
+    {
+        $this->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:{kilobytes}'],
+        ]);
+
+        $user = Auth::user();
+        $replaced = $user->avatar;
+
+        $user->avatar = $this->avatar->store('{directory}', '{disk}');
+        $user->save();
+
+        $this->discard($replaced);
+        $this->reset('avatar');
+
+        Flux::toast(variant: 'success', text: __('Profile image updated.'));
+    }
+
+    /**
+     * Put the initials back.
+     */
+    public function removeAvatar(): void
+    {
+        $user = Auth::user();
+        $removed = $user->avatar;
+
+        $user->avatar = null;
+        $user->save();
+
+        $this->discard($removed);
+
+        Flux::toast(text: __('Profile image removed.'));
+    }
+
+    /**
+     * Delete an image the user no longer has, so a replaced one does not sit on
+     * the disk for the rest of the application's life.
+     */
+    protected function discard(?string $path): void
+    {
+        if ($path !== null && $path !== '') {
+            Storage::disk('{disk}')->delete($path);
+        }
+    }
