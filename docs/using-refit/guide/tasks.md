@@ -572,10 +572,10 @@ resources/views/components/
 ├── layout/
 │   ├── head.blade.php
 │   └── desktop-user-menu.blade.php
-├── settings/
-│   └── heading.blade.php
-└── ui/
-    └── placeholder-pattern.blade.php
+├── misc/
+│   └── placeholder-pattern.blade.php
+└── settings/
+    └── heading.blade.php
 ```
 
 Three layers decide where each file lands, most specific first:
@@ -585,7 +585,7 @@ Three layers decide where each file lands, most specific first:
    goes under `auth/` rather than into a folder of its own.
 2. **A shared prefix.** A leading token two or more components share becomes
    their folder, and is dropped from the filename now that the folder says it.
-3. **The fallback folder**, `ui/`, for anything with nothing to group with.
+3. **The fallback folder**, `misc/`, for anything with nothing to group with.
 
 Only top-level files move. Anything already in a subfolder is namespaced, and
 Livewire's own `x-layouts::` and `x-pages::` views are a different mechanism

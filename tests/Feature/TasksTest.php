@@ -299,9 +299,9 @@ it('drops the prefix the folder now carries', function (): void {
 it('leaves a component with nothing to group with in the fallback folder', function (): void {
     [$project] = runTask(new NamespaceComponents, 'livewire');
 
-    expect($project->exists('resources/views/components/ui/placeholder-pattern.blade.php'))->toBeTrue()
+    expect($project->exists('resources/views/components/misc/placeholder-pattern.blade.php'))->toBeTrue()
         ->and($project->get('resources/views/dashboard.blade.php'))
-        ->toContain('<x-ui.placeholder-pattern');
+        ->toContain('<x-misc.placeholder-pattern');
 });
 
 it('does not confuse two components sharing a name prefix', function (): void {
