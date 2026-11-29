@@ -92,7 +92,7 @@ project staying on the free tier.
 
 A task can then ask a follow-up question of its own, and only the tasks you
 picked get to ask — which corner [the toasts stack in](/docs/using-refit/guide/tasks#move-the-toast-stack-to-another-corner),
-what a guest gets [where the user menu was](/docs/using-refit/guide/tasks#what-the-way-in-shows),
+what a guest gets [where the user menu was](/docs/using-refit/guide/tasks#what-the-log-in-and-register-buttons-show),
 which accounts [the login page offers a way in as](/docs/using-refit/guide/tasks#offer-developer-logins-on-the-login-page).
 Most take one answer. One whose options do not rule each other out takes several,
 and comes as a multiselect rather than a select. The interface behind both is in

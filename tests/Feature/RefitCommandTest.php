@@ -82,7 +82,7 @@ it('asks what a guest\'s way in should show, and plans with the answer', functio
         ->expectsQuestion('Which layout should the signed-in pages use?', 'sidebar')
         ->expectsQuestion('Which layout should the login and registration pages use?', 'simple')
         ->expectsQuestion('Which tasks would you like to run?', ['guests-in-app-layouts'])
-        ->expectsQuestion('What should the way in a guest gets show?', 'icon')
+        ->expectsQuestion('What should the log in and register buttons a guest gets show?', 'icon')
         ->expectsQuestion('Apply these changes?', true)
         ->expectsQuestion('Remove refit from this project now?', false)
         ->assertSuccessful();
@@ -100,6 +100,7 @@ it('spells a task\'s icon in the set the run is heading for, artwork and all', f
         '--answers' => json_encode([
             'icons' => 'lucide',
             'tasks' => ['guests-in-app-layouts'],
+            'guests-in-app-layouts' => ['show' => 'icon'],
         ]),
     ])->assertSuccessful();
 

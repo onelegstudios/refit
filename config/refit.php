@@ -56,6 +56,11 @@ return [
     | Only tasks whose `appliesTo()` returns true for the detected starter kit
     | are shown, so listing one that does not fit is harmless.
     |
+    | The order is the order they are offered in and the order they run in, and
+    | a couple of them care: the button sweep sits after the tasks that write
+    | buttons of their own, so a guest's way in is given an icon the same way
+    | every other button is.
+    |
     */
 
     'tasks' => [
@@ -66,11 +71,11 @@ return [
         ProfileImage::class,
         NamespaceComponents::class,
         PositionToasts::class,
-        IconButtons::class,
         IconSettings::class,
         KeepOneLayout::class,
         FlattenLayouts::class,
         OpenLayoutsToGuests::class,
+        IconButtons::class,
         LoginLinks::class,
         RemoveFluxProSource::class,
         RemoveFluxOverrides::class,

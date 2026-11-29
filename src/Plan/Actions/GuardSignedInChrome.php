@@ -170,6 +170,21 @@ final class GuardSignedInChrome extends BladeSweep
     private const string ICON = 'icon';
 
     /**
+     * What each way in says, as the kit's own welcome page says it.
+     *
+     * Named rather than written where they are used, because the sweep has to
+     * answer for them before it has written anything: {@see labels()} is read
+     * by the contributor that brings artwork for buttons nobody has written
+     * yet.
+     *
+     * @var array<string, string>
+     */
+    private const array LABELS = [
+        'login' => 'Log in',
+        'register' => 'Register',
+    ];
+
+    /**
      * @var list<string>
      */
     private array $guarded = [];
@@ -208,6 +223,33 @@ final class GuardSignedInChrome extends BladeSweep
     public function icons(): array
     {
         return array_values($this->icons);
+    }
+
+    /**
+     * The labels this sweep will write with nothing but words on them.
+     *
+     * Public for the same reason {@see icons()} is, and asked by a different
+     * contributor: the sweep that puts an icon on a labelled button reads the
+     * tree as it stands when the plan is built, and these buttons are not in it
+     * yet. A label they are told is coming is a label they can bring artwork
+     * for, which on a Lucide run is the difference between the icon the project
+     * is heading for and the one it has just left.
+     *
+     * Empty where there is nothing for that sweep to reach: a way in wearing
+     * its icon already has made the decision, and one with no words in it has
+     * no label to read.
+     *
+     * @return list<string>
+     */
+    public function labels(): array
+    {
+        if (! $this->labels || $this->icons !== []) {
+            return [];
+        }
+
+        return $this->registration
+            ? [self::LABELS['login'], self::LABELS['register']]
+            : [self::LABELS['login']];
     }
 
     /**
@@ -647,7 +689,7 @@ final class GuardSignedInChrome extends BladeSweep
         if (! $this->registration) {
             // A button is laid out as a flex row already, so nothing says so
             // here: the only display written is the one a variant is holding up.
-            return [$this->link('login', 'Log in', $this->attribute(
+            return [$this->link('login', self::LABELS['login'], $this->attribute(
                 $class === null ? [] : $this->classes($class, self::BUTTON),
             ))];
         }
@@ -666,8 +708,8 @@ final class GuardSignedInChrome extends BladeSweep
                 $carried,
                 [self::SPACING],
             ))),
-            $step.$this->link('login', 'Log in', $this->attribute([self::SHARE]), $this->vocabulary->quietVariant),
-            $step.$this->link('register', 'Register', $this->attribute([self::SHARE]), self::PROMINENT),
+            $step.$this->link('login', self::LABELS['login'], $this->attribute([self::SHARE]), $this->vocabulary->quietVariant),
+            $step.$this->link('register', self::LABELS['register'], $this->attribute([self::SHARE]), self::PROMINENT),
             '</div>',
         ];
     }

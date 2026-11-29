@@ -65,11 +65,11 @@ it('registers the configured tasks', function (): void {
             'profile-image',
             'namespace-components',
             'position-toasts',
-            'icon-buttons',
             'icon-settings',
             'single-layout',
             'flatten-layouts',
             'guests-in-app-layouts',
+            'icon-buttons',
             'login-links',
             'remove-flux-pro-source',
             'remove-flux-overrides',
@@ -1207,8 +1207,8 @@ it('guards the chrome a target wrote from its own stubs, in that target\'s tags'
     $sidebar = (new ProjectDetector)->detect($root)->get('resources/views/layouts/app/sidebar.blade.php');
 
     expect(unguardedLines($sidebar))->toBe([])
-        ->and($sidebar)->toContain('<x-ui.button :href="route(\'login\')" icon="arrow-right-end-on-rectangle" variant="ghost" class="flex-1">{{ __(\'Log in\') }}</x-ui.button>')
-        ->and($sidebar)->toContain('<x-ui.button :href="route(\'register\')" icon="user-plus" variant="primary" class="flex-1">{{ __(\'Register\') }}</x-ui.button>')
+        ->and($sidebar)->toContain('<x-ui.button :href="route(\'login\')" variant="ghost" class="flex-1">{{ __(\'Log in\') }}</x-ui.button>')
+        ->and($sidebar)->toContain('<x-ui.button :href="route(\'register\')" variant="primary" class="flex-1">{{ __(\'Register\') }}</x-ui.button>')
         ->and($sidebar)->toContain('items-center gap-2">')
         ->not->toContain('<flux:button');
 });
@@ -1227,13 +1227,13 @@ function runGuests(
     string $kit,
     Library $target,
     IconStrategy $icons,
-    string $show = 'both',
+    string $show = 'text',
     ?OverrideGenerator $generator = null,
 ): Project {
     $project = (new ProjectDetector)->detect(copyFixture($kit))->targeting($target)->withIcons($icons);
     $plan = new Plan;
     $report = new Report;
-    $task = new OpenLayoutsToGuests('app', 'both', $generator ?? new OverrideGenerator);
+    $task = new OpenLayoutsToGuests('app', 'text', $generator ?? new OverrideGenerator);
 
     $task->answered(new Answers(['show' => $show]))->contribute($plan, $project, $report);
 
@@ -1263,22 +1263,35 @@ function waysIn(Project $project, string $path = 'resources/views/layouts/app/si
     return $matches[0];
 }
 
-it('asks what the way in shows, and offers it both ways round', function (): void {
+it('asks whether the way in is words or a drawing, and nothing else', function (): void {
+    // Whether the words get an icon beside them is every button's question
+    // rather than these two's, so it is the button sweep that answers it.
     $questions = (new OpenLayoutsToGuests)->questions(
         detectFixture('livewire')->targeting(new FluxLibrary)->withIcons(IconStrategy::Keep),
     );
 
     expect($questions)->toHaveCount(1)
         ->and($questions[0]->key)->toBe('show')
-        ->and(array_keys($questions[0]->options))->toBe(['both', 'text', 'icon'])
-        ->and($questions[0]->default())->toBe('both');
+        ->and($questions[0]->label)->toBe('What should the log in and register buttons a guest gets show?')
+        ->and(array_keys($questions[0]->options))->toBe(['text', 'icon'])
+        ->and($questions[0]->default())->toBe('text');
+});
+
+it('names the buttons the prompt is about, and only the ones the kit has', function (): void {
+    // The prompt shows the question rather than the task that asked it, and the
+    // WorkOS kits hand registration to AuthKit — so there is one button to name.
+    $questions = (new OpenLayoutsToGuests)->questions(
+        detectFixture('livewire-workos')->targeting(new FluxLibrary)->withIcons(IconStrategy::Keep),
+    );
+
+    expect($questions[0]->label)->toBe('What should the log in button a guest gets show?');
 });
 
 it('asks nothing where it has no icon it could draw', function (): void {
     // The one thing that leaves a run with nothing to offer: a Lucide name refit
     // bundles no artwork for. Flux would resolve it against its own Heroicons
     // and leave one icon from the set the project is leaving in the new one.
-    $questions = (new OpenLayoutsToGuests('app', 'both', emptyBundle()))->questions(
+    $questions = (new OpenLayoutsToGuests('app', 'text', emptyBundle()))->questions(
         detectFixture('livewire')->targeting(new FluxLibrary)->withIcons(IconStrategy::Lucide),
     );
 
@@ -1286,7 +1299,7 @@ it('asks nothing where it has no icon it could draw', function (): void {
 });
 
 it('leaves the way in made of words where it has no icon it could draw', function (): void {
-    $project = runGuests('livewire', new FluxLibrary, IconStrategy::Lucide, generator: emptyBundle());
+    $project = runGuests('livewire', new FluxLibrary, IconStrategy::Lucide, 'icon', emptyBundle());
 
     expect(waysIn($project))->not->toBeEmpty()
         ->each(fn ($tag) => $tag->not->toContain('icon='));
@@ -1296,11 +1309,11 @@ it('brings the artwork for the Lucide icon only it names', function (): void {
     // `log-in` is in the kit nowhere, so the icon pass never generates an
     // override for it — and a name with no override behind it is drawn by Flux's
     // own Heroicons. The task that names it brings its drawing.
-    $project = runGuests('livewire', new FluxLibrary, IconStrategy::Lucide);
+    $project = runGuests('livewire', new FluxLibrary, IconStrategy::Lucide, 'icon');
 
     expect($project->get('resources/views/layouts/app/sidebar.blade.php'))
-        ->toContain('<flux:button :href="route(\'login\')" icon="log-in" variant="subtle" class="flex-1">{{ __(\'Log in\') }}</flux:button>')
-        ->toContain('<flux:button :href="route(\'register\')" icon="user-plus" variant="primary" class="flex-1">{{ __(\'Register\') }}</flux:button>')
+        ->toContain('<flux:button :href="route(\'login\')" icon="log-in" :aria-label="__(\'Log in\')" variant="subtle" class="flex-1" />')
+        ->toContain('<flux:button :href="route(\'register\')" icon="user-plus" :aria-label="__(\'Register\')" variant="primary" class="flex-1" />')
         ->and($project->get('resources/views/flux/icon/log-in.blade.php'))
         ->toContain('Credit: Lucide')
         ->and($project->exists('resources/views/flux/icon/user-plus.blade.php'))->toBeTrue();
@@ -1315,7 +1328,7 @@ it('leaves an override the icon pass is already writing to the icon pass', funct
     $report = new Report;
 
     (new FluxLibrary)->planIcons($plan, $project, IconStrategy::Lucide, $report);
-    (new OpenLayoutsToGuests)->contribute($plan, $project, $report);
+    (new OpenLayoutsToGuests('app', 'icon'))->contribute($plan, $project, $report);
 
     $lines = $plan->describe();
 
@@ -1328,19 +1341,52 @@ it('leaves an override the icon pass is already writing to the icon pass', funct
 it('spells the icon in the set the run is heading for', function (): void {
     // Phosphor is Sheaf's other answer, and Sheaf's icon component reads the set
     // off the name: a bare one is a Heroicon, `ps:` is Phosphor.
-    $project = runGuests('livewire', new SheafLibrary, IconStrategy::Phosphor);
+    $project = runGuests('livewire', new SheafLibrary, IconStrategy::Phosphor, 'icon');
 
     expect($project->get('resources/views/layouts/app/sidebar.blade.php'))
-        ->toContain('<x-ui.button :href="route(\'login\')" icon="ps:sign-in" variant="ghost" class="flex-1">{{ __(\'Log in\') }}</x-ui.button>')
-        ->toContain('<x-ui.button :href="route(\'register\')" icon="ps:user-plus" variant="primary" class="flex-1">{{ __(\'Register\') }}</x-ui.button>');
+        ->toContain('<x-ui.button :href="route(\'login\')" icon="ps:sign-in" :aria-label="__(\'Log in\')" variant="ghost" class="flex-1" />')
+        ->toContain('<x-ui.button :href="route(\'register\')" icon="ps:user-plus" :aria-label="__(\'Register\')" variant="primary" class="flex-1" />');
 });
 
 it('writes the way in with nothing but words when that is the answer', function (): void {
+    // Which is the answer nobody has to give: the icon on it, if it gets one, is
+    // the button sweep's to write.
     $project = runGuests('livewire', new FluxLibrary, IconStrategy::Heroicons, 'text');
 
     expect($project->get('resources/views/layouts/app/sidebar.blade.php'))
         ->toContain('<flux:button :href="route(\'login\')" variant="subtle" class="flex-1">{{ __(\'Log in\') }}</flux:button>')
         ->and(waysIn($project))->each(fn ($tag) => $tag->not->toContain('icon='));
+});
+
+it('leaves the icon on a way in made of words to the button sweep', function (): void {
+    // The guard writes the way in bare and the sweep reads it the way it reads
+    // every other button — which is also what brings the artwork for a Lucide
+    // name no file in the tree holds yet.
+    $root = useKit('livewire');
+
+    $this->artisan('refit', [
+        '--force' => true,
+        '--answers' => json_encode([
+            'icons' => 'lucide',
+            'tasks' => ['guests-in-app-layouts', 'icon-buttons'],
+        ]),
+    ])->assertSuccessful();
+
+    expect(file_get_contents($root.'/resources/views/layouts/app/sidebar.blade.php'))
+        ->toContain('<flux:button icon="log-in" :href="route(\'login\')" variant="subtle" class="flex-1">{{ __(\'Log in\') }}</flux:button>')
+        ->toContain('<flux:button icon="user-plus" :href="route(\'register\')" variant="primary" class="flex-1">{{ __(\'Register\') }}</flux:button>')
+        ->and(is_file($root.'/resources/views/flux/icon/log-in.blade.php'))->toBeTrue();
+});
+
+it('brings no artwork for a way in no sweep is going to put an icon on', function (): void {
+    // The guest task alone leaves the words bare, so a drawing for the icon the
+    // sweep would have written is a file nothing in the project draws from.
+    $project = detectFixture('livewire')->targeting(new FluxLibrary)->withIcons(IconStrategy::Lucide);
+    $plan = new Plan;
+
+    (new OpenLayoutsToGuests)->contribute($plan, $project, new Report);
+
+    expect($plan->writes('resources/views/flux/icon/log-in.blade.php'))->toBeFalse();
 });
 
 it('leaves an icon on its own saying what it stands for', function (): void {

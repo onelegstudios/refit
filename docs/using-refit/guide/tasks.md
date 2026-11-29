@@ -19,10 +19,10 @@ you are never asked to choose something that would do nothing.
 | Structure | Let the user upload a profile image | `profile-image` |
 | Structure | Group components into folders | `namespace-components` |
 | Structure | Move the toast stack to another corner | `position-toasts` |
-| Structure | Put an icon on the buttons that have none | `icon-buttons` |
 | Structure | Put an icon on the settings sections | `icon-settings` |
 | Structure | Flatten the layout folders | `flatten-layouts` |
 | Structure | Let the app layouts render for a guest | `guests-in-app-layouts` |
+| Structure | Put an icon on the buttons that have none | `icon-buttons` |
 | Tooling | Offer developer logins on the login page | `login-links` |
 | Cleanup | Delete the layouts the kit does not render | `single-layout` |
 | Cleanup | Remove the Flux Pro `@source` line from `app.css` | `remove-flux-pro-source` |
@@ -647,121 +647,6 @@ moving to Sheaf, which the migration has renamed it to earlier in the same pass.
 A container that already carries a `position` is left as it is, whichever corner
 you picked here.
 
-## Put an icon on the buttons that have none
-
-The kit ships two buttons wearing an icon and several dozen that are words alone.
-Both of the two are in the teams kits — `plus` on "New team", `user-plus` on
-"Invite member" — so the starter kit has already decided that a button with an
-icon is how it wants to look, and then written every other one without one. Save,
-Cancel, Delete account, Log out, Reset password: all text, in a shell whose
-sidebar, navbar and user menu are nothing but icon-and-label rows.
-
-The task finishes the job. Each button's own label picks its icon:
-
-```blade
-{{-- before --}}
-<flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
-
-{{-- after --}}
-<flux:button icon="check" variant="primary" type="submit">{{ __('Save') }}</flux:button>
-```
-
-Nothing is asked, because nothing here is a choice your project cannot make for
-itself — the labels are the kit's own, read back.
-
-### Which icon a label gets
-
-| Icon | Labels |
-|---|---|
-| `check` | Save, Confirm, Accept |
-| `x-mark` | Cancel, Decline |
-| `trash` | Delete account, Delete team, Remove member, Remove passkey, Cancel invitation |
-| `envelope` | Email password reset link, Resend verification email, Send invitation |
-| `user-plus` | Create account, Register, Invite member |
-| `plus` | Create team, New team |
-| `key` | Reset password |
-| `arrow-right-end-on-rectangle` | Log in |
-| `arrow-right-start-on-rectangle` | Log out, Leave team |
-| `lock-closed`, `x-circle` | Enable 2FA, Disable 2FA |
-| `eye`, `eye-slash` | View recovery codes, Hide recovery codes |
-| `arrow-path` | Regenerate codes |
-| `finger-print` | Add passkey |
-| `chevron-left`, `chevron-right` | Back, Continue |
-
-A button that removes something gets the trash whatever it is removing, because
-what you are about to lose is the part worth drawing — and a pair that undoes
-itself gets one drawing and its opposite, the way the kit's own recovery codes
-already read.
-
-The labels are matched on their words rather than on their spelling, so case and
-the line breaks a long tag is wrapped over make no difference. Labels the table
-does not have are named in [`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting)
-rather than matched on a guess — "Keep invitation" is the one in the teams kits,
-there being no icon for declining to cancel something that is not the icon for
-cancelling it.
-
-To name your application's own buttons, register the task with your own table. It
-replaces refit's rather than adding to it, so spread that one in to keep it, and
-write the names as Heroicons spells them — the set every translation starts from:
-
-```php
-use Onelegstudios\Refit\Facades\Refit;
-use Onelegstudios\Refit\Tasks\IconButtons;
-
-Refit::task(new IconButtons([...IconButtons::ICONS, 'publish' => 'cloud-arrow-up']));
-```
-
-### What is left alone
-
-A button that already names an icon has made the decision itself, and keeps it —
-in any of its library's attributes, bound or literal, leading or trailing. An
-empty button is an icon-only one the kit sized and placed on purpose, and has no
-label to read in the first place.
-
-Past that, only contents refit can read as a label count. A single `{{ __('…') }}`
-or a line of plain text is a label; anything with markup, a variable or a second
-node in it is not:
-
-```blade
-<flux:button variant="primary" wire:click="register">
-    <span x-show="!loading">{{ $label }}</span>
-    <span x-show="loading" x-cloak>{{ __('Registering...') }}</span>
-</flux:button>
-```
-
-There is no reading of that which is not a guess, so the passkey buttons are left
-as they are.
-
-### Which set the icons are spelled in
-
-Whichever one [you chose a moment earlier](/docs/using-refit/guide/icons), because
-the icon pass has already run by the time the buttons are swept — so the name
-that lands on the tag is the final one rather than one for a later sweep to
-translate:
-
-| Icon set | Save | Cancel | Reset password |
-|---|---|---|---|
-| The kit's mix, or Heroicons only | `check` | `x-mark` | `key` |
-| Lucide only | `check` | `x` | `key-round` |
-| Phosphor, on a Sheaf run | `ps:check` | `ps:x` | `ps:key` |
-
-A Lucide run gets the artwork with it. Flux draws Lucide through
-[override files](/docs/using-refit/guide/icons#staying-on-flux), and the icon pass
-generates one for every Lucide name your project already uses — which a button
-icon is not, because refit is what puts it there. So the task brings an override
-for each name it is the first to write, and leaves the ones the icon pass is
-already writing to it.
-
-The tag itself is whatever the button is called by the time the plan runs:
-`<flux:button>` on a project staying with Flux, `<x-ui.button>` on one
-[moving to Sheaf](/docs/using-refit/guide/libraries), which the migration has
-renamed it to earlier in the same pass.
-
-The sweep runs ahead of the tasks that write buttons of their own, so an answer
-you gave one of those is the one that stands — the way in
-[a guest gets](#what-the-way-in-shows) shows what you said it should show, icon
-or no icon.
-
 ## Put an icon on the settings sections
 
 The settings sub-navigation is the one navlist the kit writes without icons.
@@ -997,8 +882,8 @@ where the user menu was:
     <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
 @else
     <div class="hidden lg:flex items-center gap-2">
-        <flux:button :href="route('login')" icon="arrow-right-end-on-rectangle" variant="subtle" class="flex-1">{{ __('Log in') }}</flux:button>
-        <flux:button :href="route('register')" icon="user-plus" variant="primary" class="flex-1">{{ __('Register') }}</flux:button>
+        <flux:button :href="route('login')" variant="subtle" class="flex-1">{{ __('Log in') }}</flux:button>
+        <flux:button :href="route('register')" variant="primary" class="flex-1">{{ __('Register') }}</flux:button>
     </div>
 @endauth
 ```
@@ -1089,20 +974,27 @@ Past that the point is that a guest has somewhere to go, not that refit has
 styled your chrome — reorder them, stack them, move them, which the run report
 says as well.
 
-### What the way in shows
+### What the log in and register buttons show
 
-Whether the links wear an icon is a follow-up question, because the project
-cannot answer it: an icon and a label read as the kit's own menu items do, an
-icon on its own fits a header that is already a row of them, and words on their
-own are the plainest thing a guest can be given.
+Whether a link is words or a drawing is a follow-up question, because the project
+cannot answer it: a sidebar wants the words, and a header that is already a row
+of icons wants another icon. The prompt names the buttons it is about — several
+tasks can be asking in a row — and names only the ones the kit has, so a WorkOS
+run is asked about the log in button alone.
 
 | Answer | What a link shows |
 |---|---|
-| `both` | An icon and a label — the default |
-| `text` | A label on its own |
-| `icon` | An icon on its own, with the label as its `aria-label` |
+| `text` | The words, the way the kit writes a button — the default |
+| `icon` | An icon on its own, with the words as its `aria-label` |
 
-The icons are not part of the question. They are written in whichever set
+Whether the words get an icon beside them is not asked here. That is every
+button's question rather than these two's, so it belongs to
+[the button task](#put-an-icon-on-the-buttons-that-have-none), which sweeps after
+this one and reads a way in made of words the way it reads the kit's own buttons.
+Run both and the pair ends up icon-and-label, the way the kit's menu items read;
+run this one alone and a guest gets the words.
+
+The icons are not part of the question either. They are written in whichever set
 [you chose a moment earlier](/docs/using-refit/guide/icons), because the icon
 pass has already run by the time the chrome is guarded — so the name that lands
 in the layout is the final one rather than one for a later sweep to translate:
@@ -1116,8 +1008,8 @@ in the layout is the final one rather than one for a later sweep to translate:
 A Lucide run gets one extra file. Flux draws Lucide through
 [override files](/docs/using-refit/guide/icons#staying-on-flux), and the icon
 pass generates one for every Lucide name your project already uses — which
-`log-in` is not, because refit is what puts it there. So the task brings the
-artwork with it:
+`log-in` is not, because refit is what puts it there. So whichever task names it
+brings the artwork with it:
 
 ```
 resources/views/flux/icon/log-in.blade.php   ← Lucide's log-in, for the way in
@@ -1126,7 +1018,9 @@ resources/views/flux/icon/log-in.blade.php   ← Lucide's log-in, for the way in
 Without that file Flux would resolve `log-in` against its own Heroicons and leave
 one icon from the set you just left in the middle of the new one. `user-plus` is
 written the same way, unless the icon pass is already writing it — the teams kits
-name it on their own, and refit does not plan the same file twice.
+name it on their own, and refit does not plan the same file twice. On the `text`
+answer the file comes from the button task instead, and only where you are
+running it: a drawing nothing in the project draws from is a change nobody needs.
 
 Only an icon refit can actually draw is offered. If the bundled artwork is ever
 missing a name, the question is not put at all and a guest gets the way in made
@@ -1164,6 +1058,124 @@ use Onelegstudios\Refit\Tasks\OpenLayoutsToGuests;
 
 Refit::task(new OpenLayoutsToGuests('marketing'));
 ```
+
+## Put an icon on the buttons that have none
+
+The kit ships two buttons wearing an icon and several dozen that are words alone.
+Both of the two are in the teams kits — `plus` on "New team", `user-plus` on
+"Invite member" — so the starter kit has already decided that a button with an
+icon is how it wants to look, and then written every other one without one. Save,
+Cancel, Delete account, Log out, Reset password: all text, in a shell whose
+sidebar, navbar and user menu are nothing but icon-and-label rows.
+
+The task finishes the job. Each button's own label picks its icon:
+
+```blade
+{{-- before --}}
+<flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
+
+{{-- after --}}
+<flux:button icon="check" variant="primary" type="submit">{{ __('Save') }}</flux:button>
+```
+
+Nothing is asked, because nothing here is a choice your project cannot make for
+itself — the labels are the kit's own, read back.
+
+### Which icon a label gets
+
+| Icon | Labels |
+|---|---|
+| `check` | Save, Confirm, Accept |
+| `x-mark` | Cancel, Decline |
+| `trash` | Delete account, Delete team, Remove member, Remove passkey, Cancel invitation |
+| `envelope` | Email password reset link, Resend verification email, Send invitation |
+| `user-plus` | Create account, Register, Invite member |
+| `plus` | Create team, New team |
+| `key` | Reset password |
+| `arrow-right-end-on-rectangle` | Log in |
+| `arrow-right-start-on-rectangle` | Log out, Leave team |
+| `lock-closed`, `x-circle` | Enable 2FA, Disable 2FA |
+| `eye`, `eye-slash` | View recovery codes, Hide recovery codes |
+| `arrow-path` | Regenerate codes |
+| `finger-print` | Add passkey |
+| `chevron-left`, `chevron-right` | Back, Continue |
+
+A button that removes something gets the trash whatever it is removing, because
+what you are about to lose is the part worth drawing — and a pair that undoes
+itself gets one drawing and its opposite, the way the kit's own recovery codes
+already read.
+
+The labels are matched on their words rather than on their spelling, so case and
+the line breaks a long tag is wrapped over make no difference. Labels the table
+does not have are named in [`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting)
+rather than matched on a guess — "Keep invitation" is the one in the teams kits,
+there being no icon for declining to cancel something that is not the icon for
+cancelling it.
+
+To name your application's own buttons, register the task with your own table. It
+replaces refit's rather than adding to it, so spread that one in to keep it, and
+write the names as Heroicons spells them — the set every translation starts from:
+
+```php
+use Onelegstudios\Refit\Facades\Refit;
+use Onelegstudios\Refit\Tasks\IconButtons;
+
+Refit::task(new IconButtons([...IconButtons::ICONS, 'publish' => 'cloud-arrow-up']));
+```
+
+### What is left alone
+
+A button that already names an icon has made the decision itself, and keeps it —
+in any of its library's attributes, bound or literal, leading or trailing. An
+empty button is an icon-only one the kit sized and placed on purpose, and has no
+label to read in the first place.
+
+Past that, only contents refit can read as a label count. A single `{{ __('…') }}`
+or a line of plain text is a label; anything with markup, a variable or a second
+node in it is not:
+
+```blade
+<flux:button variant="primary" wire:click="register">
+    <span x-show="!loading">{{ $label }}</span>
+    <span x-show="loading" x-cloak>{{ __('Registering...') }}</span>
+</flux:button>
+```
+
+There is no reading of that which is not a guess, so the passkey buttons are left
+as they are.
+
+### Which set the icons are spelled in
+
+Whichever one [you chose a moment earlier](/docs/using-refit/guide/icons), because
+the icon pass has already run by the time the buttons are swept — so the name
+that lands on the tag is the final one rather than one for a later sweep to
+translate:
+
+| Icon set | Save | Cancel | Reset password |
+|---|---|---|---|
+| The kit's mix, or Heroicons only | `check` | `x-mark` | `key` |
+| Lucide only | `check` | `x` | `key-round` |
+| Phosphor, on a Sheaf run | `ps:check` | `ps:x` | `ps:key` |
+
+A Lucide run gets the artwork with it. Flux draws Lucide through
+[override files](/docs/using-refit/guide/icons#staying-on-flux), and the icon pass
+generates one for every Lucide name your project already uses — which a button
+icon is not, because refit is what puts it there. So the task brings an override
+for each name it is the first to write, and leaves the ones the icon pass is
+already writing to it.
+
+The tag itself is whatever the button is called by the time the plan runs:
+`<flux:button>` on a project staying with Flux, `<x-ui.button>` on one
+[moving to Sheaf](/docs/using-refit/guide/libraries), which the migration has
+renamed it to earlier in the same pass.
+
+The sweep runs after the tasks that write buttons of their own, so their buttons
+are read the way the kit's are. The way in
+[a guest gets](#what-the-log-in-and-register-buttons-show) is the one that matters: asked for as
+words, it is given the icon its label asks for here; asked for as an icon, it
+carries one already and is left alone. On a Lucide run the artwork comes with it
+either way — a button that is not in the tree yet announces the label it is going
+to be written with, so the drawing is in the plan before anything sweeps.
 
 ## Offer developer logins on the login page
 

@@ -126,7 +126,7 @@ Heroicon behind.
 An icon refit writes itself gets the same treatment from the other direction. A
 task can put a name in your views that the kit used nowhere — the sign-in arrow
 on the way in
-[a guest gets](/docs/using-refit/guide/tasks#what-the-way-in-shows) is one, and
+[a guest gets](/docs/using-refit/guide/tasks#what-the-log-in-and-register-buttons-show) is one, and
 the icons read off your
 [button labels](/docs/using-refit/guide/tasks#put-an-icon-on-the-buttons-that-have-none)
 and the [settings sections](/docs/using-refit/guide/tasks#put-an-icon-on-the-settings-sections)

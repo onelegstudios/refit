@@ -13,6 +13,7 @@ use Onelegstudios\Refit\Libraries\FluxLibrary;
 use Onelegstudios\Refit\Libraries\Sheaf\ComponentMap;
 use Onelegstudios\Refit\Libraries\SheafLibrary;
 use Onelegstudios\Refit\Libraries\Vocabulary;
+use Onelegstudios\Refit\Plan\Actions\GuardSignedInChrome;
 use Onelegstudios\Refit\Plan\Actions\IconLabelledButtons;
 use Onelegstudios\Refit\Plan\Actions\WriteFile;
 use Onelegstudios\Refit\Plan\Plan;
@@ -45,10 +46,17 @@ use Onelegstudios\Refit\Project\Project;
  * the task brings the artwork for the names it is the first to use, because
  * nothing else in the run can know they are coming.
  *
- * It runs ahead of the tasks that write buttons of their own, so an answer given
- * to one of those is the one that stands: a guest's way in shows what
- * {@see OpenLayoutsToGuests} was told it should show, icon or no icon, and is
- * written after this sweep has been and gone.
+ * It runs after the tasks that write buttons of their own, so their buttons are
+ * read the way the kit's are. {@see OpenLayoutsToGuests} asks only whether a
+ * guest's way in is a button with words on it or an icon standing in for them,
+ * and leaves the icon to this sweep either way: a way in made of words is given
+ * the one its label asks for, and one that is already an icon has made the
+ * decision itself and is left alone.
+ *
+ * A button nobody has written yet is the one thing the sweep cannot read, which
+ * matters on a Lucide run: the artwork has to be in the plan before any of it
+ * runs. So a sweep that is going to write a labelled button says so — and this
+ * task brings the drawing for what it will put on it.
  *
  * Pass your own table to the constructor to name your application's own buttons.
  * It replaces this one rather than adding to it, so {@see ICONS} is public to
@@ -303,6 +311,10 @@ final class IconButtons implements Task
      * change nobody needs. An override somebody else is already writing is left
      * to them, for the same reason.
      *
+     * The tree is the tree as it stands, though, and a button another task is
+     * going to write is not in it — so the labels those tasks announce are read
+     * alongside it. {@see announced()}
+     *
      * Nothing to do on any other run. Heroicons needs no file at all — both
      * libraries resolve a bare name out of the set themselves — and Phosphor
      * arrives as a Composer package with Sheaf.
@@ -322,6 +334,10 @@ final class IconButtons implements Task
             }
         }
 
+        foreach ($this->announced($plan, $project) as $name) {
+            $names[$name] = true;
+        }
+
         ksort($names);
 
         foreach (array_keys($names) as $name) {
@@ -337,5 +353,46 @@ final class IconButtons implements Task
                 sprintf('write  %s (Lucide "%s", for a button icon)', $path, $name),
             ));
         }
+    }
+
+    /**
+     * The icons for labelled buttons the plan is going to write but has not
+     * written yet.
+     *
+     * A task that writes a button of its own sweeps in the same pass this one
+     * does, and this one sweeps after it — so the button is in the tree by the
+     * time the icon lands on it, and in the tree nowhere at all by the time the
+     * artwork has to be planned. Asking what is coming is the only way to have
+     * the drawing ready for it.
+     *
+     * Read off the plan rather than off the table, so nothing is brought for a
+     * button nobody is writing: a run that left the guest task out has no way
+     * in to icon, and a configuration that puts this sweep first never reaches
+     * the one it writes.
+     *
+     * @return list<string>
+     */
+    private function announced(Plan $plan, Project $project): array
+    {
+        $named = $this->named($project);
+        $names = [];
+
+        foreach ($plan->actions() as $action) {
+            if (! $action instanceof GuardSignedInChrome) {
+                continue;
+            }
+
+            foreach ($action->labels() as $label) {
+                // The table is keyed the way the sweep matches a label: the
+                // words it is written with, lower-cased.
+                $name = $named[strtolower($label)] ?? null;
+
+                if ($name !== null) {
+                    $names[] = $name;
+                }
+            }
+        }
+
+        return $names;
     }
 }
