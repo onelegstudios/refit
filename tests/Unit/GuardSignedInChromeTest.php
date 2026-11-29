@@ -377,3 +377,20 @@ it('finds the family wherever refit has left its files', function (): void {
     expect(guardChrome($source, 'resources/views/layouts/app.blade.php'))->toContain('@auth')
         ->and(guardChrome($source, 'resources/views/layouts/app-header.blade.php'))->toContain('@auth');
 });
+
+it('says which labels it is going to write, for the sweep that icons them', function (): void {
+    $action = fn (array $icons, bool $labels, bool $registration): GuardSignedInChrome => new GuardSignedInChrome(
+        'app',
+        (new FluxLibrary)->vocabulary(),
+        $registration,
+        $icons,
+        $labels,
+    );
+
+    // Words are a label the button sweep can reach; an icon is a decision
+    // already made, and a way in with neither has nothing to read.
+    expect($action([], true, true)->labels())->toBe(['Log in', 'Register'])
+        ->and($action([], true, false)->labels())->toBe(['Log in'])
+        ->and($action(['login' => 'arrow-right-end-on-rectangle'], true, true)->labels())->toBe([])
+        ->and($action(['login' => 'arrow-right-end-on-rectangle'], false, true)->labels())->toBe([]);
+});
