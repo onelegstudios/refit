@@ -56,7 +56,7 @@ final class NamespaceComponents implements Task
      */
     public function __construct(
         private readonly array $groups = self::GROUPS,
-        private readonly string $fallback = 'ui',
+        private readonly string $fallback = 'misc',
     ) {}
 
     public function key(): string
