@@ -1278,8 +1278,8 @@ it('asks whether the way in is words or a drawing, and nothing else', function (
 });
 
 it('names the buttons the prompt is about, and only the ones the kit has', function (): void {
-    // The prompt shows the question rather than the task that asked it, and the
-    // WorkOS kits hand registration to AuthKit — so there is one button to name.
+    // The prompt names the buttons rather than the task asking about them, and
+    // the WorkOS kits hand registration to AuthKit — so there is one to name.
     $questions = (new OpenLayoutsToGuests)->questions(
         detectFixture('livewire-workos')->targeting(new FluxLibrary)->withIcons(IconStrategy::Keep),
     );

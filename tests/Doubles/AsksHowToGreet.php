@@ -18,11 +18,11 @@ use Onelegstudios\Refit\Tasks\TaskGroup;
 /**
  * A task with follow-up questions, standing in for one refit ships.
  *
- * Nothing refit ships asks anything yet, so this is what the suite points the
- * command at to assert that a task's own questions are put, answered and acted
- * on. It is deliberately the whole shape in miniature: one question with two
- * answers that lead to different writes, and one with a single answer, which is
- * never asked about.
+ * This is what the suite points the command at to assert that a task's own
+ * questions are put, answered and acted on, rather than one of the asking tasks
+ * refit ships. It is deliberately the whole shape in miniature: one question
+ * with two answers that lead to different writes, and one with a single answer,
+ * which is never asked about.
  */
 final class AsksHowToGreet implements Asks, Task
 {

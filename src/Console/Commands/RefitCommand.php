@@ -493,6 +493,9 @@ class RefitCommand extends Command
      * target is attached and the icon set chosen, so a question can be narrowed
      * to the project the task is about to rewrite.
      *
+     * The task is named above its questions, so a run of them never leaves you
+     * wondering which task you are answering for. {@see asking()}
+     *
      * A task answers its own questions out of `--answers` under a key of its
      * own, beside `library`, `icons` and `tasks`, so one payload drives the whole
      * run. An answer that is missing or not on offer falls back to the question's
@@ -517,6 +520,8 @@ class RefitCommand extends Command
         $given = $answers === null ? null : $answers[$task->key()] ?? null;
         $given = is_array($given) ? $given : [];
 
+        $this->asking($task, $questions, unprompted: $answers !== null);
+
         $values = [];
 
         foreach ($questions as $question) {
@@ -531,22 +536,50 @@ class RefitCommand extends Command
     }
 
     /**
+     * Name the task whose questions come next.
+     *
+     * Several tasks can be asking in a row: pick a handful and the prompts
+     * arrive as a run of questions with nothing in them to say which task each
+     * belongs to, and "And the appearance page in the settings?" only means
+     * something once you know which one is asking. The label the multiselect
+     * offered is the name the user chose the task by, so it goes above that
+     * task's questions as a heading — and a question is then free to read as a
+     * follow-up to the task rather than carrying the whole of it in one prompt.
+     *
+     * Only where something is actually going to be asked: a run on `--answers`
+     * puts no prompts at all, and a task whose questions all have a single
+     * option has them taken as answered without a heading over nothing.
+     *
+     * The line needs no spacing of its own. Prompts keeps a blank line above
+     * every box and leaves one below a submitted one, so a bare line between two
+     * prompts lands with a blank on either side of it.
+     *
+     * @param  list<Question>  $questions
+     */
+    private function asking(Task $task, array $questions, bool $unprompted): void
+    {
+        foreach ($questions as $question) {
+            if (! $this->decided($question, $unprompted)) {
+                $this->line(sprintf(' <options=bold>%s</>', $task->label()));
+
+                return;
+            }
+        }
+    }
+
+    /**
      * One question's answer — asked, or resolved without asking.
      *
-     * A question with a single option is not put, in either shape. There is
-     * nothing to choose between, so its one answer is taken as given: a select
-     * with one line is a prompt with no decision in it, and a multiselect that
-     * insists on an answer can only be answered the one way.
-     *
-     * The multiselect insists, rather than letting an empty list through, because
-     * the task has already been picked by this point. "None of them" is an answer
-     * the multiselect question above it already has — leaving the task unchosen.
+     * The multiselect insists on an answer, rather than letting an empty list
+     * through, because the task has already been picked by this point. "None of
+     * them" is an answer the multiselect question above it already has — leaving
+     * the task unchosen.
      *
      * @return string|list<string>
      */
     private function answer(Question $question, mixed $given, bool $unprompted): string|array
     {
-        $decided = $unprompted || count($question->options) < 2;
+        $decided = $this->decided($question, $unprompted);
 
         if ($question->multiple) {
             return $decided
@@ -568,6 +601,20 @@ class RefitCommand extends Command
                 default: $question->default(),
                 hint: $question->hint,
             );
+    }
+
+    /**
+     * Is this question answered without putting it to anyone?
+     *
+     * A run on `--answers` decides every question that way. So does a question
+     * with a single option, in either shape: there is nothing to choose between,
+     * so its one answer is taken as given — a select with one line is a prompt
+     * with no decision in it, and a multiselect that insists on an answer can
+     * only be answered the one way.
+     */
+    private function decided(Question $question, bool $unprompted): bool
+    {
+        return $unprompted || count($question->options) < 2;
     }
 
     /**

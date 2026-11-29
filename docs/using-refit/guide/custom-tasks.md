@@ -158,6 +158,10 @@ final class PositionToasts implements Asks, Task
 That is refit's own [`position-toasts`](/docs/using-refit/guide/tasks#move-the-toast-stack-to-another-corner),
 trimmed to the parts this section is about.
 
+Your task's `label()` goes above its questions, the line the user ticked it by,
+so a run that picked several tasks never leaves them wondering which task a
+question belongs to.
+
 Nothing is asked of a task the user did not pick, so nobody answers a question
 about work that is not going to happen. And nothing is asked until the library
 and the icon set are settled, so a question can be narrowed to the project the
@@ -175,7 +179,7 @@ one prompt to render, one value to put in `--answers`, one answer to branch on.
 | Argument | What it is |
 |---|---|
 | `key` | Stable identifier, scoped to your task — this is what `--answers` names |
-| `label` | The prompt. It has to stand on its own: several tasks can be asking in a row, and the prompt shows the question rather than the task that asked it |
+| `label` | The prompt. It does not have to carry the task — refit names that above your questions — so it can read as a follow-up to it |
 | `options` | `answer value => the line shown for it` |
 | `default` | What a run without prompts falls back to, and what a multiselect arrives pre-ticked with. `null` means the first option |
 | `hint` | The dimmer line under the prompt |

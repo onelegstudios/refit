@@ -978,8 +978,8 @@ says as well.
 
 Whether a link is words or a drawing is a follow-up question, because the project
 cannot answer it: a sidebar wants the words, and a header that is already a row
-of icons wants another icon. The prompt names the buttons it is about — several
-tasks can be asking in a row — and names only the ones the kit has, so a WorkOS
+of icons wants another icon. The prompt names the buttons it is about, under the
+name of the task that asked, and names only the ones the kit has — so a WorkOS
 run is asked about the log in button alone.
 
 | Answer | What a link shows |

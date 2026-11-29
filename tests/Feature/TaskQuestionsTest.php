@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Onelegstudios\Refit\Tests\Doubles\AsksHowToGreet;
 
 /**
- * Nothing refit ships asks a follow-up question yet, so these run against
- * {@see AsksHowToGreet} — the task registry is a public API, and pointing the
- * command at a task of our own is exactly what a third party does.
+ * These run against {@see AsksHowToGreet} rather than one of the asking tasks
+ * refit ships — the task registry is a public API, and pointing the command at a
+ * task of our own is exactly what a third party does.
  */
 beforeEach(function (): void {
     config()->set('refit.tasks', [AsksHowToGreet::class]);
@@ -30,6 +30,36 @@ it('asks a chosen task its own questions, and plans with the answer', function (
         ->assertSuccessful();
 
     expect(file_get_contents($root.'/'.AsksHowToGreet::WHERE))->toBe("Hey\n");
+});
+
+it('names the task whose questions it is putting', function (): void {
+    useKit('livewire');
+
+    // Several tasks can be asking in a row, so each one's label goes above its
+    // own questions — "How should the greeting read?" says nothing about which
+    // of the ticked tasks wants to know.
+    $this->artisan('refit', ['--force' => true])
+        ->expectsQuestion('Which component library should this project end up on?', 'flux')
+        ->expectsQuestion('Add Flux Pro to this project?', false)
+        ->expectsQuestion('The kit ships Heroicons with a few Lucide icons vendored in. What would you like?', 'keep')
+        ->expectsQuestion('Which layout should the signed-in pages use?', 'sidebar')
+        ->expectsQuestion('Which layout should the login and registration pages use?', 'simple')
+        ->expectsQuestion('Which tasks would you like to run?', ['greeting'])
+        ->expectsOutputToContain((new AsksHowToGreet)->label())
+        ->expectsQuestion('How should the greeting read?', 'casual')
+        ->expectsQuestion('Apply these changes?', true)
+        ->expectsQuestion('Remove refit from this project now?', false)
+        ->assertSuccessful();
+});
+
+it('names no task on a run that puts no questions', function (): void {
+    useKit('livewire');
+
+    $this->artisan('refit', [
+        '--force' => true,
+        '--answers' => json_encode(['icons' => 'keep', 'tasks' => ['greeting']]),
+    ])->doesntExpectOutputToContain((new AsksHowToGreet)->label())
+        ->assertSuccessful();
 });
 
 it('asks nothing about a task the user did not pick', function (): void {
