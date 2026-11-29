@@ -98,6 +98,12 @@ Most take one answer. One whose options do not rule each other out takes several
 and comes as a multiselect rather than a select. The interface behind both is in
 [writing your own task](/docs/using-refit/guide/custom-tasks#asking-a-follow-up-question).
 
+Pick a handful of tasks and the follow-ups arrive one after another, so each
+task's name — the line you ticked it by — goes above its own questions. A
+question is then free to read as a follow-up to the task rather than saying the
+whole of it again, and a run of them never leaves you wondering which task you
+are answering for.
+
 ## Plan
 
 Your answers become a list of actions, sorted into stages that run in order:

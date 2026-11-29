@@ -25,8 +25,10 @@ use Onelegstudios\Refit\Contracts\Asks;
  * which side of {@see Answers} it reads: `get()` for one answer, `many()` for
  * several.
  *
- * The label has to stand on its own. Several tasks can be asking in a row, and
- * the prompt shows the question rather than the task that asked it.
+ * The label does not have to carry the task. Several tasks can be asking in a
+ * row, so the command names the task above its questions — leaving a label free
+ * to read as a follow-up to it, the way "And the appearance page in the
+ * settings?" does, rather than saying the task again in every prompt.
  *
  * @see Asks
  */

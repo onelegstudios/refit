@@ -167,12 +167,12 @@ final class OpenLayoutsToGuests implements Asks, Task
     /**
      * The one thing to ask, named by the buttons it is about.
      *
-     * Several tasks can be asking in a row and the prompt shows the question
-     * rather than the task that asked it, so "the way in a guest gets" is a
-     * phrase only this task's reader knows. The buttons themselves are the
-     * thing the user can picture — and which of them there are is already
-     * settled, registration having survived `install:features` or not, so the
-     * prompt names the pair or the one.
+     * The command names the task above its questions, so this one does not have
+     * to carry it — but "the way in a guest gets" is a phrase only this task's
+     * reader knows, and the buttons themselves are the thing the user can
+     * picture. Which of them there are is already settled, registration having
+     * survived `install:features` or not, so the prompt names the pair or the
+     * one.
      *
      * @return list<Question>
      */
