@@ -491,6 +491,11 @@ function allPresent(string $destination, array $icons): bool
 
 /**
  * Perform a GET request against the GitHub API or raw.githubusercontent.
+ *
+ * A check makes a request per icon, so a dropped connection or a throttled
+ * answer is ridden out rather than failed on: GitHub serving one 200 with no
+ * body is noise, not drift. A 4xx is an answer and not a blip, so it is
+ * reported straight away — a 404 here means Lucide renamed the icon.
  */
 function request(string $url, array $headers = []): ?string
 {
@@ -508,18 +513,59 @@ function request(string $url, array $headers = []): ?string
             'header' => implode("\r\n", $headers),
             'follow_location' => 1,
             'timeout' => 60,
+            // Read the body of an error response too, so the status can be
+            // named instead of surfacing as a bare "no response".
+            'ignore_errors' => true,
         ],
     ]);
 
-    $response = @file_get_contents($url, false, $context);
+    $status = 'no response';
 
-    if ($response === false) {
-        error('Request failed: '.$url.' ('.($http_response_header[0] ?? 'no response').')');
+    for ($attempt = 1; $attempt <= 4; $attempt++) {
+        if ($attempt > 1) {
+            sleep(2 ** ($attempt - 1));
+        }
 
-        return null;
+        $http_response_header = [];
+        $response = @file_get_contents($url, false, $context);
+        $status = statusLine($http_response_header);
+        $code = preg_match('#^HTTP/\S+\s+(\d{3})#', $status, $matches) === 1 ? (int) $matches[1] : 0;
+
+        // Every URL this script reads has a body, so an empty 200 is a
+        // response that went missing on the way, not something to act on.
+        if ($response !== false && $response !== '' && $code >= 200 && $code < 300) {
+            return $response;
+        }
+
+        if ($code >= 400 && $code < 500 && ! in_array($code, [403, 429], true)) {
+            break;
+        }
     }
 
-    return $response;
+    error('Request failed: '.$url.' ('.$status.')');
+
+    return null;
+}
+
+/**
+ * The status line of the response that was finally served.
+ *
+ * `follow_location` leaves every response's headers in `$http_response_header`,
+ * oldest first, so the last status line is the one that carried the body.
+ *
+ * @param  list<string>  $headers
+ */
+function statusLine(array $headers): string
+{
+    $status = 'no response';
+
+    foreach ($headers as $header) {
+        if (str_starts_with($header, 'HTTP/')) {
+            $status = $header;
+        }
+    }
+
+    return $status;
 }
 
 /**
