@@ -16,6 +16,7 @@ you are never asked to choose something that would do nothing.
 | Structure | Move the auth views out of pages | `auth-views-out-of-pages` |
 | Structure | Move the non-page components out of pages | `components-out-of-pages` |
 | Structure | Add a dark mode switch to the shell | `dark-mode-switch` |
+| Structure | Let the user upload a profile image | `profile-image` |
 | Structure | Group components into folders | `namespace-components` |
 | Structure | Move the toast stack to another corner | `position-toasts` |
 | Structure | Put an icon on the buttons that have none | `icon-buttons` |
@@ -370,6 +371,187 @@ Picked together with [group components into
 folders](/docs/using-refit/guide/tasks#group-components-into-folders), the switch
 moves into `components/layout/` with the rest of the chrome and the reference
 follows it as `<x-layout.dark-mode-switch />`.
+
+## Let the user upload a profile image
+
+The kit draws the signed-in user half a dozen times over — the sidebar footer,
+the menu that opens from it, the mobile header, the row inside that menu — and
+every one of them is two letters on a tinted square. `initials()` is on the
+model, `flux:avatar` is in the chrome, and there is no column, no uploader and no
+disk behind any of it. Everything is in place for a photograph except the
+photograph.
+
+This is the rest of it:
+
+| What | Where |
+|---|---|
+| A nullable `avatar` column on `users` | `database/migrations/<timestamp>_add_avatar_to_users_table.php` |
+| `avatarUrl()`, and the column in the model's docblock | `app/Models/User.php` |
+| The uploader, as a Livewire component | `components/settings/⚡profile-image.blade.php`, or `app/Livewire/Settings/ProfileImage.php` and its view |
+| One line rendering it, above the profile form | the profile settings page |
+| `php artisan storage:link` | run at the end, where nothing has linked it yet |
+
+The column holds a path on a disk — `avatars/9f2…c1.jpg` — never a URL, and
+`avatarUrl()` is what turns one into the other:
+
+```php
+public function avatarUrl(): ?string
+{
+    return $this->avatar === null
+        ? null
+        : Storage::disk('public')->url($this->avatar);
+}
+```
+
+A method rather than an accessor, because `initials()` beside it is one too, and
+the four views that draw the user read them the same way. The disk is named
+outright rather than left to `FILESYSTEM_DISK`, which a fresh Laravel application
+leaves on `local` — a disk with no URL and nothing in `public/`. Point the
+`public` disk at S3 or a CDN in `config/filesystems.php` later and every one of
+these files follows it.
+
+The migration is written, not run. Everything else here is a file; `migrate` is
+the one step that touches a database rather than a checkout, so refit names it in
+the report and leaves it to you.
+
+### The uploader
+
+A Livewire component of its own, rendered above the form with one line:
+
+```blade
+<x-settings.layout :heading="__('Profile')" :subheading="__('Update your name, email address and profile image')">
+    <livewire:settings.profile-image />
+
+    <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
+```
+
+The kit already draws that line itself — account deletion is
+`<livewire:settings.delete-user-form />` on the same page — and on this side of
+it everything the upload needs stays in one file: the trait, the temporary file,
+the validation, the disk write and the two toasts. Nothing has to be threaded
+into a component the kit wrote.
+
+It lands where that kit keeps a component, which is one file on four of the
+variations and two on the class-component one, and both answer to the same tag:
+
+```
+single-file   resources/views/components/settings/⚡profile-image.blade.php
+class-based   app/Livewire/Settings/ProfileImage.php
+              resources/views/livewire/settings/profile-image.blade.php
+```
+
+`components/` rather than `pages/settings/`, where the single-file kit keeps the
+rest of its settings components, because nothing routes to an uploader — the
+kit's own `components/⚡team-switcher.blade.php` is the precedent, and it is
+where [move the non-page components out of
+pages](/docs/using-refit/guide/tasks#move-the-non-page-components-out-of-pages)
+would put it anyway.
+
+Choosing a file is the submit. Livewire has already uploaded it to temporary
+storage by the time the component hears about it, so a Save button would have
+nothing left to do:
+
+```php
+public function updatedAvatar(): void
+{
+    $this->validate([
+        'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+    ]);
+
+    $user = Auth::user();
+    $replaced = $user->avatar;
+
+    $user->avatar = $this->avatar->store('avatars', 'public');
+    $user->save();
+
+    $this->discard($replaced);
+    $this->reset('avatar');
+
+    Flux::toast(variant: 'success', text: __('Profile image updated.'));
+}
+```
+
+"Remove" is the way back, and both paths delete the file they replaced, so a user
+who changes their mind five times leaves one image on the disk rather than five.
+The ceiling is two megabytes: more than a profile image needs, and comfortably
+under PHP's own 2M default for `upload_max_filesize`, so the rule is what rejects
+a large file rather than the web server.
+
+The control itself is a `<label>` around a screen-reader-only file input with the
+library's button inside it. The browser opens the picker for the input a label
+wraps, so there is no JavaScript here and nothing to go wrong on a library whose
+input component has never heard of `type="file"`.
+
+### What about the user menu?
+
+That is the one question the task asks.
+
+| Answer | What happens |
+|---|---|
+| `image` | Every avatar in the chrome gets the image, with the initials left in place as the fallback. The default. |
+| `initials` | The chrome keeps its initials; the image shows on the settings page only. |
+
+```
+--answers='{"tasks":["profile-image"],"profile-image":{"chrome":"initials"}}'
+```
+
+Both answers are true of a project, which is why it is asked. An image in the
+user menu is what most applications do and what somebody who has just uploaded
+one expects to see. Initials are also a decision people make on purpose: a column
+of photographs in a 36px sidebar row is busier than a column of initials, and a
+half-filled users table is a mix of the two in the same place.
+
+What refit rewrites is not a file and not a tag. It is the one attribute every
+one of those avatars carries:
+
+```blade
+<flux:avatar :initials="auth()->user()->initials()" />
+<flux:avatar :src="auth()->user()->avatarUrl()" :initials="auth()->user()->initials()" />
+```
+
+"Draw the signed-in user" is exactly what that attribute says, and nothing else
+in the kit says it — the team switcher names a team, the teams page's member list
+names `$member['initials']`, and neither is touched. Reading the attribute rather
+than the file is also what survives everything that moves this markup:
+`install:features` deletes one of the two shells, refit's own layout tasks flatten
+and delete them, and a Sheaf run rewrites both from stubs.
+
+The image goes beside the initials rather than instead of them, because both
+libraries fall back to the initials when the source is null — which is every user
+who has not uploaded one, and every user on the day the column is added. One
+attribute covers both states, so there is no condition to write.
+
+Which attribute depends on the component. An avatar takes the image as `src`;
+Flux's `profile` and `sidebar.profile` take it as `avatar` and hand it to the
+avatar they render inside themselves:
+
+| Component | Attribute |
+|---|---|
+| `flux:avatar`, `x-ui.avatar` | `src` |
+| `flux:profile`, `flux:sidebar.profile` | `avatar` |
+
+The question is not put to a kit whose chrome names no initials — the uploader
+works either way.
+
+### What is left alone
+
+The WorkOS variations, entirely. Those kits already have an `avatar` column,
+filled from AuthKit on every sign-in: the image belongs to the identity provider
+and the application only mirrors it, so an uploader over the top of it would be
+writing into a column WorkOS overwrites the next time you log in. The same goes
+for any project that declares an `avatar` of its own in a migration — refit adds
+the column or leaves the feature alone, it does not guess at what somebody else's
+column is for.
+
+An avatar that already names an image is left as it is, and so is a model that
+already has an `avatarUrl()` — the task is not offered at all in that case, which
+is what makes a second run harmless.
+
+On a [run heading for Sheaf](/docs/using-refit/guide/libraries) the uploader is
+written in Flux's components like everything else and translated by the
+migration, which runs after it — so the installed file is `<x-ui.avatar>`,
+`<x-ui.button variant="ghost">` and `<x-ui.error>`, and the `Flux::toast()` calls
+come out as the `notify` event Sheaf's toast listens for.
 
 ## Group components into folders
 

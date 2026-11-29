@@ -60,6 +60,11 @@ final class ComponentMap
 
         // Form controls.
         'flux:input' => 'x-ui.input',
+        // Both libraries name the bag key `name`, so the error under a control
+        // refit writes itself translates like any other tag. Nothing the kit
+        // ships writes one — Flux's own inputs draw their own — so this is here
+        // for the markup refit adds beside a bare `<input>`.
+        'flux:error' => 'x-ui.error',
         'flux:checkbox' => 'x-ui.checkbox',
         // Sheaf ships no bare `radio` — an option is always `radio.item` inside
         // a `radio.group`, which is the shape the kit already writes anyway.

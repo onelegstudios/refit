@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use Onelegstudios\Refit\Avatar\Uploader;
 use Onelegstudios\Refit\Contracts\Library;
 use Onelegstudios\Refit\Contracts\Task;
 use Onelegstudios\Refit\Icons\IconStrategy;
 use Onelegstudios\Refit\Libraries\Flux\OverrideGenerator;
 use Onelegstudios\Refit\Libraries\FluxLibrary;
 use Onelegstudios\Refit\Libraries\SheafLibrary;
+use Onelegstudios\Refit\Plan\Actions\ResolveAvatarUrl;
 use Onelegstudios\Refit\Plan\Applier;
 use Onelegstudios\Refit\Plan\Plan;
 use Onelegstudios\Refit\Plan\Report;
@@ -27,6 +29,7 @@ use Onelegstudios\Refit\Tasks\MoveComponentsOutOfPages;
 use Onelegstudios\Refit\Tasks\NamespaceComponents;
 use Onelegstudios\Refit\Tasks\OpenLayoutsToGuests;
 use Onelegstudios\Refit\Tasks\PositionToasts;
+use Onelegstudios\Refit\Tasks\ProfileImage;
 use Onelegstudios\Refit\Tasks\PromotePartialsToComponents;
 use Onelegstudios\Refit\Tasks\RemoveFluxOverrides;
 use Onelegstudios\Refit\Tasks\RemoveFluxProSource;
@@ -59,6 +62,7 @@ it('registers the configured tasks', function (): void {
             'auth-views-out-of-pages',
             'components-out-of-pages',
             'dark-mode-switch',
+            'profile-image',
             'namespace-components',
             'position-toasts',
             'icon-buttons',
@@ -1954,4 +1958,286 @@ it('moves the switch in with the chrome when the folders task runs too', functio
         ->and(file_exists($root.'/'.DarkModeSwitch::WHERE))->toBeFalse()
         ->and(file_get_contents($root.'/resources/views/layouts/app/sidebar.blade.php'))
         ->toContain('<x-layout.dark-mode-switch variant="segmented" class="w-full" />');
+});
+
+/**
+ * The profile image task with one answer, over a copy of a fixture that already
+ * has the storage link.
+ *
+ * The link is faked rather than made, so the plan is files and nothing else:
+ * `storage:link` is an artisan command, and a fixture has no vendor directory
+ * for artisan to boot out of. The planning of it is asserted on its own below.
+ *
+ * @return array{Project, Report}
+ */
+function runProfileImage(string $kit, string $chrome = ProfileImage::IMAGE): array
+{
+    $root = copyFixture($kit);
+
+    @mkdir($root.'/public/storage', 0755, true);
+
+    $project = (new ProjectDetector)->detect($root);
+    $plan = new Plan;
+    $report = new Report;
+
+    (new ProfileImage)->answered(new Answers(['chrome' => $chrome]))->contribute($plan, $project, $report);
+
+    (new Applier)->apply($plan, $project, $report);
+
+    return [$project, $report];
+}
+
+/**
+ * The profile view of a kit, wherever that variation keeps it.
+ */
+function profilePage(Project $project): string
+{
+    foreach ($project->blades() as $path) {
+        if (str_contains($project->get($path), 'wire:submit="updateProfileInformation"')) {
+            return $project->get($path);
+        }
+    }
+
+    return '';
+}
+
+it('offers the profile image to every kit whose avatar is the application\'s own', function (string $kit): void {
+    // The WorkOS variations already have an `avatar`, filled from AuthKit on
+    // every sign-in. An uploader over the top of that writes into a column
+    // WorkOS overwrites the next time you log in.
+    expect((new ProfileImage)->appliesTo(detectFixture($kit)))->toBe(! str_contains($kit, 'workos'));
+})->with(starterKits());
+
+it('stops offering it once the model can resolve an image', function (): void {
+    [$project] = runProfileImage('livewire');
+
+    expect((new ProfileImage)->appliesTo($project))->toBeFalse();
+});
+
+it('writes the uploader as one file where the kit keeps a component in one', function (): void {
+    [$project] = runProfileImage('livewire');
+
+    expect($project->exists('resources/views/components/settings/⚡profile-image.blade.php'))->toBeTrue()
+        ->and($project->exists('app/Livewire/Settings/ProfileImage.php'))->toBeFalse()
+        // In `components/`, not `pages/settings/`: nothing routes to an uploader,
+        // and the kit's own ⚡team-switcher is the precedent.
+        ->and($project->exists('resources/views/pages/settings/⚡profile-image.blade.php'))->toBeFalse();
+});
+
+it('writes a class and a view where the kit keeps them apart', function (): void {
+    [$project] = runProfileImage('livewire-class-components');
+
+    expect($project->get('app/Livewire/Settings/ProfileImage.php'))
+        ->toContain('namespace App\Livewire\Settings;')
+        ->toContain('class ProfileImage extends Component')
+        ->toContain('use WithFileUploads;')
+        ->and($project->get('resources/views/livewire/settings/profile-image.blade.php'))
+        ->toStartWith('<section')
+        ->and($project->exists('resources/views/components/settings/⚡profile-image.blade.php'))->toBeFalse();
+});
+
+it('answers to the same tag whichever shape the kit is', function (string $kit): void {
+    [$project] = runProfileImage($kit);
+
+    expect(profilePage($project))->toContain('<livewire:'.Uploader::COMPONENT.' />');
+})->with(['livewire', 'livewire-class-components']);
+
+it('gives the users table somewhere to keep the path', function (): void {
+    [$project] = runProfileImage('livewire');
+
+    $migrations = glob($project->path('database/migrations').'/*_add_avatar_to_users_table.php');
+
+    expect($migrations)->toHaveCount(1)
+        ->and(file_get_contents((string) $migrations[0]))
+        ->toContain("Schema::table('users', function (Blueprint \$table) {")
+        // Nullable, because every row that is already there has no image — and
+        // because no image is a state the application keeps for good.
+        ->toContain("\$table->string('avatar')->nullable();")
+        ->toContain("\$table->dropColumn('avatar');");
+});
+
+it('names the migration for the moment the plan was built', function (): void {
+    $plan = new Plan;
+
+    (new ProfileImage(timestamp: '2026_11_28_120000'))->contribute($plan, detectFixture('livewire'), new Report);
+
+    expect($plan->describe())
+        ->toContain('  write  database/migrations/2026_11_28_120000_add_avatar_to_users_table.php (a nullable avatar on users)');
+});
+
+it('teaches the model to turn the stored path into a URL', function (): void {
+    [$project] = runProfileImage('livewire');
+    $model = $project->get(ResolveAvatarUrl::MODEL);
+
+    expect($model)
+        ->toContain('public function avatarUrl(): ?string')
+        // The disk is named rather than left to FILESYSTEM_DISK, which a fresh
+        // Laravel application leaves on `local`.
+        ->toContain("Storage::disk('public')->url(\$this->avatar)")
+        // And the two things a method needs to be: an import that resolves it,
+        // and a column the next PHPStan run knows about.
+        ->toContain('use Illuminate\Support\Facades\Storage;')
+        ->toContain(' * @property string|null $avatar');
+
+    // In its alphabetical place among the imports, and with the columns rather
+    // than after the timestamps — both of which Pint would not fix for us,
+    // because Pint may not be installed.
+    expect(strpos($model, 'use Illuminate\Support\Facades\Storage;'))
+        ->toBeGreaterThan(strpos($model, 'use Illuminate\Support\Carbon;'))
+        ->toBeLessThan(strpos($model, 'use Illuminate\Support\Str;'))
+        ->and(strpos($model, '@property string|null $avatar'))
+        ->toBeLessThan(strpos($model, '@property Carbon|null $created_at'));
+});
+
+it('leaves a model that already resolves one alone', function (): void {
+    [$project, $report] = runProfileImage('livewire');
+    $before = $project->get(ResolveAvatarUrl::MODEL);
+    $second = new Report;
+
+    (new ResolveAvatarUrl)->apply($project, $second);
+
+    expect($project->get(ResolveAvatarUrl::MODEL))->toBe($before)
+        ->and($report->warnings())->toBe([])
+        ->and(implode("\n", $second->notes()))->toContain('already has an avatarUrl()');
+});
+
+it('renders the uploader above the form, and keeps the page\'s promise true', function (string $kit): void {
+    [$project] = runProfileImage($kit);
+    $page = profilePage($project);
+
+    // Above the form, because a profile reads top to bottom and the image is the
+    // first thing on it.
+    expect(strpos($page, '<livewire:settings.profile-image />'))
+        ->toBeLessThan(strpos($page, '<form wire:submit="updateProfileInformation"'))
+        // The subheading was a promise about what the page holds, and the page
+        // holds a third thing now.
+        ->and($page)->toContain(":subheading=\"__('Update your name, email address and profile image')\"")
+        ->not->toContain(":subheading=\"__('Update your name and email address')\"");
+})->with(['livewire', 'livewire-class-components', 'livewire-teams']);
+
+it('shows the image everywhere the chrome drew the user\'s initials', function (): void {
+    [$project, $report] = runProfileImage('livewire');
+
+    expect($project->get('resources/views/components/desktop-user-menu.blade.php'))
+        // Flux's profile component takes the image as `avatar` and hands it to
+        // the avatar it renders inside itself; an avatar takes it as `src`.
+        ->toContain(':avatar="auth()->user()->avatarUrl()"')
+        ->toContain(':src="auth()->user()->avatarUrl()"')
+        // Beside the initials rather than instead of them: both libraries fall
+        // back to the initials when the source is null, which is every user who
+        // has not uploaded one.
+        ->toContain(':initials="auth()->user()->initials()"')
+        ->and($project->get('resources/views/layouts/app/sidebar.blade.php'))
+        ->toContain(':avatar="auth()->user()->avatarUrl()"')
+        ->toContain(':src="auth()->user()->avatarUrl()"')
+        ->and(implode("\n", $report->notes()))
+        ->toContain('shows the uploaded image in 4 place(s)');
+});
+
+it('leaves the initials in the chrome when that is the answer', function (): void {
+    [$project] = runProfileImage('livewire', ProfileImage::INITIALS);
+
+    expect($project->get('resources/views/components/desktop-user-menu.blade.php'))
+        ->toContain(':initials="auth()->user()->initials()"')
+        ->not->toContain('avatarUrl()')
+        // The settings page shows it either way — a control that does not show
+        // you what you just chose is not a control.
+        ->and($project->get('resources/views/components/settings/⚡profile-image.blade.php'))
+        ->toContain(':src="auth()->user()->avatarUrl()"');
+});
+
+it('leaves the avatars that are not the signed-in user alone', function (): void {
+    [$project] = runProfileImage('livewire-teams');
+
+    // A team's initials, and the member list's `$member['initials']`, are other
+    // people — the attribute is what tells them apart, not the tag.
+    expect($project->get('resources/views/pages/teams/⚡edit.blade.php'))
+        ->toContain(':initials="$member[\'initials\']"')
+        ->not->toContain('avatarUrl()')
+        ->and($project->get('resources/views/components/⚡team-switcher.blade.php'))
+        ->not->toContain('avatarUrl()');
+});
+
+it('asks nothing of a chrome that draws no initials', function (): void {
+    $root = copyFixture('livewire');
+
+    foreach ((new ProjectDetector)->detect($root)->blades() as $path) {
+        file_put_contents(
+            $root.'/'.$path,
+            str_replace(
+                ':initials="auth()->user()->initials()"',
+                ':name="auth()->user()->name"',
+                (string) file_get_contents($root.'/'.$path),
+            ),
+        );
+    }
+
+    expect((new ProfileImage)->questions((new ProjectDetector)->detect($root)))->toBe([]);
+});
+
+it('offers the image and the initials, and takes the image where nothing answered', function (): void {
+    $question = (new ProfileImage)->questions(detectFixture('livewire'))[0];
+
+    expect(array_keys($question->options))->toBe([ProfileImage::IMAGE, ProfileImage::INITIALS])
+        ->and($question->default())->toBe(ProfileImage::IMAGE);
+});
+
+it('links the public disk only where nothing has linked it yet', function (): void {
+    $plan = new Plan;
+
+    (new ProfileImage)->contribute($plan, detectFixture('livewire'), new Report);
+
+    expect($plan->describe())
+        ->toContain('  run    php artisan storage:link (Linking the public disk into public/storage)');
+
+    $root = copyFixture('livewire');
+
+    @mkdir($root.'/public/storage', 0755, true);
+
+    $linked = new Plan;
+
+    (new ProfileImage)->contribute($linked, (new ProjectDetector)->detect($root), new Report);
+
+    expect(implode("\n", $linked->describe()))->not->toContain('storage:link');
+});
+
+it('says the migration is still to run', function (): void {
+    [, $report] = runProfileImage('livewire');
+
+    expect(implode("\n", $report->notes()))
+        ->toContain('Run `php artisan migrate` to add the avatar column');
+});
+
+it('writes the uploader in Sheaf\'s components on a run heading there', function (): void {
+    $root = sheafKit('livewire');
+
+    @mkdir($root.'/public/storage', 0755, true);
+
+    $this->artisan('refit', [
+        '--force' => true,
+        '--answers' => json_encode([
+            'library' => 'sheaf',
+            'icons' => 'heroicons',
+            'tasks' => ['profile-image'],
+        ]),
+    ])->assertSuccessful();
+
+    // Written in Flux's components and translated by the migration, unlike the
+    // developer logins: this lands in the write stage, and the rename runs after
+    // it.
+    expect(file_get_contents($root.'/resources/views/components/settings/⚡profile-image.blade.php'))
+        ->toContain('<x-ui.avatar')
+        ->toContain('<x-ui.button')
+        ->toContain('<x-ui.error name="avatar" />')
+        // Flux's quiet button is Sheaf's ghost, which the same table translates.
+        ->toContain('variant="ghost"')
+        ->not->toContain('flux:')
+        // And the toast, which is PHP rather than markup: Sheaf's toast listens
+        // for a browser event Flux's facade never dispatches.
+        ->toContain("\$this->dispatch('notify'");
+
+    // The chrome Sheaf rewrote from refit's own stubs shows the image too, which
+    // is what one table of tag names in both spellings buys.
+    expect(file_get_contents($root.'/resources/views/components/desktop-user-menu.blade.php'))
+        ->toContain(':src="auth()->user()->avatarUrl()"');
 });

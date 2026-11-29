@@ -1,0 +1,9 @@
+    /**
+     * Get the URL of the user's profile image, or null where there is none.
+     */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar === null
+            ? null
+            : Storage::disk('{disk}')->url($this->avatar);
+    }

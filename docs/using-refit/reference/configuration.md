@@ -32,6 +32,7 @@ return [
         MoveAuthViewsOutOfPages::class,
         MoveComponentsOutOfPages::class,
         DarkModeSwitch::class,
+        ProfileImage::class,
         NamespaceComponents::class,
         PositionToasts::class,
         IconButtons::class,
