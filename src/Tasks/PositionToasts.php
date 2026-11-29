@@ -119,7 +119,7 @@ final class PositionToasts implements Asks, Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Structure;
+        return TaskGroup::Appearance;
     }
 
     public function label(): string
@@ -129,7 +129,7 @@ final class PositionToasts implements Asks, Task
 
     public function hint(): string
     {
-        return 'Puts a position on the toast container in every layout — you pick which corner';
+        return 'You pick the corner; every layout follows';
     }
 
     public function appliesTo(Project $project): bool

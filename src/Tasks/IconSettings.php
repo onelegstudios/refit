@@ -106,7 +106,7 @@ final class IconSettings implements Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Structure;
+        return TaskGroup::Appearance;
     }
 
     public function label(): string
@@ -116,7 +116,7 @@ final class IconSettings implements Task
 
     public function hint(): string
     {
-        return 'Each section gets the icon that goes with it, on its menu row and over its heading';
+        return 'On the menu row and over the heading';
     }
 
     public function appliesTo(Project $project): bool

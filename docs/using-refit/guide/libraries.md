@@ -14,6 +14,9 @@ The first thing refit asks is where you want to end up:
    Sheaf UI — replace Flux entirely
 ```
 
+What each one does to the project is shown under the list as you move onto it,
+so the row stays short enough to read at a glance.
+
 It is asked first because it decides what everything after it means. The icon
 question is different for each library, and one of the cleanup tasks only makes
 sense if you are staying put.

@@ -43,7 +43,7 @@ final class RemoveFluxProSource implements Task
 
     public function hint(): string
     {
-        return 'Tailwind is scanning a vendor path that only exists with Flux Pro';
+        return 'Tailwind is scanning a path that is not there';
     }
 
     public function appliesTo(Project $project): bool

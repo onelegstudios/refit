@@ -64,7 +64,7 @@ final class FlattenLayouts implements Task
 
     public function hint(): string
     {
-        return 'layouts/app.blade.php holds the shell itself instead of handing off to layouts/app/sidebar.blade.php';
+        return 'The shell moves into layouts/app.blade.php';
     }
 
     public function appliesTo(Project $project): bool

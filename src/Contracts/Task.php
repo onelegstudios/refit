@@ -28,6 +28,15 @@ interface Task
 
     public function label(): string;
 
+    /**
+     * The one line shown under the list while this task is highlighted.
+     *
+     * The prompt draws it on the bottom edge of the box and truncates it to
+     * the box's width, which the longest offered label decides — so it has to
+     * fit in about 45 characters to survive on every kit. Say what the task
+     * gives you; the page in `docs/using-refit/guide/tasks.md` is where the
+     * reasoning goes.
+     */
     public function hint(): string;
 
     /**

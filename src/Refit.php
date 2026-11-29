@@ -7,7 +7,6 @@ namespace Onelegstudios\Refit;
 use Onelegstudios\Refit\Contracts\Library;
 use Onelegstudios\Refit\Contracts\Task;
 use Onelegstudios\Refit\Project\Project;
-use Onelegstudios\Refit\Tasks\TaskGroup;
 
 /**
  * The task and library registry.
@@ -59,7 +58,7 @@ class Refit
         ));
 
         usort($applicable, static function (Task $a, Task $b): int {
-            return [$a->group()->order(), $a->label()] <=> [$b->group()->order(), $b->label()];
+            return [$a->group()->value, $a->label()] <=> [$b->group()->value, $b->label()];
         });
 
         return $applicable;
@@ -98,11 +97,22 @@ class Refit
     }
 
     /**
-     * @return list<TaskGroup>
+     * The applicable tasks' hints, keyed by task key.
+     *
+     * The prompt resolves this against whichever task is highlighted, so the
+     * hint arrives as the user moves rather than all at once on the label.
+     *
+     * @return array<string, string>
      */
-    public function groups(): array
+    public function hints(Project $project): array
     {
-        return TaskGroup::cases();
+        $hints = [];
+
+        foreach ($this->tasksFor($project) as $task) {
+            $hints[$task->key()] = $task->hint();
+        }
+
+        return $hints;
     }
 
     public function library(Library ...$libraries): static
@@ -140,6 +150,9 @@ class Refit
      * A target the project cannot take yet fails its own preflight with the
      * commands to fix it, which is more use than the option quietly missing.
      *
+     * The label stands alone; the hint arrives through {@see libraryHints()}
+     * as the user moves, which is the only way it is read in full.
+     *
      * @return array<string, string>
      */
     public function libraryOptions(): array
@@ -147,9 +160,25 @@ class Refit
         $options = [];
 
         foreach ($this->libraries as $library) {
-            $options[$library->key()] = sprintf('%s — %s', $library->label(), $library->hint());
+            $options[$library->key()] = $library->label();
         }
 
         return $options;
+    }
+
+    /**
+     * The registered libraries' hints, keyed by library key.
+     *
+     * @return array<string, string>
+     */
+    public function libraryHints(): array
+    {
+        $hints = [];
+
+        foreach ($this->libraries as $library) {
+            $hints[$library->key()] = $library->hint();
+        }
+
+        return $hints;
     }
 }

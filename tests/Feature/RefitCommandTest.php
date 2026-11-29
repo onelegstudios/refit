@@ -3,7 +3,37 @@
 declare(strict_types=1);
 
 use Onelegstudios\Refit\Blade\TagParser;
+use Onelegstudios\Refit\Icons\IconStrategy;
 use Onelegstudios\Refit\Project\ProjectDetector;
+use Onelegstudios\Refit\Refit;
+
+it('keeps every library and icon hint short enough to survive the prompt box', function (): void {
+    // Both are select() prompts, whose info line is truncated to the box width.
+    // The box is as wide as the longest label or the prompt's own title, so the
+    // floor is Prompts' minimum width of 60 and the budget is 59 characters.
+    // Over that and the hint is cut off mid-word - which is exactly what the
+    // old `label — hint` option lines did to all six of these.
+    $hints = array_merge(
+        app(Refit::class)->libraryHints(),
+        array_combine(
+            array_map(fn (IconStrategy $case): string => $case->value, IconStrategy::cases()),
+            array_map(fn (IconStrategy $case): string => $case->hint(), IconStrategy::cases()),
+        ),
+    );
+
+    expect(array_keys(array_filter($hints, fn (string $hint): bool => mb_strlen($hint) > 59)))->toBe([])
+        ->and(array_keys(array_filter($hints, fn (string $hint): bool => $hint === '')))->toBe([]);
+});
+
+it('offers each library by label alone, with the hint kept aside', function (): void {
+    $refit = app(Refit::class);
+
+    // The label is the row; the hint reaches the user through the info line.
+    expect($refit->libraryOptions())->toBe([
+        'flux' => 'Flux — keep the library the kit ships',
+        'sheaf' => 'Sheaf UI — replace Flux entirely',
+    ])->and(array_keys($refit->libraryHints()))->toBe(['flux', 'sheaf']);
+});
 
 it('refuses to run before install:features has settled the tree', function (): void {
     $root = copyFixture('livewire');

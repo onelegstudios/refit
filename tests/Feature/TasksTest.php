@@ -76,6 +76,28 @@ it('registers the configured tasks', function (): void {
         ]);
 });
 
+it('keeps every hint short enough to survive the prompt box', function (): void {
+    // The hint rides on the bottom edge of the multiselect box, which Prompts
+    // truncates to the box width. The width is set by the longest label on
+    // offer, so the narrowest box a real kit draws is the budget: 45 characters.
+    // Over that and the hint is cut off mid-word, taking the "N selected"
+    // counter with it, since both share one string.
+    $long = array_filter(
+        app(Refit::class)->tasks(),
+        fn (Task $task): bool => mb_strlen($task->hint()) > 45,
+    );
+
+    expect(array_map(fn (Task $task): string => $task->key(), $long))->toBe([]);
+});
+
+it('offers a hint for every task it offers', function (): void {
+    $refit = app(Refit::class);
+    $project = detectFixture('livewire')->targeting(new FluxLibrary);
+
+    expect($refit->hints($project))->toHaveCount(count($refit->tasksFor($project)))
+        ->and(array_filter($refit->hints($project), fn (string $hint): bool => $hint === ''))->toBe([]);
+});
+
 it('only offers tasks that fit the detected kit', function (): void {
     $refit = app(Refit::class);
     $project = detectFixture('livewire')->targeting(new FluxLibrary);

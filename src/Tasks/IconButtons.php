@@ -156,7 +156,7 @@ final class IconButtons implements Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Structure;
+        return TaskGroup::Appearance;
     }
 
     public function label(): string
@@ -166,7 +166,7 @@ final class IconButtons implements Task
 
     public function hint(): string
     {
-        return 'Reads each button\'s label and gives it the icon that goes with it';
+        return 'Each label gets the icon that goes with it';
     }
 
     public function appliesTo(Project $project): bool

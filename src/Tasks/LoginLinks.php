@@ -201,7 +201,7 @@ final class LoginLinks implements Asks, Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Tooling;
+        return TaskGroup::Features;
     }
 
     public function label(): string
@@ -211,7 +211,7 @@ final class LoginLinks implements Asks, Task
 
     public function hint(): string
     {
-        return 'Installs spatie/laravel-login-link and puts one-click logins under the form, in local only';
+        return 'One-click logins under the form, local only';
     }
 
     public function appliesTo(Project $project): bool

@@ -73,7 +73,7 @@ The registry is also where detection gets its list: the service provider hands
 like any other.
 
 `tasksFor()` filters to the tasks whose `appliesTo()` is true for this project
-and sorts them by group order then label; `options()` renders that as the prompt
+and sorts them by group then label; `options()` renders that as the prompt
 list; `resolve()` maps `--answers` keys back to instances.
 
 Tasks are an interface on day one because they are the open-ended half of the

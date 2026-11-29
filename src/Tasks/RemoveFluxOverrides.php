@@ -49,7 +49,7 @@ final class RemoveFluxOverrides implements Task
 
     public function hint(): string
     {
-        return 'Deletes resources/views/flux except the icons, which the icon choice decides';
+        return 'Deletes resources/views/flux but the icons';
     }
 
     public function appliesTo(Project $project): bool

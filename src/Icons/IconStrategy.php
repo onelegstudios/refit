@@ -43,13 +43,19 @@ enum IconStrategy: string
         };
     }
 
+    /**
+     * The one line shown under the list while this set is highlighted.
+     *
+     * The prompt draws it on the bottom edge of the box and truncates it to
+     * the box's width, so it has to fit in about 59 characters.
+     */
     public function hint(): string
     {
         return match ($this) {
             self::Keep => 'Changes nothing — what a fresh starter kit gives you',
-            self::Heroicons => 'Drops the kit\'s vendored Lucide overrides for names the set already has',
-            self::Lucide => 'Generates Flux icon overrides so even Flux\'s own internals match',
-            self::Phosphor => 'Installs Phosphor with Sheaf and moves every icon name onto it, ps: and all',
+            self::Heroicons => 'Drops the kit\'s vendored Lucide overrides',
+            self::Lucide => 'Flux overrides too, so even its internals match',
+            self::Phosphor => 'Installs Phosphor with Sheaf and renames every icon',
         };
     }
 }

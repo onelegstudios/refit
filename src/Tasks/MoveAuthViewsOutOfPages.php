@@ -74,7 +74,7 @@ final class MoveAuthViewsOutOfPages implements Task
 
     public function hint(): string
     {
-        return 'They are plain Blade, not Livewire pages — view(\'auth.login\') from resources/views/auth';
+        return 'Plain Blade, so they leave the pages folder';
     }
 
     public function appliesTo(Project $project): bool
