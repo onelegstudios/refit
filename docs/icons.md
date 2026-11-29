@@ -1,7 +1,7 @@
 ---
 title: Icons
 description: Heroicons, Lucide, Phosphor, and the icons a library draws from inside its own components.
-order: 3
+order: 5
 ---
 
 # Icons
@@ -12,7 +12,7 @@ A fresh Livewire kit already speaks two icon sets. Flux resolves
 overrides for names Heroicons does not have.
 
 Which answers refit offers depends on the
-[library you chose](/docs/using-refit/guide/libraries), because how an icon gets
+[library you chose](/docs/libraries), because how an icon gets
 resolved is a fact about the library rather than about the icon set. Each answer
 says what it does to the project in a line under the list, as you move onto it.
 
@@ -59,7 +59,7 @@ class that gets HTML-escaped twice on its way to the `<svg>`, so it names no rul
 and does nothing. Heroicons never showed it — its artwork carries its own
 `width`/`height` — and Phosphor's does not, which turns a sidebar into labels with
 nothing in front of them. See
-[Sheaf's components](/docs/using-refit/guide/libraries).
+[Sheaf's components](/docs/libraries).
 
 **Weights are not translated yet.** Names are, but weights keep their Heroicons
 spelling, and Sheaf's icon component only passes Phosphor's own weights through
@@ -127,10 +127,10 @@ Heroicon behind.
 An icon refit writes itself gets the same treatment from the other direction. A
 task can put a name in your views that the kit used nowhere — the sign-in arrow
 on the way in
-[a guest gets](/docs/using-refit/guide/tasks#what-the-log-in-and-register-buttons-show) is one, and
+[a guest gets](/docs/tasks#what-the-log-in-and-register-buttons-show) is one, and
 the icons read off your
-[button labels](/docs/using-refit/guide/tasks#put-an-icon-on-the-buttons-that-have-none)
-and the [settings sections](/docs/using-refit/guide/tasks#put-an-icon-on-the-settings-sections)
+[button labels](/docs/tasks#put-an-icon-on-the-buttons-that-have-none)
+and the [settings sections](/docs/tasks#put-an-icon-on-the-settings-sections)
 are the rest — and the scan cannot see a name that is not there yet. So the task
 that names it brings the override with it, out of the same bundled artwork. A
 name with no override behind it would be drawn by Flux's own Heroicons, which is
@@ -176,6 +176,6 @@ Two things can stop a translation, and both are reported rather than guessed:
   rename is dropped along with it — pointing a usage at an override that never
   gets written would leave a blank where the icon was.
 
-Both land in [`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting). Adding a
+Both land in [`REFIT-NOTES.md`](/docs/reference/troubleshooting). Adding a
 translation is a two-line change to refit itself; see
 [The icon pipeline](/docs/development/internals/icon-pipeline).

@@ -28,7 +28,7 @@ Refit refuses to start unless two things are true:
    probably never seen the file — but if it is still there the file tree is not
    the one you are keeping, and refit would be rewriting views you are about to
    delete. See
-   [`install:features` and `chisel.php`](/docs/using-refit/reference/starter-kits#installfeatures-and-chiselphp).
+   [`install:features` and `chisel.php`](/docs/reference/starter-kits#installfeatures-and-chiselphp).
 2. **You are in a git repository with a clean working tree.** The changes are
    one-way, and a clean tree means `git checkout .` is the undo. That is why
    refit ships no backup or rollback of its own.
@@ -39,7 +39,7 @@ git add . && git commit -m "Fresh starter kit"
 ```
 
 Both checks can be waived with `--force`, but the second one is the only safety
-net refit has. See [The refit command](/docs/using-refit/guide/the-refit-command#preflight)
+net refit has. See [The refit command](/docs/the-refit-command#preflight)
 for the exact wording of each failure.
 
 ## Run it
@@ -90,7 +90,7 @@ php artisan refit --dry-run
 1. **Read the diff.** `git diff` is the review, and it is the reason the clean
    tree was required.
 2. **Check `REFIT-NOTES.md`** if refit wrote one. It only appears when something
-   needs a human — see [Troubleshooting](/docs/using-refit/reference/troubleshooting).
+   needs a human — see [Troubleshooting](/docs/reference/troubleshooting).
 3. **Say yes when refit offers to remove itself.** It deletes the published
    config on its way out and prints the removal command:
 
@@ -100,9 +100,9 @@ php artisan refit --dry-run
 
 ## Next steps
 
-- [Icons](/docs/using-refit/guide/icons) — what each of the three answers does.
-- [Layouts](/docs/using-refit/guide/layouts) — the two app shells and three auth
+- [Icons](/docs/icons) — what each of the three answers does.
+- [Layouts](/docs/layouts) — the two app shells and three auth
   layouts the kit ships.
-- [Tasks](/docs/using-refit/guide/tasks) — the structural changes on offer.
-- [Configuration](/docs/using-refit/reference/configuration) — change the component map, the
+- [Tasks](/docs/tasks) — the structural changes on offer.
+- [Configuration](/docs/reference/configuration) — change the component map, the
   notes file, or the list of tasks.

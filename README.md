@@ -58,14 +58,15 @@ Full documentation lives in [`docs/`](docs), and is served by
 **Using refit**
 
 - [Getting started](docs/getting-started.md)
-- [The refit command](docs/using-refit/guide/the-refit-command.md) — stages, options, and the checks that stop a run
-- [Icons](docs/using-refit/guide/icons.md)
-- [Layouts](docs/using-refit/guide/layouts.md)
-- [Tasks](docs/using-refit/guide/tasks.md)
-- [Configuration](docs/using-refit/reference/configuration.md)
-- [Writing your own task](docs/using-refit/guide/custom-tasks.md)
-- [Supported starter kits](docs/using-refit/reference/starter-kits.md)
-- [Troubleshooting](docs/using-refit/reference/troubleshooting.md)
+- [The refit command](docs/the-refit-command.md) — stages, options, and the checks that stop a run
+- [Libraries](docs/libraries.md) — keeping Flux, or replacing it with Sheaf UI
+- [Icons](docs/icons.md)
+- [Layouts](docs/layouts.md)
+- [Tasks](docs/tasks.md)
+- [Configuration](docs/reference/configuration.md)
+- [Writing your own task](docs/custom-tasks.md)
+- [Supported starter kits](docs/reference/starter-kits.md)
+- [Troubleshooting](docs/reference/troubleshooting.md)
 
 **Working on refit**
 

@@ -39,7 +39,7 @@ project root:
 The file appears only when there is something under **Needs a look**; a clean run
 leaves none. Delete it once you have worked through the list — it is a report,
 not state refit reads back. Set `notes` to `null` in
-[the config](/docs/using-refit/reference/configuration) to keep the report on screen only.
+[the config](/docs/reference/configuration) to keep the report on screen only.
 
 ## Common messages
 
@@ -53,7 +53,7 @@ Seeing it at all is unusual: `laravel new` runs that step during creation and th
 script deletes itself afterwards, so the file survives mainly when the kit
 repository was cloned directly, or when the installer stopped partway. If you do
 not recognise the name, [`install:features` and
-`chisel.php`](/docs/using-refit/reference/starter-kits#installfeatures-and-chiselphp)
+`chisel.php`](/docs/reference/starter-kits#installfeatures-and-chiselphp)
 explains what it is.
 
 **"Your git working tree has uncommitted changes"**

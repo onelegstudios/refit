@@ -1,7 +1,7 @@
 ---
 title: Writing your own task
 description: The Task interface, the plan API, and the actions refit ships.
-order: 6
+order: 8
 ---
 
 # Writing your own task
@@ -155,7 +155,7 @@ final class PositionToasts implements Asks, Task
 | `questions()` | The questions to put before this task plans anything |
 | `answered()` | The task to plan with, now that they have answers |
 
-That is refit's own [`position-toasts`](/docs/using-refit/guide/tasks#move-the-toast-stack-to-another-corner),
+That is refit's own [`position-toasts`](/docs/tasks#move-the-toast-stack-to-another-corner),
 trimmed to the parts this section is about.
 
 Your task's `label()` goes above its questions, the line the user ticked it by,
@@ -167,7 +167,7 @@ about work that is not going to happen. And nothing is asked until the library
 and the icon set are settled, so a question can be narrowed to the project the
 task is about to rewrite — the same way `appliesTo()` narrows the task itself.
 Refit's other asking task leans on both:
-[`guests-in-app-layouts`](/docs/using-refit/guide/tasks#what-the-log-in-and-register-buttons-show)
+[`guests-in-app-layouts`](/docs/tasks#what-the-log-in-and-register-buttons-show)
 reads `$project->icons` to spell the icon on the way in a guest gets, and to
 bring the artwork for it where the run needs a file to draw it from.
 
@@ -289,7 +289,7 @@ public function answered(Answers $answers): Task
 
 ### Answering without prompts
 
-A task reads its answers out of [`--answers`](/docs/using-refit/guide/the-refit-command#running-without-prompts)
+A task reads its answers out of [`--answers`](/docs/the-refit-command#running-without-prompts)
 under a key of its own, beside `library`, `icons` and `tasks`:
 
 ```bash
@@ -374,7 +374,7 @@ $report->changed('resources/views/x.blade.php');  // a path this action wrote
 ```
 
 Warnings are printed at the end of the run and written to
-[`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting). Notes are recorded in the same
+[`REFIT-NOTES.md`](/docs/reference/troubleshooting). Notes are recorded in the same
 file when there is at least one warning to write it for.
 
 ## Testing a task

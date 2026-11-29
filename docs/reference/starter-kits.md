@@ -57,7 +57,7 @@ because the starter kit repository was cloned directly instead of created with
 `laravel new`, or because the installer's run was interrupted or failed partway
 through. Either way the tree still holds every feature, including the ones that
 are about to be deleted, so refit stops rather than spend a run rewriting views
-with no future. See [Preflight](/docs/using-refit/guide/the-refit-command#preflight).
+with no future. See [Preflight](/docs/the-refit-command#preflight).
 
 ## What varies between them
 

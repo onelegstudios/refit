@@ -1,7 +1,7 @@
 ---
 title: The refit command
 description: The five stages of a run, the options, and the checks that stop one.
-order: 1
+order: 3
 ---
 
 # The refit command
@@ -51,7 +51,7 @@ that step for you, so a normally created project never has the file — if refit
 finds one, the carving is still pending. Not overridable, and deliberately so:
 refitting a tree that is about to be chiselled means rewriting views you are
 about to delete. The longer version is in
-[Supported starter kits](/docs/using-refit/reference/starter-kits#installfeatures-and-chiselphp).
+[Supported starter kits](/docs/reference/starter-kits#installfeatures-and-chiselphp).
 
 **The working tree is not clean, or is not a repository at all.**
 
@@ -67,17 +67,17 @@ Four questions, in order — and the order is the point, because each one narrow
 the next:
 
 1. **Library.** Keep Flux, or replace it. See
-   [Libraries](/docs/using-refit/guide/libraries). A target the project is not set
+   [Libraries](/docs/libraries). A target the project is not set
    up for is still offered — installing it is the first thing the plan does.
 2. **Icons.** Only the sets your chosen library can resolve are offered. See
-   [Icons](/docs/using-refit/guide/icons).
+   [Icons](/docs/icons).
 3. **Layouts.** Which of the kit's two app shells and three auth layouts the
    application should render — one question per family, defaulting to the one it
-   renders now. See [Layouts](/docs/using-refit/guide/layouts).
+   renders now. See [Layouts](/docs/layouts).
 4. **Tasks.** A multiselect of the tasks that fit the detected kit *and* the
    chosen target. Only applicable tasks are listed, so you are never asked to
    pick something that would do nothing. See
-   [Tasks](/docs/using-refit/guide/tasks).
+   [Tasks](/docs/tasks).
 
 The layout answers come before the task list for the same reason the library
 comes before the icons: one of the cleanup tasks deletes the layouts nothing
@@ -85,18 +85,18 @@ renders, and "nothing renders it" has to mean the shell this run is leaving
 rather than the one the kit shipped.
 
 Keeping Flux adds one question between the first two: whether to
-[add Flux Pro](/docs/using-refit/guide/libraries#flux-pro), asked only when the
+[add Flux Pro](/docs/libraries#flux-pro), asked only when the
 project does not have it already. It comes before the rest because it changes
 what the project *is* — one of the cleanup tasks is only worth offering to a
 project staying on the free tier.
 
 A task can then ask a follow-up question of its own, and only the tasks you
-picked get to ask — which corner [the toasts stack in](/docs/using-refit/guide/tasks#move-the-toast-stack-to-another-corner),
-what a guest gets [where the user menu was](/docs/using-refit/guide/tasks#what-the-log-in-and-register-buttons-show),
-which accounts [the login page offers a way in as](/docs/using-refit/guide/tasks#offer-developer-logins-on-the-login-page).
+picked get to ask — which corner [the toasts stack in](/docs/tasks#move-the-toast-stack-to-another-corner),
+what a guest gets [where the user menu was](/docs/tasks#what-the-log-in-and-register-buttons-show),
+which accounts [the login page offers a way in as](/docs/tasks#offer-developer-logins-on-the-login-page).
 Most take one answer. One whose options do not rule each other out takes several,
 and comes as a multiselect rather than a select. The interface behind both is in
-[writing your own task](/docs/using-refit/guide/custom-tasks#asking-a-follow-up-question).
+[writing your own task](/docs/custom-tasks#asking-a-follow-up-question).
 
 Pick a handful of tasks and the follow-ups arrive one after another, so each
 task's name — the line you ticked it by — goes above its own questions. A
@@ -140,7 +140,7 @@ the question.
 
 Actions run in stage order, each one echoed as it goes. Afterwards refit prints
 any warnings, writes them to `REFIT-NOTES.md` if there are any
-([configurable](/docs/using-refit/reference/configuration)), and offers to remove itself.
+([configurable](/docs/reference/configuration)), and offers to remove itself.
 
 A failure is reported and stepped over — a half-applied run is harder to reason
 about than one skipped file, and a clean tree means `git checkout .` is always
@@ -161,9 +161,9 @@ php artisan refit --answers='{"icons":"lucide","tasks":["partials-to-components"
 |---|---|
 | `library` | `flux` or `sheaf`. Omitted means `flux`, which is what the kit ships. An unregistered key fails the run rather than falling back |
 | `icons` | An icon set your chosen library offers. Anything else falls back to that library's first choice |
-| `layouts` | An object keyed by layout family — `{"app":"header","auth":"split"}`. A family left out, or answered with a layout the kit does not have, keeps the one it renders now. See [Layouts](/docs/using-refit/guide/layouts) |
-| `tasks` | A list of task keys. Unknown keys are ignored — see [Tasks](/docs/using-refit/guide/tasks) for the list |
-| `flux-pro` | `true` to add [Flux Pro](/docs/using-refit/guide/libraries#flux-pro) using a licence Composer already holds, or an object with `email` and `key` for a machine where it does not. Omitted means no |
+| `layouts` | An object keyed by layout family — `{"app":"header","auth":"split"}`. A family left out, or answered with a layout the kit does not have, keeps the one it renders now. See [Layouts](/docs/layouts) |
+| `tasks` | A list of task keys. Unknown keys are ignored — see [Tasks](/docs/tasks) for the list |
+| `flux-pro` | `true` to add [Flux Pro](/docs/libraries#flux-pro) using a licence Composer already holds, or an object with `email` and `key` for a machine where it does not. Omitted means no |
 | A task's own key | An object of that task's follow-up answers, for a task that asks any. A missing or unoffered answer falls back to the question's default; a question that takes several answers reads a list and drops the values it never offered one at a time |
 
 With `--answers` there is no confirmation step (passing answers *is* the

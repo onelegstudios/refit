@@ -24,23 +24,27 @@ php artisan refit
 
 - **Settles the icon question.** A fresh kit speaks Heroicons _and_ Lucide at
   once. Refit takes you to one or the other — including the icons Flux renders
-  from inside its own components. See [Icons](/docs/using-refit/guide/icons).
+  from inside its own components. See [Icons](/docs/icons).
 - **Runs structural tasks.** Partials become components, loose components get
   sorted into folders, the layouts nothing renders go. Only tasks that fit the
-  kit it detected are offered. See [Tasks](/docs/using-refit/guide/tasks).
+  kit it detected are offered. See [Tasks](/docs/tasks).
 - **Shows you the plan first.** Nothing touches disk until you have read the
   list of changes and agreed to it. See
-  [The refit command](/docs/using-refit/guide/the-refit-command).
+  [The refit command](/docs/the-refit-command).
 - **Reports what it could not do.** An icon with no translation or an `@include`
   that passes data is named, with the file it is in, never silently guessed at.
-  See [Troubleshooting](/docs/using-refit/reference/troubleshooting).
+  See [Troubleshooting](/docs/reference/troubleshooting).
 
 ## Where to go next
 
 - New here? Start with [Getting started](/docs/getting-started).
-- Want to change what the tasks do, or add your own?
-  [Configuration](/docs/using-refit/reference/configuration) and
-  [Writing your own task](/docs/using-refit/guide/custom-tasks).
+- Reading through? The pages follow a run, in the order the command asks:
+  [The refit command](/docs/the-refit-command), [Libraries](/docs/libraries),
+  [Icons](/docs/icons), [Layouts](/docs/layouts), [Tasks](/docs/tasks), and
+  [Writing your own task](/docs/custom-tasks).
+- Looking something up rather than reading through?
+  [Reference](/docs/reference) collects the configuration file, the starter
+  kits refit knows, and what every warning means.
 - Working _on_ refit rather than with it? The
   [Development](/docs/development) section covers the architecture, the icon
   pipeline, and the test suite.
@@ -51,4 +55,4 @@ php artisan refit
 | ----------- | ----------------------------------------------------------------------------------------------------- |
 | PHP         | 8.3, 8.4 or 8.5                                                                                       |
 | Laravel     | 13                                                                                                    |
-| Starter kit | Livewire + Flux, any `laravel new` variation — see [Supported starter kits](/docs/using-refit/reference/starter-kits) |
+| Starter kit | Livewire + Flux, any `laravel new` variation — see [Supported starter kits](/docs/reference/starter-kits) |

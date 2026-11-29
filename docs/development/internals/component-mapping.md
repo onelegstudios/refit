@@ -121,7 +121,7 @@ one field disk cannot answer.
 
 This deliberately leaves the `Task` contract at the two arguments it has always
 had. A task that cares reads `$project->targets('sheaf')`, so every shipped task,
-the [custom task example](/docs/using-refit/guide/custom-tasks), and any
+the [custom task example](/docs/custom-tasks), and any
 third-party task keep working unchanged.
 
 ## ComponentMap
@@ -182,7 +182,7 @@ Eight kinds of entry:
   because anything renames into them. `error` is the one of the three that also
   has a `TAGS` entry, because refit writes a `flux:error` of its own in the write
   stage — beside the bare file input the [profile
-  image](/docs/using-refit/guide/tasks#let-the-user-upload-a-profile-image) task
+  image](/docs/tasks#let-the-user-upload-a-profile-image) task
   installs — and the rename reads that like any other tag. It stays here too,
   since the install list has to hold it whether that task ran or not.
 

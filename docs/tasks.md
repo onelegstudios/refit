@@ -1,12 +1,12 @@
 ---
 title: Tasks
 description: The structure, feature, appearance and cleanup tasks refit offers once the icon set is chosen.
-order: 5
+order: 7
 ---
 
 # Tasks
 
-After the icon and [layout](/docs/using-refit/guide/layouts) questions you pick
+After the icon and [layout](/docs/layouts) questions you pick
 from a list of tasks. Only tasks that fit the kit refit detected are offered, so
 you are never asked to choose something that would do nothing. Each task
 explains itself in a line under the list as you move onto it, so the choice does
@@ -34,7 +34,7 @@ the restyling of what is already there, and the deletions last.
 | Cleanup | Remove the Flux Pro `@source` line from `app.css` | `remove-flux-pro-source` |
 | Cleanup | Use Flux's own components instead of the kit's overrides | `remove-flux-overrides` |
 
-The keys are what [`--answers`](/docs/using-refit/guide/the-refit-command#running-without-prompts)
+The keys are what [`--answers`](/docs/the-refit-command#running-without-prompts)
 takes.
 
 ## Use components instead of partials
@@ -204,7 +204,7 @@ steps through the three — one icon wide, and still reaching all of them:
 
 What encloses the menu is what decides it, not the file it is in: the layouts
 move, `install:features` deletes one of the two, [flatten the layout
-folders](/docs/using-refit/guide/tasks#flatten-the-layout-folders) renames what
+folders](/docs/tasks#flatten-the-layout-folders) renames what
 is left, and a Sheaf run writes both from stubs under other tag names. A user
 menu inside a sidebar is a sidebar either way.
 
@@ -316,7 +316,7 @@ the frame before Alpine boots the `cycle` button is blank and no segment is
 marked.
 
 The icons are spelled in [whichever set the run is heading
-for](/docs/using-refit/guide/icons), and on a Lucide run refit brings the artwork
+for](/docs/icons), and on a Lucide run refit brings the artwork
 for any of them the icon pass is not already generating.
 
 ### What about the settings page?
@@ -374,7 +374,7 @@ the prop defaults to; one with no user menu at all gets nothing, and the run say
 where to render it yourself.
 
 Picked together with [group components into
-folders](/docs/using-refit/guide/tasks#group-components-into-folders), the switch
+folders](/docs/tasks#group-components-into-folders), the switch
 moves into `components/layout/` with the rest of the chrome and the reference
 follows it as `<x-layout.dark-mode-switch />`.
 
@@ -450,7 +450,7 @@ class-based   app/Livewire/Settings/ProfileImage.php
 rest of its settings components, because nothing routes to an uploader — the
 kit's own `components/⚡team-switcher.blade.php` is the precedent, and it is
 where [move the non-page components out of
-pages](/docs/using-refit/guide/tasks#move-the-non-page-components-out-of-pages)
+pages](/docs/tasks#move-the-non-page-components-out-of-pages)
 would put it anyway.
 
 Choosing a file is the submit. Livewire has already uploaded it to temporary
@@ -553,7 +553,7 @@ An avatar that already names an image is left as it is, and so is a model that
 already has an `avatarUrl()` — the task is not offered at all in that case, which
 is what makes a second run harmless.
 
-On a [run heading for Sheaf](/docs/using-refit/guide/libraries) the uploader is
+On a [run heading for Sheaf](/docs/libraries) the uploader is
 written in Flux's components like everything else and translated by the
 migration, which runs after it — so the installed file is `<x-ui.avatar>`,
 `<x-ui.button variant="ghost">` and `<x-ui.error>`, and the `Flux::toast()` calls
@@ -645,7 +645,7 @@ project already has. Leaving the task unpicked is how you keep it.
 Without prompts that is
 `--answers='{"tasks":["position-toasts"],"position-toasts":{"corner":"bottom-left"}}'`,
 whichever library you are heading for. See
-[running without prompts](/docs/using-refit/guide/the-refit-command#running-without-prompts).
+[running without prompts](/docs/the-refit-command#running-without-prompts).
 
 The attribute lands on whatever the container is called by the time the plan
 runs: `<flux:toast.group>` on a project staying with Flux, `<x-ui.toast>` on one
@@ -743,7 +743,7 @@ top of it, and the padlock and the fingerprint mark the two below.
 Labels are matched on their words rather than on their spelling, so case and the
 line breaks a long tag is wrapped over make no difference. A menu row or a page
 heading whose label refit has never seen gets no icon and is named in
-[`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting) instead, which is
+[`REFIT-NOTES.md`](/docs/reference/troubleshooting) instead, which is
 what a settings section of your own gets: the row keeps its words, the page keeps
 its heading, and the note says which.
 
@@ -783,7 +783,7 @@ rows and page headings are the ones the notes are about.
 
 ### Which set the icons are spelled in
 
-Whichever one [you chose a moment earlier](/docs/using-refit/guide/icons), the
+Whichever one [you chose a moment earlier](/docs/icons), the
 same way the [button labels](#put-an-icon-on-the-buttons-that-have-none) are:
 
 | Icon set | Profile | Appearance | Passkeys |
@@ -801,7 +801,7 @@ team switcher already draws — to it.
 The components are whatever they are called by the time the plan runs:
 `<flux:navlist.item>` and `<flux:heading>` on a project staying with Flux,
 `<x-ui.navlist.item>` and `<x-ui.heading>` on one
-[moving to Sheaf](/docs/using-refit/guide/libraries). Sheaf's nav row takes
+[moving to Sheaf](/docs/libraries). Sheaf's nav row takes
 its label as an attribute rather than as contents, which the migration has
 already moved it to earlier in the same pass, so the label is read from there
 instead — the words are the same either way.
@@ -835,7 +835,7 @@ resources/views/layouts/
 ```
 
 Which one is folded is the layout you chose when refit
-[asked which to render](/docs/using-refit/guide/layouts), the same one
+[asked which to render](/docs/layouts), the same one
 [Delete the layouts the kit does not render](#delete-the-layouts-the-kit-does-not-render)
 keeps. Answer the app question with the header shell and that is the one that
 moves in, with the sidebar flattened beside it.
@@ -928,7 +928,7 @@ AuthKit and have no `register` route at all, so they get the log in link alone �
 naming a route that is not there would throw rather than render.
 
 The links are written in the tag of
-[whichever library the project is ending on](/docs/using-refit/guide/libraries),
+[whichever library the project is ending on](/docs/libraries),
 so a Sheaf run gets `<x-ui.button>`, and they carry the guarded chrome's own
 classes, so a menu that was hidden at a breakpoint is replaced by links that are
 hidden there too.
@@ -1001,7 +1001,7 @@ Run both and the pair ends up icon-and-label, the way the kit's menu items read;
 run this one alone and a guest gets the words.
 
 The icons are not part of the question either. They are written in whichever set
-[you chose a moment earlier](/docs/using-refit/guide/icons), because the icon
+[you chose a moment earlier](/docs/icons), because the icon
 pass has already run by the time the chrome is guarded — so the name that lands
 in the layout is the final one rather than one for a later sweep to translate:
 
@@ -1012,7 +1012,7 @@ in the layout is the final one rather than one for a later sweep to translate:
 | Phosphor, on a Sheaf run | `ps:sign-in` | `ps:user-plus` |
 
 A Lucide run gets one extra file. Flux draws Lucide through
-[override files](/docs/using-refit/guide/icons#staying-on-flux), and the icon
+[override files](/docs/icons#staying-on-flux), and the icon
 pass generates one for every Lucide name your project already uses — which
 `log-in` is not, because refit is what puts it there. So whichever task names it
 brings the artwork with it:
@@ -1042,7 +1042,7 @@ link's `aria-label`, translated the way the words would have been:
 
 Without prompts that is
 `--answers='{"tasks":["guests-in-app-layouts"],"guests-in-app-layouts":{"show":"icon"}}'`.
-See [running without prompts](/docs/using-refit/guide/the-refit-command#running-without-prompts).
+See [running without prompts](/docs/the-refit-command#running-without-prompts).
 
 ### What is left alone
 
@@ -1055,7 +1055,7 @@ it is.
 The task runs after the other layout tasks and after a library has written its
 own chrome, so it guards the shell in whatever shape it ended up in — folded into
 `layouts/app.blade.php`, or rewritten from
-[Sheaf's stubs](/docs/using-refit/guide/libraries). Pass your own family to the
+[Sheaf's stubs](/docs/libraries). Pass your own family to the
 constructor if your shell is called something else:
 
 ```php
@@ -1113,7 +1113,7 @@ already read.
 
 The labels are matched on their words rather than on their spelling, so case and
 the line breaks a long tag is wrapped over make no difference. Labels the table
-does not have are named in [`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting)
+does not have are named in [`REFIT-NOTES.md`](/docs/reference/troubleshooting)
 rather than matched on a guess — "Keep invitation" is the one in the teams kits,
 there being no icon for declining to cancel something that is not the icon for
 cancelling it.
@@ -1152,7 +1152,7 @@ as they are.
 
 ### Which set the icons are spelled in
 
-Whichever one [you chose a moment earlier](/docs/using-refit/guide/icons), because
+Whichever one [you chose a moment earlier](/docs/icons), because
 the icon pass has already run by the time the buttons are swept — so the name
 that lands on the tag is the final one rather than one for a later sweep to
 translate:
@@ -1164,7 +1164,7 @@ translate:
 | Phosphor, on a Sheaf run | `ps:check` | `ps:x` | `ps:key` |
 
 A Lucide run gets the artwork with it. Flux draws Lucide through
-[override files](/docs/using-refit/guide/icons#staying-on-flux), and the icon pass
+[override files](/docs/icons#staying-on-flux), and the icon pass
 generates one for every Lucide name your project already uses — which a button
 icon is not, because refit is what puts it there. So the task brings an override
 for each name it is the first to write, and leaves the ones the icon pass is
@@ -1172,7 +1172,7 @@ already writing to it.
 
 The tag itself is whatever the button is called by the time the plan runs:
 `<flux:button>` on a project staying with Flux, `<x-ui.button>` on one
-[moving to Sheaf](/docs/using-refit/guide/libraries), which the migration has
+[moving to Sheaf](/docs/libraries), which the migration has
 renamed it to earlier in the same pass.
 
 The sweep runs after the tasks that write buttons of their own, so their buttons
@@ -1226,7 +1226,7 @@ a patch of the old one.
 
 The card and its heading are the ones your application already has. `flux:card`
 is in Flux's free edition, so a project staying on Flux has both; a project
-[heading for Sheaf](/docs/using-refit/guide/libraries) gets `<x-ui.card>` and
+[heading for Sheaf](/docs/libraries) gets `<x-ui.card>` and
 `<x-ui.heading>`, and the task installs the card, because the kit builds its own
 cards out of divs and nothing in the migration would otherwise bring one. The
 heading needs no install: the kit writes `flux:heading` above every form it
@@ -1263,7 +1263,7 @@ kit seeds exactly one user — `Test User`, at `test@example.com`, from
 | `first` | — | No attributes at all, which is how the package means "whoever is first in the users table" |
 
 They do not rule each other out, so the question takes
-[several answers](/docs/using-refit/guide/custom-tasks#several-answers-to-one-question)
+[several answers](/docs/custom-tasks#several-answers-to-one-question)
 rather than one. Pick as many as you use; the links come out in the order above
 whichever order you tick them in. The addresses are refit's, because a fresh kit
 has no opinion about them — what comes out is ordinary Blade, so pointing a link
@@ -1331,7 +1331,7 @@ navigation and user menu, quietly drifting out of step with the shell you do use
 every time you touch one of them.
 
 Which variant survives is not asked here. The run has already asked it: the
-[layout question](/docs/using-refit/guide/layouts) comes before the task list, and
+[layout question](/docs/layouts) comes before the task list, and
 this task keeps whichever layout the run is going to leave rendered. Pick a new
 shell and this task together and the deletions follow your choice rather than the
 kit's. Answer nothing and they follow the kit, which is what the task did before
@@ -1360,11 +1360,11 @@ Every variant ships this on line 6 of `resources/css/app.css`:
 It points at a directory that only exists with a Flux Pro licence. The task is
 offered only when Flux Pro is absent, so buying a licence later is never quietly
 broken — including the licence you buy during the run itself, since answering yes
-to [Flux Pro](/docs/using-refit/guide/libraries#flux-pro) takes this task off the
+to [Flux Pro](/docs/libraries#flux-pro) takes this task off the
 list before you are asked to pick any.
 
 It is also only offered while the project is
-[staying on Flux](/docs/using-refit/guide/libraries). A project that is leaving
+[staying on Flux](/docs/libraries). A project that is leaving
 loses the whole stylesheet reference on its way out, and being asked to trim one
 line off a file that is about to lose several would only be confusing.
 
@@ -1391,13 +1391,13 @@ you install. The task deletes it, along with anything else you have added under
 styling.
 
 The `icon/` folder is left alone, because the
-[icon question](/docs/using-refit/guide/icons) already decides it. Deleting those
+[icon question](/docs/icons) already decides it. Deleting those
 files here would break every usage of a name Heroicons does not have. Choosing
 **Heroicons only** removes them and rewrites their usages. Once both are gone,
 `resources/views/flux` is removed too.
 
 Like the Flux Pro cleanup, the task is only offered while the project is
-[staying on Flux](/docs/using-refit/guide/libraries). Leaving Flux removes the
+[staying on Flux](/docs/libraries). Leaving Flux removes the
 whole directory anyway.
 
 ## What is not a task
@@ -1406,10 +1406,10 @@ Removing Flux is not on this list. Choosing a target other than Flux is already
 the decision, so the leftovers — the `@source` lines, the Blade directives, the
 `resources/views/flux` overrides — come out as part of that run rather than as
 something to tick separately. See
-[Leaving a library](/docs/using-refit/guide/libraries).
+[Leaving a library](/docs/libraries).
 
 ## Adding tasks of your own
 
 The list is not fixed — a task is a class implementing a small interface, and
 refit handles the ordering, the preview and the apply. See
-[Writing your own task](/docs/using-refit/guide/custom-tasks).
+[Writing your own task](/docs/custom-tasks).

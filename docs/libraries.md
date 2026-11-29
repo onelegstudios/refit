@@ -1,7 +1,7 @@
 ---
 title: Libraries
 description: Keeping Flux, or replacing it with Sheaf UI.
-order: 2
+order: 4
 ---
 
 # Libraries
@@ -29,8 +29,8 @@ already registered.
 ## Flux
 
 Keeping Flux changes no components at all. The run is exactly what refit did
-before libraries existed: the [icon question](/docs/using-refit/guide/icons), and
-whichever [tasks](/docs/using-refit/guide/tasks) you pick.
+before libraries existed: the [icon question](/docs/icons), and
+whichever [tasks](/docs/tasks) you pick.
 
 This is the default, and `--answers` treats a missing `library` key as Flux, so a
 payload written before this feature existed still means what it always did.
@@ -84,7 +84,7 @@ licence costs you the upgrade rather than the run. The failure is reported at th
 end with the command to run by hand, and the rest of your answers are applied.
 
 Answering yes also takes
-[the `@source` cleanup](/docs/using-refit/guide/tasks#remove-the-flux-pro-source-line-from-appcss)
+[the `@source` cleanup](/docs/tasks#remove-the-flux-pro-source-line-from-appcss)
 off the task list, since that line stops being dead weight the moment the
 licensed stubs are on their way in.
 
@@ -143,7 +143,7 @@ to run: the select is the only thing waiting on it.
 `sheaf:init` is a one-time setup, and refit passes the flags your answers imply:
 `--with-dark-mode`, because every layout the kit ships puts `class="dark"` on the
 `<html>` element, and `--with-phosphor` when you asked for
-[Phosphor icons](/docs/using-refit/guide/icons).
+[Phosphor icons](/docs/icons).
 
 It leaves one thing behind that refit puts right. `sheaf:init` prepends its
 `@import './theme.css';` to the *top* of `resources/css/app.css`, above
@@ -617,7 +617,7 @@ light survives exactly until you navigate.
 ### What Sheaf has no answer for
 
 Refit never guesses. A tag with no Sheaf equivalent is left exactly as it was and
-named in [`REFIT-NOTES.md`](/docs/using-refit/reference/troubleshooting) along with
+named in [`REFIT-NOTES.md`](/docs/reference/troubleshooting) along with
 the files it is still in.
 
 In practice that list is empty for a stock kit, because every one of them lives in

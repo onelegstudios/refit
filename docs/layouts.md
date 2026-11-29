@@ -1,7 +1,7 @@
 ---
 title: Layouts
 description: The two app shells and three auth layouts the kit ships, and choosing between them.
-order: 4
+order: 6
 ---
 
 # Layouts
@@ -39,8 +39,8 @@ question refit asks.
 
 ## The question
 
-It comes after [icons](/docs/using-refit/guide/icons) and before the
-[task list](/docs/using-refit/guide/tasks), one question per family:
+It comes after [icons](/docs/icons) and before the
+[task list](/docs/tasks), one question per family:
 
 > **Which layout should the signed-in pages use?**
 >
@@ -59,7 +59,7 @@ not asked about — there is nothing to choose between — and neither is one wh
 wrapper renders something refit cannot read as one of the family's variants.
 
 Asked up front rather than offered as a task, for the same reason
-[Flux Pro](/docs/using-refit/guide/libraries#flux-pro) is: it decides what the
+[Flux Pro](/docs/libraries#flux-pro) is: it decides what the
 project *is* before anything is planned, and the plan after it reads the answer.
 
 ## What changes
@@ -86,7 +86,7 @@ runs out to the window edges under a bar that stops well short of them. Choosing
 the sidebar layout on a project that had been containing its main takes the
 attribute off again.
 
-That line is skipped on a project [moving to Sheaf](/docs/using-refit/guide/libraries).
+That line is skipped on a project [moving to Sheaf](/docs/libraries).
 Sheaf's main is a grid area of its own layout component rather than a wrapper
 around the slot, so the migration takes the element out of the wrapper
 altogether and the layout it writes handles its own width.
@@ -96,11 +96,11 @@ altogether and the layout it writes handles its own width.
 The layouts you did not choose stay exactly where they are. Choosing is all this
 question does, which leaves the two layout tasks to do what they always did:
 
-- [Delete the layouts the kit does not render](/docs/using-refit/guide/tasks#delete-the-layouts-the-kit-does-not-render)
+- [Delete the layouts the kit does not render](/docs/tasks#delete-the-layouts-the-kit-does-not-render)
   keeps the layout the run is going to render and deletes the rest — so picking a
   new shell and this task together deletes the ones you turned down, not the one
   you just chose.
-- [Flatten the layout folders](/docs/using-refit/guide/tasks#flatten-the-layout-folders)
+- [Flatten the layout folders](/docs/tasks#flatten-the-layout-folders)
   folds the chosen layout into the wrapper and moves the others up beside it.
 
 Pick a new shell and both tasks, and you end with one file: the layout you chose,

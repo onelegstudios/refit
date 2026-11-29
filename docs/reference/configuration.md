@@ -59,7 +59,7 @@ than a special case.
 
 Resolved from the container, like tasks. Drop `SheafLibrary` to stop offering it;
 with only one entry left refit stops asking the question at all. See
-[Libraries](/docs/using-refit/guide/libraries).
+[Libraries](/docs/libraries).
 
 A library is also what knows how to take itself back out, so a project leaving
 Flux cleans up after it whether or not any task is chosen. Removing an entry here
@@ -90,7 +90,7 @@ not translate, files it declined to touch. Set it to `null` to keep the report o
 screen only.
 
 The file is written only when there is a warning to record, so a clean run leaves
-no notes behind. See [Troubleshooting](/docs/using-refit/reference/troubleshooting).
+no notes behind. See [Troubleshooting](/docs/reference/troubleshooting).
 
 ## Registering from a service provider
 
