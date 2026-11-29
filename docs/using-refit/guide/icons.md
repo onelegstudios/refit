@@ -13,7 +13,8 @@ overrides for names Heroicons does not have.
 
 Which answers refit offers depends on the
 [library you chose](/docs/using-refit/guide/libraries), because how an icon gets
-resolved is a fact about the library rather than about the icon set.
+resolved is a fact about the library rather than about the icon set. Each answer
+says what it does to the project in a line under the list, as you move onto it.
 
 ## Staying on Flux
 

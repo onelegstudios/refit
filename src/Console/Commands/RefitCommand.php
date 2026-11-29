@@ -264,11 +264,14 @@ class RefitCommand extends Command
             return $refit->resolveLibrary((string) array_key_first($options));
         }
 
+        $hints = $refit->libraryHints();
+
         $choice = select(
             label: 'Which component library should this project end up on?',
             options: $options,
             default: FluxLibrary::KEY,
             hint: 'Anything other than Flux rewrites every view, and Flux comes out.',
+            info: fn (int|string|null $key): string => is_string($key) ? ($hints[$key] ?? '') : '',
         );
 
         return $refit->resolveLibrary((string) $choice);
@@ -386,9 +389,11 @@ class RefitCommand extends Command
         }
 
         $options = [];
+        $hints = [];
 
         foreach ($strategies as $case) {
-            $options[$case->value] = sprintf('%s — %s', $case->label(), $case->hint());
+            $options[$case->value] = $case->label();
+            $hints[$case->value] = $case->hint();
         }
 
         $choice = select(
@@ -396,6 +401,7 @@ class RefitCommand extends Command
             options: $options,
             default: $default->value,
             hint: 'Only the sets your chosen library can resolve are listed.',
+            info: fn (int|string|null $key): string => is_string($key) ? ($hints[$key] ?? '') : '',
         );
 
         return IconStrategy::from($choice);
@@ -457,18 +463,23 @@ class RefitCommand extends Command
 
         return array_map(
             fn (Task $task): Task => $this->followUp($task, $project, $answers),
-            $this->chooseTasks($refit, $options, $answers),
+            $this->chooseTasks($refit, $options, $refit->hints($project), $answers),
         );
     }
 
     /**
      * The tasks the user picked, before any of them has been asked anything.
      *
+     * Each task's hint rides on the bottom edge of the box, resolved against
+     * whichever row is highlighted, so the list stays one line per task and
+     * still explains itself as you move down it.
+     *
      * @param  array<string, string>  $options
+     * @param  array<string, string>  $hints
      * @param  array<string, mixed>|null  $answers
      * @return list<Task>
      */
-    private function chooseTasks(Refit $refit, array $options, ?array $answers): array
+    private function chooseTasks(Refit $refit, array $options, array $hints, ?array $answers): array
     {
         if ($answers !== null) {
             $given = $answers['tasks'] ?? [];
@@ -480,6 +491,7 @@ class RefitCommand extends Command
             label: 'Which tasks would you like to run?',
             options: $options,
             hint: 'Space to select, enter to confirm. Only tasks that fit this kit are listed.',
+            info: fn (int|string|null $key): string => is_string($key) ? ($hints[$key] ?? '') : '',
         );
 
         return $refit->resolve(array_values(array_filter($chosen, 'is_string')));

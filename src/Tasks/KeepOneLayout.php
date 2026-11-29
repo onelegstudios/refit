@@ -57,7 +57,7 @@ final class KeepOneLayout implements Task
 
     public function hint(): string
     {
-        return 'Keeps only the layout you chose in each family';
+        return 'Keeps only the one you chose per family';
     }
 
     public function appliesTo(Project $project): bool

@@ -136,7 +136,7 @@ final class ProfileImage implements Asks, Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Structure;
+        return TaskGroup::Features;
     }
 
     public function label(): string
@@ -146,7 +146,7 @@ final class ProfileImage implements Asks, Task
 
     public function hint(): string
     {
-        return 'Adds the column, an uploader on the profile settings page, and the image in the user menu';
+        return 'A column, an uploader and the avatar';
     }
 
     public function appliesTo(Project $project): bool

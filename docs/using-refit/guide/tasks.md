@@ -1,6 +1,6 @@
 ---
 title: Tasks
-description: The structural, tooling and cleanup tasks refit offers once the icon set is chosen.
+description: The structure, feature, appearance and cleanup tasks refit offers once the icon set is chosen.
 order: 5
 ---
 
@@ -8,22 +8,28 @@ order: 5
 
 After the icon and [layout](/docs/using-refit/guide/layouts) questions you pick
 from a list of tasks. Only tasks that fit the kit refit detected are offered, so
-you are never asked to choose something that would do nothing.
+you are never asked to choose something that would do nothing. Each task
+explains itself in a line under the list as you move onto it, so the choice does
+not depend on having read this page first.
+
+The groups are the order they are offered in, from the most invasive to the
+least: the structural moves first, then behaviour the kit does not ship, then
+the restyling of what is already there, and the deletions last.
 
 | Group | Task | Key |
 |---|---|---|
-| Structure | Use components instead of partials | `partials-to-components` |
+| Structure | Flatten the layout folders | `flatten-layouts` |
+| Structure | Group components into folders | `namespace-components` |
 | Structure | Move the auth views out of pages | `auth-views-out-of-pages` |
 | Structure | Move the non-page components out of pages | `components-out-of-pages` |
-| Structure | Add a dark mode switch to the shell | `dark-mode-switch` |
-| Structure | Let the user upload a profile image | `profile-image` |
-| Structure | Group components into folders | `namespace-components` |
-| Structure | Move the toast stack to another corner | `position-toasts` |
-| Structure | Put an icon on the settings sections | `icon-settings` |
-| Structure | Flatten the layout folders | `flatten-layouts` |
-| Structure | Let the app layouts render for a guest | `guests-in-app-layouts` |
-| Structure | Put an icon on the buttons that have none | `icon-buttons` |
-| Tooling | Offer developer logins on the login page | `login-links` |
+| Structure | Use components instead of partials | `partials-to-components` |
+| Features | Add a dark mode switch to the shell | `dark-mode-switch` |
+| Features | Let the app layouts render for a guest | `guests-in-app-layouts` |
+| Features | Let the user upload a profile image | `profile-image` |
+| Features | Offer developer logins on the login page | `login-links` |
+| Appearance | Move the toast stack to another corner | `position-toasts` |
+| Appearance | Put an icon on the buttons that have none | `icon-buttons` |
+| Appearance | Put an icon on the settings sections | `icon-settings` |
 | Cleanup | Delete the layouts the kit does not render | `single-layout` |
 | Cleanup | Remove the Flux Pro `@source` line from `app.css` | `remove-flux-pro-source` |
 | Cleanup | Use Flux's own components instead of the kit's overrides | `remove-flux-overrides` |

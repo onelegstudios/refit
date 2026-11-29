@@ -43,7 +43,7 @@ final class PromotePartialsToComponents implements Task
 
     public function hint(): string
     {
-        return 'Moves resources/views/partials into components and swaps @include for <x-…/>';
+        return '@include(\'partials.head\') becomes <x-head />';
     }
 
     public function appliesTo(Project $project): bool

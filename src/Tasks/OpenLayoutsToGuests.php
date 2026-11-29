@@ -138,7 +138,7 @@ final class OpenLayoutsToGuests implements Asks, Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Structure;
+        return TaskGroup::Features;
     }
 
     public function label(): string
@@ -148,7 +148,7 @@ final class OpenLayoutsToGuests implements Asks, Task
 
     public function hint(): string
     {
-        return 'Puts the signed-in chrome behind @auth, with a way in where the user menu was';
+        return 'The signed-in chrome goes behind @auth';
     }
 
     public function appliesTo(Project $project): bool

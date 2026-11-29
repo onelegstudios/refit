@@ -201,7 +201,7 @@ final class DarkModeSwitch implements Asks, Task
 
     public function group(): TaskGroup
     {
-        return TaskGroup::Structure;
+        return TaskGroup::Features;
     }
 
     public function label(): string
@@ -211,7 +211,7 @@ final class DarkModeSwitch implements Asks, Task
 
     public function hint(): string
     {
-        return 'Installs a switch component and renders it above the user menu in both app shells';
+        return 'A switch above the user menu in both shells';
     }
 
     public function appliesTo(Project $project): bool

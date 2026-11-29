@@ -36,6 +36,12 @@ interface Library
 
     public function label(): string;
 
+    /**
+     * The one line shown under the list while this library is highlighted.
+     *
+     * The prompt draws it on the bottom edge of the box and truncates it to
+     * the box's width, so it has to fit in about 59 characters.
+     */
     public function hint(): string;
 
     /**

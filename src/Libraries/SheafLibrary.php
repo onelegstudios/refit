@@ -120,7 +120,7 @@ final class SheafLibrary implements Library
 
     public function hint(): string
     {
-        return 'Installs Sheaf\'s components and rewrites every view onto them.';
+        return 'Installs Sheaf and rewrites every view onto it';
     }
 
     public function vocabulary(): Vocabulary

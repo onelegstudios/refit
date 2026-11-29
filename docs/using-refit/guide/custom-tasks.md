@@ -22,7 +22,7 @@ final class DropTheWelcomePage implements Task
     public function key(): string { return 'drop-welcome'; }
     public function group(): TaskGroup { return TaskGroup::Cleanup; }
     public function label(): string { return 'Delete the welcome page'; }
-    public function hint(): string { return 'You are going to replace it anyway'; }
+    public function hint(): string { return 'You are replacing it anyway'; }
 
     public function appliesTo(Project $project): bool
     {
@@ -49,9 +49,9 @@ Refit::task(new DropTheWelcomePage);
 | Method | Purpose |
 |---|---|
 | `key()` | Stable identifier, used by `--answers` and in tests |
-| `group()` | `TaskGroup::Structure`, `Naming`, `Tooling` or `Cleanup` — sorts the list and prefixes the label |
+| `group()` | `TaskGroup::Structure`, `Features`, `Appearance` or `Cleanup` — sorts the list and prefixes the label |
 | `label()` | The line shown in the multiselect |
-| `hint()` | The dimmer line under it |
+| `hint()` | Shown under the list while the task is highlighted — keep it under 45 characters |
 | `appliesTo()` | Whether this task makes sense for the detected project |
 | `contribute()` | Add actions to the plan |
 

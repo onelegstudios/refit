@@ -72,7 +72,7 @@ final class MoveComponentsOutOfPages implements Task
 
     public function hint(): string
     {
-        return 'Only what a route renders stays — <livewire:pages::settings.delete-user-modal /> becomes <livewire:settings.delete-user-modal />';
+        return 'Only what a route renders stays in pages';
     }
 
     public function appliesTo(Project $project): bool
