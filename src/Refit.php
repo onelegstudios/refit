@@ -146,12 +146,11 @@ class Refit
     /**
      * Registered libraries as prompt options, keyed by library key.
      *
-     * Every library is offered, including ones the project is not set up for.
-     * A target the project cannot take yet fails its own preflight with the
+     * Every library is offered, including ones the project is not set up for: a
+     * target the project cannot take yet fails its own preflight with the
      * commands to fix it, which is more use than the option quietly missing.
      *
-     * The label stands alone; the hint arrives through {@see libraryHints()}
-     * as the user moves, which is the only way it is read in full.
+     * The label stands alone; the hint arrives through {@see libraryHints()}.
      *
      * @return array<string, string>
      */

@@ -21,27 +21,20 @@ use Symfony\Component\Finder\Finder;
  * Move everything in `pages/` that no route renders into `components/`.
  *
  * The kit already knows the distinction. `components/⚡team-switcher.blade.php`
- * is a single-file Livewire component sitting where components go. Its
+ * is a single-file Livewire component sitting where components go; its
  * neighbours in the settings and teams sections were left in `pages/`, where
  * they are pages by folder and components by every other measure:
  *
  *     <livewire:pages::settings.delete-user-modal />
  *
- * Nothing routes to that. It is a modal the profile page opens, and the cost is
- * that `pages/` stops meaning anything.
- *
  * A route is the only thing that makes a Livewire component a page, so a route
  * is what this task reads. Every view in a section that has at least one routed
  * page, and that no route names, moves to `resources/views/components` under the
- * folder it already sits in — which drops `pages::` from every reference and
- * lands each one on the name the class-component kit uses.
+ * folder it already sits in — which drops `pages::` from every reference.
  *
  * A section nothing routes into is not a page directory in the first place and
- * is left alone. `pages/auth` is that case, and {@see MoveAuthViewsOutOfPages}
- * is its separate argument.
- *
- * `settings/layout.blade.php` travels with them as `<x-settings.layout>`, the
- * path the class-component kit ships it at.
+ * is left alone. `pages/auth` is that case, and
+ * {@see MoveAuthViewsOutOfPages} is its separate argument.
  *
  * @see /docs/tasks#move-the-non-page-components-out-of-pages
  */

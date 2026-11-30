@@ -85,14 +85,12 @@ final class IconMap
      * Heroicons to Phosphor, for the Sheaf projects that ask for Phosphor only.
      *
      * Needed for the same reason the Lucide table is: the two sets agree on
-     * `check` and `folder` and disagree on nearly everything with more than one
-     * word in it. Heroicons' `finger-print` is Phosphor's `fingerprint`, its
-     * `x-mark` is `x`, and every chevron is a caret. A bare prefix would have
-     * turned half the kit into components that do not exist.
+     * `check` and `folder` and disagree on nearly everything longer. Heroicons'
+     * `finger-print` is Phosphor's `fingerprint`, its `x-mark` is `x`, and every
+     * chevron is a caret.
      *
      * Names spelled the same in both sets are listed mapping to themselves, so
-     * that being in the table is what decides a name gets the prefix, and a name
-     * refit has never heard of is left as the Heroicon it already is.
+     * being in the table is what decides a name gets the prefix.
      *
      * Verified against `wireui/phosphoricons`, in every weight it ships.
      *

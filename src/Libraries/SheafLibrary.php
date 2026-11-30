@@ -258,11 +258,8 @@ final class SheafLibrary implements Library
         // The heading move again, for a default that runs the other way. Flux's
         // badge draws a tinted chip with no variant; Sheaf's defaults to `solid`
         // and paints white on near-black, and `outline` is its nearest tint.
-        //
-        // Keyed off the Sheaf tag rather than the Flux one, because Flux has no
-        // word at all for the variant it defaults to — so the value is Sheaf's,
-        // written onto a tag that already says `x-ui.`. A badge that named its
-        // own variant keeps it.
+        // Keyed off the Sheaf tag, because Flux has no word at all for the
+        // variant it defaults to. A badge that named its own variant keeps it.
         $plan->add(Stage::Reconcile, new AddAttribute(
             self::BADGE_TAG,
             self::BADGE_VARIANT,
@@ -455,7 +452,7 @@ final class SheafLibrary implements Library
      * The closure of what the map names, not just the map's own list. Sheaf's
      * CLI resolves only the dependencies a component's config declares, and
      * those under-declare: `dropdown` names `icon` alone, while its item writes
-     * `<x-ui.kbd>`. So refit asks for every component in the graph by name.
+     * `<x-ui.kbd>`.
      *
      * @return list<string>
      */
@@ -477,13 +474,12 @@ final class SheafLibrary implements Library
     /**
      * Whether every part of a component Sheaf records is on disk.
      *
-     * Public because a task can need a component of its own, which nothing in
-     * the migration brings.
+     * Public because a task can need a component of its own, which nothing in the
+     * migration brings.
      *
      * Sheaf installs a component either as a directory of parts or as a single
      * file, so the component's own tag counts in either shape. The directory
-     * alone does not: a half-emptied one would skip the install and leave every
-     * view that uses the component unable to render.
+     * alone does not: a half-emptied one would skip the install.
      */
     public static function hasComponent(Project $project, string $component): bool
     {

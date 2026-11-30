@@ -17,20 +17,16 @@ use Onelegstudios\Refit\Project\Project;
  *
  * Sheaf's sidebar is `scrollable` by default, and CSS makes an `overflow-x` of
  * `visible` compute to `auto` whenever the other axis is not visible — so the
- * sidebar clips on both axes at its 256px. The team switcher's panel measures
- * 265px, and the right-hand edge is cut off.
+ * sidebar clips on both axes at its 256px, and the team switcher's 265px panel
+ * loses its right-hand edge.
  *
  * `portal` fixes the clipping by teleporting the panel to the body, and on its
- * own trades the bug for a worse one: at the body the panel stops winning by
- * position and starts losing by z-index to the sidebar's inline
- * `style="z-index:99"`, so the sidebar paints over the whole menu.
+ * own trades the bug for a worse one: at the body the panel starts losing by
+ * z-index to the sidebar's inline `style="z-index:99"`. So both go on together,
+ * and neither is any use without the other.
  *
- * So both go on together, and neither is any use without the other. The `!` is
- * load-bearing: `z-50` is on the panel's own class list, and a plain utility
- * alongside it is only a specificity tie.
- *
- * The same pair is in the user menu stub. The difference is ownership — the team
- * switcher is a kit file refit rewrites rather than authors.
+ * The `!` is load-bearing: `z-50` is on the panel's own class list, and a plain
+ * utility alongside it is only a specificity tie.
  *
  * @see /docs/development/internals/component-mapping#an-overlay-has-to-clear-what-it-opens-over
  */

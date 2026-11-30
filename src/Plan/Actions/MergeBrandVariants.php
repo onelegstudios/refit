@@ -14,15 +14,13 @@ use Onelegstudios\Refit\Project\Project;
  * so the kit's logo component takes a `sidebar` prop and writes the whole brand
  * out twice to pick between them.
  *
- * Sheaf ships one brand, and {@see MapComponentTags} sends both names to it. So
- * the two arms come out of the rename byte for byte identical, and the prop has
- * nothing left to choose — a conditional wrapped around a duplicate that every
- * later edit has to be made to twice.
+ * Sheaf ships one brand, and {@see MapComponentTags} sends both names to it, so
+ * the two arms come out of the rename byte for byte identical and the prop has
+ * nothing left to choose.
  *
  * The branch goes, the surviving arm is un-indented into its place, and the prop
  * goes with it. A call site refit did not write that still passes `:sidebar`
- * lands the value in `$attributes`, where Sheaf's brand merges it onto its `<a>`
- * as a stray and inert `sidebar="1"`.
+ * lands an inert `sidebar="1"` on Sheaf's brand.
  *
  * Anchored on the shape rather than on the path, because the logo component
  * moves. This runs in the reconcile stage over the settled tree.

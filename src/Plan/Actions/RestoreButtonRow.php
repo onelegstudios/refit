@@ -17,24 +17,17 @@ use Onelegstudios\Refit\Project\Project;
  * Give a button's contents back the row Flux laid them out in.
  *
  * Both libraries build a button as a flex row, and the difference is one box.
- * Flux's children are the flex items. Sheaf wraps the whole slot in a
+ * Flux's children are the flex items; Sheaf wraps the whole slot in a
  * `<span data-text>` first, and inside it the children are back in ordinary
  * block flow — which matters because Tailwind's preflight sets
- * `svg { display: block }`.
+ * `svg { display: block }`. The team switcher comes out as three stacked lines.
  *
- * The team switcher is where the kit shows it: an icon, the team name and a
- * chevron come out as three stacked lines, and the chevron's `ms-auto` has no
- * free space to push against.
+ * So the wrapper is taken out of the layout with `display: contents`, one
+ * utility on a tag the view already writes.
  *
- * So the wrapper is taken out of the layout with `display: contents` and the
- * children are the button's flex items again. One utility on a tag the view
- * already writes, rather than a wrapper refit would have to invent.
- *
- * The second utility pays for the first. Sheaf dims a loading button's contents
+ * The second utility pays for the first: Sheaf dims a loading button's contents
  * with a selector naming that same span, and opacity on a box that has stopped
- * generating one does nothing — so it is restated one level down.
- *
- * Only buttons whose slot holds markup are touched.
+ * generating one does nothing, so it is restated one level down.
  *
  * @see /docs/development/internals/component-mapping#a-button-is-a-row-minus-one-box
  */

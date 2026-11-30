@@ -31,11 +31,9 @@ final class Vocabulary
         public readonly string $iconTag,
         public readonly string $iconTagAttribute,
         public readonly array $nameAttributes,
-        // There is no sensible default here, which is why it is asked for rather
-        // than assumed: the two libraries do not even agree on what writing no
-        // variant at all means. Flux draws an outline button, Sheaf falls back to
-        // `primary` — so a pair of links written without one comes out as two
-        // buttons to press there, and the choice between them stops reading.
+        // Asked for rather than assumed: the two libraries disagree on what
+        // writing no variant at all means. Flux draws an outline button, Sheaf
+        // falls back to `primary`, which reads as two buttons to press.
         public readonly string $quietVariant,
         public readonly ?string $dottedIconTag = null,
         public readonly ?string $variantAttribute = null,

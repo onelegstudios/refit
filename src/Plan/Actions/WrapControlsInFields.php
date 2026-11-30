@@ -20,12 +20,8 @@ use Onelegstudios\Refit\Project\Project;
  *
  * Flux's input is the label, the control, the spacing and the error in one tag.
  * Sheaf splits those apart, and nothing complains when a label arrives on a
- * control with no prop for it: `input` and `otp` pass it through to the wrapper
- * div, and `select` declares the prop and never renders it. Both simply stop
- * appearing — twenty controls across eleven files in the plainest kit.
- *
- * So the label comes off the tag and both are written around it, in the field
- * Sheaf expects to find all three in:
+ * control with no prop for it — it simply stops appearing. So the label comes
+ * off the tag and both are written around it:
  *
  * ```blade
  * <x-ui.field>
@@ -35,13 +31,8 @@ use Onelegstudios\Refit\Project\Project;
  * </x-ui.field>
  * ```
  *
- * The label's value moves verbatim, so `__()` stays a call. `label:sr-only`
- * becomes `class="sr-only"` on the label.
- *
  * The error is keyed the way Flux keyed it: `name` when the control has one, the
  * Livewire property otherwise, and no error at all when it has neither.
- *
- * A control already inside a field gets the label alone.
  *
  * @see /docs/development/internals/component-mapping#a-label-is-not-always-a-prop
  */
@@ -235,22 +226,16 @@ final class WrapControlsInFields extends BladeSweep
      * Give a centred OTP a width to be centred at.
      *
      * `mx-auto` centres a block only if that block has width to give back, and
-     * Flux's otp had it: `<ui-otp>` was `w-fit`. Sheaf's is an ordinary block, and
-     * the field this sweep puts around it is `w-full` — so the auto margins
-     * collapse to nothing and the boxes sit hard against the left edge of a row
-     * that is still, itself, centred. On the two-factor challenge that is 48px off.
+     * Flux's otp had it. Sheaf's is an ordinary block and the field this sweep
+     * puts around it is `w-full`, so the auto margins collapse and the boxes sit
+     * hard against the left edge of a row that is still, itself, centred.
      *
-     * Without the field the same markup centres on its own, because Sheaf's otp
-     * root is `display: contents` and the wrapper inside it becomes the flex item
-     * the page was centring. So this is the wrapping's debt to pay.
+     * The width goes on the control rather than on the field, which already
+     * declares `w-full`: two width utilities on one element is a coin toss
+     * decided by Tailwind's ordering.
      *
-     * The width goes on the control rather than on the field because the field
-     * already declares `w-full`, and two width utilities on one element is a
-     * coin toss decided by Tailwind's ordering rather than by ours.
-     *
-     * Only the OTP, and only when it already asks to be centred and names no width
-     * of its own. `w-fit` on an input or a select would shrink a control that is
-     * meant to fill its field, and Flux centred neither.
+     * Only the OTP, and only when it already asks to be centred and names no
+     * width of its own.
      */
     private function widthToBeCentredAt(string $control): string
     {

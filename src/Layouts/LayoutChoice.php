@@ -167,17 +167,14 @@ final class LayoutChoice
     /**
      * Keep the main the delegating layout wraps the slot in level with the shell.
      *
-     * The header layout's top bar is a `container`, which centres it and caps it
-     * at Flux's content width; the sidebar layout's is not, because a sidebar
-     * already does the capping. The main around the slot has to agree with
-     * whichever one is above it, or the page runs out to the window edges under a
-     * bar that stops well short of them.
+     * The header layout's top bar is a `container` and the sidebar layout's is
+     * not, because a sidebar already caps the width. The main around the slot has
+     * to agree with whichever one is above it, or the page runs out to the window
+     * edges under a bar that stops short of them.
      *
-     * Only for a family that wraps the slot at all, and only on a project
-     * staying on Flux. Sheaf's main is a grid area of its own layout component
-     * rather than a wrapper around the slot, so the Sheaf migration takes this
-     * element out of the delegating layout altogether and the stub it writes
-     * handles its own width.
+     * Only for a family that wraps the slot, and only on a project staying on
+     * Flux: the Sheaf migration takes this element out of the delegating layout
+     * altogether, and the stub it writes handles its own width.
      */
     private function contain(Plan $plan, Project $project, LayoutFamily $family, string $chosen): void
     {

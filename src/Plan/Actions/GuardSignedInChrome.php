@@ -586,12 +586,11 @@ final class GuardSignedInChrome extends BladeSweep
 
     /**
      * Somewhere for a guest to go, in the tag of the library this project is
-     * ending on: a log in link, and a register link beside it where the kit
-     * still has registration to offer.
+     * ending on: a log in link, and a register link beside it where the kit still
+     * has registration to offer.
      *
      * Two of them go in a box of their own, because the chrome they replace was
-     * one element and its parent laid it out as one. The guarded region's own
-     * classes go to whichever element stands where the chrome stood.
+     * one element and its parent laid it out as one.
      *
      * @see /docs/tasks#the-links-a-guest-gets
      *

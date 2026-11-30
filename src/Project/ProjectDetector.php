@@ -113,8 +113,7 @@ final class ProjectDetector
      * globs rather than testing an exact path.
      *
      * `resources/views` itself is searched last because a previous run may have
-     * moved the auth views up out of the kit's directory. A feature is detected
-     * from a view that exists, not from where the installer happened to put it.
+     * moved the auth views up out of the kit's directory.
      */
     private function hasView(string $root, string $name): bool
     {

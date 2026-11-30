@@ -291,9 +291,7 @@ class RefitCommand extends Command
      * Whether to add Flux's paid tier, for a project that is staying on Flux.
      *
      * Asked here rather than offered as a task because it decides what the
-     * project *is* before anything is planned. Named rather than asked
-     * generically: Flux Pro is a Composer package behind a licence, where
-     * Sheaf's paid tier is an account its own CLI logs in to.
+     * project *is* before anything is planned.
      *
      * `--answers` takes `true` where the licence is already on the machine, or
      * an object with `email` and `key` where it is not.
@@ -406,8 +404,6 @@ class RefitCommand extends Command
      * Which of the layouts the kit ships the application should render.
      *
      * Asked here rather than offered as a task, for the reason `askPro()` gives.
-     * The kit renders one layout per family already, so this is the one question
-     * whose answer is true of the project before it is asked.
      *
      * `--answers` takes an object under `layouts`, keyed by family. A family left
      * out, or answered with a layout the kit does not have, keeps the one it
@@ -494,13 +490,12 @@ class RefitCommand extends Command
      * Put a chosen task's own questions to the user, and hand it the answers.
      *
      * Only the tasks the user picked are asked, and the project is settled by
-     * now — the target is attached and the icon set chosen, so a question can be
-     * narrowed to the project the task is about to rewrite.
+     * now, so a question can be narrowed to the project the task is about to
+     * rewrite.
      *
-     * A task answers its own questions out of `--answers` under a key of its
-     * own. An answer that is missing or not on offer falls back to the
-     * question's default, which is also what a question with a single option is
-     * given without asking.
+     * A task answers its own questions out of `--answers` under a key of its own.
+     * An answer that is missing or not on offer falls back to the question's
+     * default.
      *
      * @see /docs/custom-tasks#asking-a-follow-up-question
      *
@@ -541,15 +536,11 @@ class RefitCommand extends Command
      *
      * Several tasks can be asking in a row, and "And the appearance page in the
      * settings?" only means something once you know which task is asking. The
-     * label the multiselect offered is the name the user chose the task by, so
-     * it goes above that task's questions as a heading.
+     * label the multiselect offered goes above that task's questions as a heading.
      *
      * Only where something is actually going to be asked: a run on `--answers`
      * puts no prompts, and a task whose questions all have a single option has
      * them taken as answered.
-     *
-     * The line needs no spacing of its own. Prompts keeps a blank line above
-     * every box and leaves one below a submitted one.
      *
      * @param  list<Question>  $questions
      */

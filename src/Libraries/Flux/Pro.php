@@ -59,15 +59,12 @@ final class Pro
     /**
      * Does Composer already hold a licence for Flux's repository?
      *
-     * So that somebody who has activated Flux before — here or anywhere else on
-     * the machine — is not asked for a key they have already stored. Only the
-     * presence of the host is read; the credentials themselves are nobody's
-     * business, refit's included.
+     * So that somebody who has activated Flux before is not asked for a key they
+     * have already stored. Only the presence of the host is read; the credentials
+     * themselves are nobody's business, refit's included.
      *
      * The three places Composer itself looks, in its own order: the environment,
-     * the project, and the Composer home directory. `COMPOSER_HOME` replaces the
-     * last of those rather than adding to it, which is what makes an empty one a
-     * way to test the unlicensed path.
+     * the project, and the Composer home directory.
      */
     public static function licensed(string $root): bool
     {
@@ -86,13 +83,13 @@ final class Pro
     /**
      * Everything this project needs before `livewire/flux-pro` can resolve.
      *
-     * Each step is skipped once it has been taken, the way Sheaf's install is, so
-     * this is as happy on a project that activated Flux a year ago as on one that
-     * has never heard of the repository.
+     * Each step is skipped once it has been taken, so this is as happy on a
+     * project that activated Flux a year ago as on one that has never heard of
+     * the repository.
      *
      * None of it is `required`: nothing else in the plan rewrites a view onto a
-     * Pro component, so a mistyped licence should cost you the upgrade rather
-     * than the run. The failure is reported with the command to run by hand.
+     * Pro component, so a mistyped licence costs you the upgrade rather than the
+     * run. The failure is reported with the command to run by hand.
      */
     public function contribute(Plan $plan, Project $project): void
     {

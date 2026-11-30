@@ -75,20 +75,15 @@ final class LoginLinks implements Asks, Task
     private const string SHEAF_CARD = 'card';
 
     /**
-     * The two components the block is built from, per library: the card it sits
-     * in and the heading over it, each as a tag and the props it is written with.
+     * The two components the block is built from, per library: the card it sits in
+     * and the heading over it, each as a tag and the props it is written with.
      *
-     * Two spellings rather than one, because this is written in the same pass
-     * that renames Flux's tags and after it.
+     * Two spellings rather than one, because this is written in the same pass that
+     * renames Flux's tags and after it.
      *
-     * Sheaf's card takes no props worth passing: its `size` is a max width rather
-     * than a padding, its default is already wider than the login column, and it
-     * has no variants.
-     *
-     * Its heading does take one, because the two libraries put the same words at
-     * different points on the scale — Flux's `base` is 14px, which Sheaf spells
-     * `xs`. {@see ComponentMap::VALUES} records that translation for the headings
-     * the kit itself wrote; this is the same step, taken by hand.
+     * Sheaf's card takes no props worth passing. Its heading does, because the two
+     * libraries put the same words at different points on the scale — Flux's
+     * `base` is 14px, which Sheaf spells `xs`.
      *
      * @var array<string, array{array{string, string}, array{string, string}}>
      */
@@ -115,17 +110,13 @@ final class LoginLinks implements Asks, Task
      * The link each account is written as.
      *
      * `first` has no attributes at all, because "whoever is first in the users
-     * table" is what the package does when told nothing. `new` carries an
-     * address and no name, which is the factory's to fill.
+     * table" is what the package does when told nothing. `new` carries an address
+     * and no name, which is the factory's to fill.
      *
      * `unverified` carries a name and a null `email_verified_at` and no address,
-     * which is what makes it the one link you can use twice: the lookup becomes
-     * `where name = ? and email_verified_at is null`, so it comes back to the
-     * same account while that account is unverified. An address of its own would
-     * turn the second click into a unique constraint.
-     *
-     * Each label is the account rather than a sentence, because the card puts
-     * "Log in as" above the row.
+     * which is what makes it the one link you can use twice: the lookup comes back
+     * to the same account while that account is unverified, where an address of
+     * its own would turn the second click into a unique constraint.
      *
      * The labels are not wrapped in `__()`, unlike every other string the kit
      * renders. These are developer chrome: one environment, one reader.
@@ -215,13 +206,11 @@ final class LoginLinks implements Asks, Task
      *
      * The user model is what decides it, not the routes: Laravel's `verified`
      * middleware waves through a user model that does not implement
-     * `MustVerifyEmail`, so the kit's routes are guarded either way and only
-     * the contract says whether the guard does anything.
+     * `MustVerifyEmail`, so the kit's routes are guarded either way.
      *
      * Read as a class declaration rather than a mention, because the WorkOS
      * variations ship the import commented out above a class that does not
-     * implement it — a project refit would otherwise read as verifying on the
-     * strength of a comment.
+     * implement it.
      */
     private function verifies(Project $project): bool
     {
@@ -256,10 +245,9 @@ final class LoginLinks implements Asks, Task
         }
 
         if (! (new Composer($project->root))->has(self::PACKAGE)) {
-            // Required, because the view this plan is about to rewrite points at
-            // a component the package owns. A login page with a tag nothing
-            // resolves is worse than one with no link on it, and the dependency
-            // stage runs before a single file has changed.
+            // Required, because the view this plan is about to rewrite points
+            // at a component the package owns, and a login page with a tag
+            // nothing resolves renders no page at all.
             $plan->add(Stage::Dependencies, new RunProcess(
                 ['composer', 'require', self::PACKAGE, '--dev', '--no-interaction'],
                 'Installing '.self::PACKAGE,
@@ -297,13 +285,10 @@ final class LoginLinks implements Asks, Task
      *
      * Flux's is in the free edition, so a Flux project already has it. Sheaf's
      * arrives one component at a time, and the migration only installs the ones
-     * the kit's own views need — a card is not among them, because the kit builds
-     * its cards out of divs. So the task that names it is the task that has to
-     * bring it, the same way the settings icons bring their own artwork.
+     * the kit's own views need — a card is not among them.
      *
-     * Required, for the same reason the package install is: the view this plan
-     * writes points at the component, and a login page wrapped in a tag nothing
-     * resolves renders no page at all.
+     * Required, for the same reason the package install is: a login page wrapped
+     * in a tag nothing resolves renders no page at all.
      */
     private function bringCard(Plan $plan, Project $project): void
     {

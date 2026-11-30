@@ -38,12 +38,9 @@ final class LayoutStubs
     /**
      * The switcher, in the gutter every other row of the sidebar sits in.
      *
-     * Sheaf's sidebar has no padding of its own — a navlist supplies it, with a
-     * `px-2` and, once the sidebar narrows to 64px, an `items-center` that holds
-     * its rows in the column. The kit hangs the switcher off the sidebar
-     * directly, which Flux padded and Sheaf does not: there it ran edge to edge,
-     * out of line with the nav under it, and had nothing to centre it against
-     * once there was more column than row.
+     * Sheaf's sidebar has no padding of its own — a navlist supplies it. The kit
+     * hangs the switcher off the sidebar directly, which Flux padded and Sheaf
+     * does not, so there it ran edge to edge and out of line with the nav under it.
      */
     private const string SWITCHER = "\n                <x-ui.navlist>\n"
         ."                    <livewire:team-switcher />\n"
@@ -121,11 +118,9 @@ final class LayoutStubs
     /**
      * Take the kit's `<flux:main>` out of the delegating layout.
      *
-     * The kit splits the shell in two: `layouts/app.blade.php` renders the main,
-     * and `layouts/app/<variant>.blade.php` renders everything around it. Sheaf
-     * cannot be composed that way — its main is a grid area of `<x-ui.layout>`,
-     * so the stub has to render it — and a second one wrapping the slot puts a
-     * full-height scrolling box inside a full-height scrolling box.
+     * Sheaf's main is a grid area of `<x-ui.layout>`, so the stub has to render
+     * it, and a second one wrapping the slot puts a full-height scrolling box
+     * inside a full-height scrolling box.
      *
      * Runs before the tag rename, so the tag to look for is still Flux's.
      */

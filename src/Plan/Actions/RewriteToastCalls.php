@@ -60,10 +60,9 @@ final class RewriteToastCalls implements Action
      *
      * Worth recording because Flux's own documentation lists these in a different
      * order — heading before text — while the signature is
-     * `toast($text, $heading, $duration, $variant, $position, $link)`. A
-     * positional call is rare, but reading it against the documented order would
-     * quietly swap the message for the heading, and the heading is the half this
-     * drops.
+     * `toast($text, $heading, $duration, $variant, $position, $link)`. Reading a
+     * positional call against the documented order would quietly swap the message
+     * for the heading.
      *
      * @var list<string>
      */

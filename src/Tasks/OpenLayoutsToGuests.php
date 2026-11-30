@@ -61,13 +61,10 @@ final class OpenLayoutsToGuests implements Asks, Task
     /**
      * What a way in can show, and the line each answer is shown as.
      *
-     * Two answers, because only one of them is this task's to settle. A way in
-     * is either a button with words on it or a drawing standing in for them,
-     * and that is a question about the chrome: a header that is already a row
-     * of icons wants another icon, a sidebar wants the words. Whether the words
-     * get an icon beside them is a question about buttons, which is
-     * {@see IconButtons}' to ask of every button at once rather than this one's
-     * to ask twice.
+     * Two answers, because only one of them is this task's to settle. A way in is
+     * either a button with words on it or a drawing standing in for them, and that
+     * is a question about the chrome. Whether the words get an icon beside them is
+     * {@see IconButtons}' to ask of every button at once.
      *
      * @var array<string, string>
      */
@@ -81,9 +78,9 @@ final class OpenLayoutsToGuests implements Asks, Task
      *
      * Heroicons because that is the set the kit speaks, and the one every
      * translation in {@see IconMap} starts from. Heroicons draws the arrow going
-     * into the rectangle for signing in and out of it for signing out, so the
-     * log out in the menu being guarded and the log in standing in for it are
-     * the same drawing mirrored.
+     * into the rectangle for signing in and out of it for signing out, so the log
+     * out being guarded and the log in standing in for it are the same drawing
+     * mirrored.
      *
      * @var array<string, string>
      */
@@ -139,12 +136,10 @@ final class OpenLayoutsToGuests implements Asks, Task
     /**
      * The one thing to ask, named by the buttons it is about.
      *
-     * The command names the task above its questions, so this one does not have
-     * to carry it — but "the way in a guest gets" is a phrase only this task's
-     * reader knows, and the buttons themselves are the thing the user can
-     * picture. Which of them there are is already settled, registration having
-     * survived `install:features` or not, so the prompt names the pair or the
-     * one.
+     * "The way in a guest gets" is a phrase only this task's reader knows, and the
+     * buttons themselves are the thing the user can picture. Which of them there
+     * are is already settled, registration having survived `install:features` or
+     * not, so the prompt names the pair or the one.
      *
      * @return list<Question>
      */
@@ -207,17 +202,14 @@ final class OpenLayoutsToGuests implements Asks, Task
     /**
      * The icons a way in wears on this run, in the set the run is heading for.
      *
-     * The icon pass has already run by the time the guard does, so what is
-     * written here is the final name rather than one for a later sweep to
-     * translate — which is why the strategy is read rather than the kit's own
-     * spelling being left for somebody else to fix.
+     * The icon pass has already run by the time the guard does, so what is written
+     * here is the final name rather than one for a later sweep to translate.
      *
-     * All or nothing: a set refit cannot spell both icons in gets neither,
-     * rather than a pair with one link wearing an icon and the other going bare.
+     * All or nothing: a set refit cannot spell both icons in gets neither, rather
+     * than a pair with one link wearing an icon and the other going bare.
      *
-     * No strategy means nobody has asked the icon question yet — a test, or a
-     * task driven by hand. The kit ships Heroicons, so Heroicons is the honest
-     * assumption, the same way Flux is for the library.
+     * No strategy means nobody has asked the icon question yet, so Heroicons is
+     * the honest assumption — the set the kit ships.
      *
      * @return array<string, string>
      */
@@ -273,20 +265,14 @@ final class OpenLayoutsToGuests implements Asks, Task
      * Bring the artwork for the Lucide icons this task is the first to name.
      *
      * Flux draws Lucide through override files, and the icon pass generates one
-     * for every Lucide name the project already uses. The sign-in arrow is a name the
-     * project does not use yet, so the task that names it brings its drawing.
-     *
-     * The tree is read rather than the table, so only names that are actually
-     * going to be written are planned, and an override somebody else is already
-     * writing is left to them.
+     * for every Lucide name the project already uses. The sign-in arrow is a name
+     * the project does not use yet, so the task that names it brings its drawing.
      *
      * Without the file, Flux resolves the name against its own Heroicons and the
-     * shell ends up with one icon from the set the project just left. Where the
-     * ways in are made of words there is nothing to bring: the icon they may end
-     * up with is {@see IconButtons}' to name and to draw.
+     * shell ends up with one icon from the set the project just left.
      *
-     * Nothing to do on any other run. Heroicons needs no file at all, and
-     * Phosphor arrives as a Composer package with Sheaf.
+     * Where the ways in are made of words there is nothing to bring: the icon they
+     * may end up with is {@see IconButtons}' to name and to draw.
      *
      * @see /docs/icons#icons-a-task-introduces
      */

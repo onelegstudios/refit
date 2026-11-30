@@ -50,18 +50,14 @@ final class PromoteContentsToLabel extends BladeSweep
     /**
      * The component that renders its slot too, and still needs the prop.
      *
-     * Sheaf's dropdown group is `display: contents` — it exists to hand its
-     * children to the panel's grid — and the muted heading it draws comes from
-     * `label` alone. Flux's `menu.heading` carries that word as contents, so the
-     * rename leaves it as a bare text node in a `grid grid-cols-[auto_1fr_auto]`,
-     * which the panel takes for a child of its own: unstyled, in the first of the
-     * three columns, with the first item of the list beside it in the other two
-     * rather than under it. As `label` it is the row Flux drew.
+     * Sheaf's dropdown group is `display: contents` and the muted heading it
+     * draws comes from `label` alone. Flux's `menu.heading` carries that word as
+     * contents, so the rename leaves a bare text node in the panel's grid, which
+     * takes it for a child of its own. As `label` it is the row Flux drew.
      *
-     * Contents richer than a label are left alone here in silence rather than
-     * reported. `flux:menu.radio.group` renames to this same tag, and its
-     * children are items that Sheaf's group passes through exactly as Flux did —
-     * so there is nothing missing to warn about.
+     * Contents richer than a label are left alone in silence:
+     * `flux:menu.radio.group` renames to this same tag, and Sheaf's group passes
+     * its items through exactly as Flux did.
      *
      * @var list<string>
      */

@@ -16,24 +16,19 @@ use Onelegstudios\Refit\Project\Project;
  * Point the kit's collapsed-sidebar rules at the state Sheaf actually stamps.
  *
  * Both libraries narrow the desktop sidebar to a column of icons, and both let a
- * view style itself against it. Flux stamps an attribute an ancestor carries,
- * which the kit reads with an `in-*` variant; Sheaf stamps `data-collapsed` on
- * the layout.
- *
- * A rename cannot see the difference, because it is written in class names
- * rather than in tags. So the team switcher arrives with four rules keyed on an
- * attribute nothing sets any more, every one of them the wrong way round: no
- * glyph, a name truncated to nothing, a chevron with no room for its `ms-auto`,
- * and a full-width trigger in 64px of column.
+ * view style itself against it — Flux through an attribute an ancestor carries,
+ * Sheaf through `data-collapsed` on the layout. A rename cannot see the
+ * difference, because it is written in class names rather than in tags, so the
+ * team switcher arrives with four rules keyed on an attribute nothing sets any
+ * more, every one of them the wrong way round.
  *
  * Re-keying the variant is most of the fix, the kit having already decided what
  * a collapsed row should look like. The rest is the box: a trigger emptied down
  * to one glyph takes the 36px square a collapsed navlist item keeps instead of
  * running the width of the row.
  *
- * The selector names the sidebar as well as the collapse, the same way the user
- * menu's stub does: `data-collapsed` sits on the layout, which the header is
- * under too, and a row that also appears in a header should keep its name.
+ * The selector names the sidebar as well as the collapse, because
+ * `data-collapsed` sits on the layout, which the header is under too.
  *
  * @see /docs/development/internals/component-mapping#a-collapse-is-written-in-classes-not-in-tags
  */

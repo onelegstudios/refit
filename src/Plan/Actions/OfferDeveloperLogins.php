@@ -57,11 +57,9 @@ final class OfferDeveloperLogins extends BladeSweep
      * The card a run that has chosen nothing writes, which is the kit's own: the
      * starter kit ships Flux, and `flux:card` is in the free edition.
      *
-     * `outline` is Flux's card with no fill of its own — an edge, and whatever is
-     * behind it. The other variants paint a tint mixed for the page they were
-     * drawn on, so a project that later gives this page a background of its own
-     * gets a card sitting on a patch of the old one. An outline has nothing to go
-     * stale.
+     * `outline` is Flux's card with no fill of its own. The other variants paint
+     * a tint mixed for the page they were drawn on, so a project that later gives
+     * this page a background gets a card sitting on a patch of the old one.
      *
      * @var array{string, string}
      */
@@ -71,13 +69,10 @@ final class OfferDeveloperLogins extends BladeSweep
      * The heading, in the component the page's own headings are written with.
      *
      * At the size that matches the labels over the inputs above it, which is the
-     * line this one belongs with: `flux:label` is `text-sm font-medium` over
-     * `text-zinc-800 dark:text-white`, and a heading at any size below `lg` is
-     * the same three things. Not the page's title, which is `xl` and belongs to
-     * the page rather than to a panel inside it.
+     * line this one belongs with — not the page's title, which is `xl` and
+     * belongs to the page rather than to a panel inside it.
      *
-     * `base` is Flux's own default for the prop, written out rather than left
-     * unsaid — the same thing the migration does to it, and for the same reason:
+     * `base` is Flux's own default, written out rather than left unsaid, because
      * a value in the file is a value that can be translated.
      *
      * @var array{string, string}
@@ -88,17 +83,13 @@ final class OfferDeveloperLogins extends BladeSweep
      * What the card is asked for beyond its own surface: a shape, room inside,
      * small text and centred under the form it follows.
      *
-     * The shape and the room are written out rather than left to the component's
-     * own sizing, because neither library keeps them on the tag. Flux derives
-     * both from CSS variables in `flux.css`, Sheaf writes them as `:where()`
-     * defaults in the component it installs — so a card gets its geometry from a
-     * stylesheet, and a project whose build does not have that stylesheet gets a
-     * square, unpadded box. Utilities land in Tailwind's own layer, above both,
-     * and they are in the view refit just wrote, which is a file Tailwind
-     * scans. One version of this is what every kit renders.
+     * The shape and the room are written out rather than left to the component,
+     * because neither library keeps them on the tag — Flux derives both from CSS
+     * variables, Sheaf from `:where()` defaults — so a project whose build is
+     * missing that stylesheet gets a square, unpadded box. Utilities land in
+     * Tailwind's own layer, above both.
      *
-     * Centred, like the footer the kit writes under it. The card is a block of
-     * its own rather than another field in the form, and a row that wraps reads
+     * Centred, like the footer the kit writes under it: a row that wraps reads
      * better centred than ragged.
      */
     private const string CARD = 'rounded-lg p-4 text-sm text-center';
@@ -114,9 +105,8 @@ final class OfferDeveloperLogins extends BladeSweep
      * out rather than flowed, and they wrap on a narrow screen instead of pushing
      * the panel wider than the form above it.
      *
-     * `gap-x-3` rather than the `gap-x-2` this started on: a pipe is a thin mark
-     * between two words, and at this text size eight pixels is not enough to read
-     * as a divider.
+     * `gap-x-3` rather than `gap-x-2`: a pipe is a thin mark between two words,
+     * and at this text size eight pixels does not read as a divider.
      */
     private const string ROW = 'flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5';
 

@@ -16,25 +16,18 @@ use Onelegstudios\Refit\Project\Project;
  * Restate the contrast Sheaf's text component sits at the opposite end of.
  *
  * Flux draws `text` and `subheading` alike, and draws both muted. Sheaf's `text`
- * is `text-neutral-950`, the primary style, so the rename is right about the
- * component and wrong about the contrast: every secondary line in the kit comes
- * out at full body contrast.
+ * is the primary style, so the rename is right about the component and wrong
+ * about the contrast: every secondary line in the kit comes out at full body
+ * contrast.
  *
  * Sheaf mutes text with opacity rather than with a second component, so that is
  * what is restated: `opacity-75` is [the documented muted step][1] and
- * `opacity-50` the more muted one. Opacity composes with whatever colour the
- * component declares instead of competing with it on specificity.
- *
- * Three of Flux's props go the same way, because `x-ui.text` declares none:
- * `variant="subtle"`, `color="red"` and `size="lg"` each land on the rendered
- * element as a stray HTML attribute.
+ * `opacity-50` the more muted one. Three of Flux's props go the same way, since
+ * `x-ui.text` declares none and each would land as a stray HTML attribute.
  *
  * Note the asymmetry in `!`. Sheaf writes its size inside `[:where(&)]:` and its
  * colour bare, so a plain size wins on specificity while a plain colour only
  * ties — the same reasoning {@see PreserveTextAlignment} documents.
- *
- * The kit's own `text-zinc-500 dark:text-zinc-400` pairs come off at the same
- * time, leaving one muting mechanism rather than two.
  *
  * [1]: https://sheafui.dev/docs/components/text#content-muted-text
  *
@@ -115,12 +108,11 @@ final class MuteSecondaryText extends BladeSweep
     /**
      * Say in classes what the tag used to say in props and in inheritance.
      *
-     * A tag whose classes are bound is left alone — a `:class` expression is a
-     * decision the application made, and appending to it would mean editing PHP —
-     * and so is one that has already had its say about contrast, whether by
-     * carrying an `opacity-` or by flagging a colour of its own with `!`. The
-     * four `!text-green-600` success messages in the kit are that second case:
-     * they are deliberate, and dimming them would be a rewrite nobody asked for.
+     * A tag whose classes are bound is left alone, since appending to a `:class`
+     * expression would mean editing PHP, and so is one that has already had its
+     * say about contrast — by carrying an `opacity-`, or by flagging a colour of
+     * its own with `!`. The kit's `!text-green-600` success messages are that
+     * second case, and dimming them would be a rewrite nobody asked for.
      */
     private function mute(Edits $edits, string $source, Tag $tag): void
     {

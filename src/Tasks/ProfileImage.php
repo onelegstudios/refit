@@ -36,15 +36,13 @@ use Onelegstudios\Refit\Questions\Question;
  *   nothing.
  *
  * The one question is whether the chrome shows the image or keeps its initials,
- * because both answers are true of a project — {@see ShowAvatarInChrome}. The
- * settings page shows it either way.
+ * because both answers are true of a project — {@see ShowAvatarInChrome}.
  *
  * Nothing is offered on the WorkOS variations, or on any project that already
- * declares an `avatar` column. Refit adds the column or leaves the feature
- * alone; it does not guess at what somebody else's column is for.
+ * declares an `avatar` column: refit adds the column or leaves the feature
+ * alone.
  *
- * The migration is written, not run. `migrate` is the one step that touches a
- * database rather than a checkout, so it is named in the report.
+ * The migration is written, not run, and `migrate` is named in the report.
  *
  * @see /docs/tasks#let-the-user-upload-a-profile-image
  */
@@ -54,21 +52,19 @@ final class ProfileImage implements Asks, Task
      * The column on `users` that holds the stored path.
      *
      * `avatar` because that is what the WorkOS variations of this same kit call
-     * it, what Flux calls the prop that draws it, and what the model method
-     * beside `initials()` is named after. The value is a path on a disk —
-     * `avatars/9f2…c1.jpg` — and never a URL, so moving the application behind a
-     * CDN is a change to the disk's configuration and nothing else.
+     * it, and what Flux calls the prop that draws it. The value is a path on a
+     * disk and never a URL, so moving the application behind a CDN is a change to
+     * the disk's configuration and nothing else.
      */
     public const string COLUMN = 'avatar';
 
     /**
      * The filesystem disk the images are stored on and served from.
      *
-     * Named outright wherever it is used rather than left to `FILESYSTEM_DISK`,
-     * which a fresh Laravel application leaves on `local` — a disk with no URL
-     * and nothing in `public/`. Pointing the `public` disk at S3 or a CDN later
-     * is a change in `config/filesystems.php` that every one of these files
-     * picks up for free.
+     * Named outright rather than left to `FILESYSTEM_DISK`, which a fresh Laravel
+     * application leaves on `local` — a disk with no URL and nothing in `public/`.
+     * Pointing the `public` disk at S3 or a CDN later is a change in
+     * `config/filesystems.php` that every one of these files picks up for free.
      */
     public const string DISK = 'public';
 

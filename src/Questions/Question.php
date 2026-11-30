@@ -92,9 +92,7 @@ final class Question
      *
      * Values it never offered are dropped one by one rather than condemning the
      * list, so a payload naming two live answers and one typo still runs the two.
-     * A list with nothing left in it falls back to the defaults, for the same
-     * reason a single unknown answer does — and because a task whose question was
-     * answered with nothing at all would otherwise be picked and then do nothing.
+     * A list with nothing left in it falls back to the defaults.
      *
      * @return list<string>
      */

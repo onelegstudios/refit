@@ -83,9 +83,6 @@ final class IconSettingsSections extends BladeSweep
      * On the heading rather than on a wrapper, because the gap under a heading is
      * drawn by a rule that only fires while the subheading is its next sibling —
      * a wrapper would put a `<div>` between the two and take the gap with it.
-     *
-     * The svg is `aria-hidden` in both libraries, so a heading reads the same to
-     * a screen reader with one in it as without.
      */
     private const string ROW = 'flex items-center gap-2';
 
@@ -150,11 +147,8 @@ final class IconSettingsSections extends BladeSweep
      * The icon names this sweep would write into one file, without writing them.
      *
      * What the task asks to decide whether it is worth offering, and which
-     * artwork it has to bring on a Lucide run.
-     *
-     * The layout's own heading names nothing: it writes the prop, and the pages
-     * that pass it are where the names are. So this is the menu, the call sites
-     * and the sections inside one.
+     * artwork it has to bring on a Lucide run. The layout's own heading names
+     * nothing, so this is the menu, the call sites and the sections inside one.
      *
      * @return list<string>
      */
@@ -348,15 +342,12 @@ final class IconSettingsSections extends BladeSweep
     }
 
     /**
-     * The sections a settings page writes inside the layout, with the labels
-     * they read as. The security page's two-factor and passkey blocks are the
-     * ones that earn this.
+     * The sections a settings page writes inside the layout, with the labels they
+     * read as.
      *
      * Scoped to what the layout encloses, which is what makes a label safe to
      * match on at all: a heading saying "Teams" inside the slot is a settings
      * section, and the screen-reader heading of the same words above it is not.
-     * So headings outside the slot are left alone, modal titles among them, as
-     * are the ones living in components of their own.
      *
      * @return list<array{0: Element, 1: string}>
      */

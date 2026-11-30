@@ -23,20 +23,14 @@ use Onelegstudios\Refit\Project\Project;
  * Put an icon on each settings section, in the menu and over the page.
  *
  * The settings sub-navigation is the one navlist the kit writes without icons.
- * This gives each section a drawing everywhere the section is named: on its row
- * in the menu, over the page that row opens, and over each section written
- * further down that page.
- *
+ * This gives each section a drawing everywhere the section is named: its row in
+ * the menu, the page that row opens, and each section further down that page.
  * The page heading is the useful half on a narrow screen, where the menu scrolls
- * away above the fold. So the layout learns an `icon` prop, and each page passes
- * the one its own heading asks for.
+ * away above the fold, so the layout learns an `icon` prop.
  *
  * Nothing is asked: the sections are the kit's own, and the icons are their
  * labels read back out of {@see ICONS}. A label refit has never seen gets no
  * icon and is named in the run report.
- *
- * Which set the names are spelled in was settled by the icon question, and on a
- * Lucide run the task brings the artwork for the names it is the first to use.
  *
  * Pass your own table to the constructor to name your application's own
  * sections. It replaces this one rather than adding to it, so {@see ICONS} is
@@ -55,14 +49,10 @@ final class IconSettings implements Task
      * translation in {@see IconMap} starts from, so the table reads the same
      * whichever set the run is heading for.
      *
-     * The labels are the kit's own, lower-cased, and they are three kinds of
-     * label at once, because a section is named wherever it is written:
-     * "Security" is the words on a menu row, "Update password" the heading on
-     * the page that row opens, "Passkeys" a section further down it.
-     *
-     * Each is answered on its own terms, so the shield marks the section, the
-     * key marks the form at the top of it, and the padlock and the fingerprint
-     * mark the two below.
+     * The labels are the kit's own, lower-cased, and they are three kinds of label
+     * at once, because a section is named wherever it is written: "Security" is a
+     * menu row, "Update password" the heading on the page it opens, "Passkeys" a
+     * section further down. Each is answered on its own terms.
      *
      * @var array<string, string>
      */
@@ -157,17 +147,14 @@ final class IconSettings implements Task
     /**
      * The table, with every icon spelled in the set the run is heading for.
      *
-     * The icon pass has already run by the time the sweep does, so what is
-     * written here is the final name rather than one for a later sweep to
-     * translate.
+     * The icon pass has already run by the time the sweep does, so what is written
+     * here is the final name rather than one for a later sweep to translate.
      *
      * A label whose icon the target set cannot spell drops out and is reported as
-     * a section without one, rather than becoming a name that resolves to
-     * nothing.
+     * a section without one, rather than becoming a name that resolves to nothing.
      *
-     * No strategy means nobody has asked the icon question yet — a test, or a
-     * task driven by hand. The kit ships Heroicons, so Heroicons is the honest
-     * assumption, the same way Flux is for the library.
+     * No strategy means nobody has asked the icon question yet, so Heroicons is
+     * the honest assumption — the set the kit ships.
      *
      * @return array<string, string>
      */
@@ -221,15 +208,11 @@ final class IconSettings implements Task
      * Bring the artwork for the Lucide icons this task is the first to name.
      *
      * Flux draws Lucide through override files, and the icon pass generates one
-     * for every Lucide name the project already uses. A settings icon is a name the
-     * project does not use yet, so the task that names it brings its drawing.
+     * for every Lucide name the project already uses. A settings icon is a name
+     * the project does not use yet, so the task that names it brings its drawing.
      *
-     * The tree is read rather than the table, so only names that are actually
-     * going to be written are planned, and an override somebody else is already
-     * writing is left to them.
-     *
-     * Nothing to do on any other run. Heroicons needs no file at all, and
-     * Phosphor arrives as a Composer package with Sheaf.
+     * The tree is read rather than the table, so nothing is planned for a name
+     * that is not going to be written.
      *
      * @see /docs/icons#icons-a-task-introduces
      */

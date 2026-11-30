@@ -153,11 +153,21 @@ Eight kinds of entry:
 - **`VALUES`** — keyed by the *Flux* tag, so the pass looks a Sheaf tag back up
   through the map. Only the variants the kit actually writes are listed; Sheaf
   passes an unknown variant through to classes rather than throwing, so guessing
-  would be worse than doing nothing. A heading's `level` is the exception, and
-  lists all six because Sheaf *discards* a level it does not recognise. A
-  heading's `size` looks like a second exception and is not one: `base` is listed
-  because refit writes that value into the tree itself, before this pass runs. A
-  badge's `variant` is down to a single row for a third reason: of Flux's two
+  would be worse than doing nothing.
+
+  The translations themselves are close calls, recorded once. Flux's `filled` is
+  Sheaf's `solid`, the same 5% neutral wash class for class, and Flux's `subtle`
+  is Sheaf's `ghost` — Sheaf's `soft` reads like the match and is not one.
+  `primary` is left alone, because the word means the same thing in both
+  libraries; translating it to `solid` reads as a synonym and is not one, Sheaf's
+  `solid` being the quiet secondary of the set.
+
+  A heading's `level` is the exception, and lists all six because Sheaf
+  *discards* a level it does not recognise. A heading's `size` looks like a
+  second exception and is not one: `base` is listed because refit writes that
+  value into the tree itself, before this pass runs.
+
+  A badge's `variant` is down to a single row for a third reason: of Flux's two
   variants one is a colour Sheaf spells the same, and the other is a shape
   wearing a variant's clothes, unwritten into `rounded` before this pass runs.
   What is left is the value neither library writes down, and that is added after

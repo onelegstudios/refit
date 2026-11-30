@@ -13,28 +13,19 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Say a badge's roundness in the prop Flux itself now spells it with.
  *
- * Flux has two names for one shape. `rounded` is the current prop, and
- * `variant="pill"` is an alias its own component unwrites before reading
- * anything else:
- *
- *     if ($variant === 'pill') { $rounded = true; $variant = null; }
- *
- * This does the same to the markup, so the rename has one spelling left to
+ * Flux has two names for one shape: `rounded` is the current prop, and
+ * `variant="pill"` an alias its own component unwrites before reading anything
+ * else. This does the same to the markup, so the rename has one spelling left to
  * translate rather than two.
  *
- * The alias is unwritten rather than mapped straight across because it carries
- * two meanings at once: a shape, and a return to the tinted default. A value
- * table can only rewrite the value in place, so it could say one and not both.
- * Splitting it here lets the rename take the shape and the variant
- * `AddAttribute` take the tint.
+ * Unwritten rather than mapped straight across, because the alias carries a
+ * shape and a return to the tinted default at once, and a value table can only
+ * rewrite the value in place.
  *
- * Nothing in the kit writes either spelling, so an ordinary run is a no-op. This
- * is for a project that has written a pill badge of its own, where the failure
- * is quiet at both ends.
- *
- * A bound `:variant` holds an expression, so there is no alias to recognise.
- * Those are left alone and unreported: Sheaf sends a variant it does not know to
- * the solid branch, which is visibly wrong on the page rather than missing.
+ * Nothing in the kit writes either spelling, so an ordinary run is a no-op. A
+ * bound `:variant` holds an expression and is left alone unreported: Sheaf sends
+ * a variant it does not know to the solid branch, which is visibly wrong on the
+ * page rather than missing.
  *
  * @see /docs/development/internals/component-mapping#a-default-is-a-decision-neither-library-wrote-down
  */

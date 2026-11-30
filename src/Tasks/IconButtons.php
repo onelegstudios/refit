@@ -27,20 +27,12 @@ use Onelegstudios\Refit\Project\Project;
  * The kit ships two buttons wearing an icon and several dozen that are words
  * alone, so this finishes the job: each button's own label picks its icon out of
  * {@see ICONS}, a table of the words the five variations actually put on a
- * button.
+ * button. A label refit has never seen gets no icon and is named in the report.
  *
- * A label refit has never seen gets no icon and is named in the run report.
- * "Keep invitation" is deliberately absent, there being no icon for declining to
- * cancel something that is not the one for cancelling it.
- *
- * Nothing is asked. Which set the names are spelled in was settled by the icon
- * question, and on a Lucide run the task brings the artwork for the names it is
- * the first to use.
- *
- * It runs after the tasks that write buttons of their own, so their buttons are
- * read the way the kit's are. A button nobody has written yet is the one thing
- * the sweep cannot read, so a task that is going to write a labelled button says
- * so in advance and the drawing is in the plan before anything runs.
+ * Nothing is asked. It runs after the tasks that write buttons of their own, so
+ * their buttons are read the way the kit's are — and a task that is going to
+ * write a labelled button says so in advance, since a button nobody has written
+ * yet is the one thing the sweep cannot read.
  *
  * Pass your own table to the constructor to name your application's own buttons.
  * It replaces this one rather than adding to it, so {@see ICONS} is public to
@@ -61,11 +53,10 @@ final class IconButtons implements Task
     /**
      * The attribute a leading icon goes on, which both libraries spell alike.
      *
-     * Flux's trailing icon is `icon-trailing` and Sheaf's is `iconAfter`, so the
-     * two disagree there; the one in front of the label is `icon` in both, and
-     * there is nothing to ask the vocabulary for. What the vocabulary does
-     * answer is the wider question of which attributes mean a button has already
-     * named an icon — {@see Vocabulary::$nameAttributes}.
+     * The two disagree on the trailing one — Flux's `icon-trailing` is Sheaf's
+     * `iconAfter` — but the icon in front of the label is `icon` in both. What
+     * the vocabulary does answer is which attributes mean a button has already
+     * named an icon: {@see Vocabulary::$nameAttributes}.
      */
     private const string ATTRIBUTE = 'icon';
 
@@ -79,9 +70,6 @@ final class IconButtons implements Task
      * The labels are the kit's own, lower-cased, across all five variations. A
      * pair that undoes itself gets one drawing and its opposite, and a button
      * that removes something gets the trash whatever it is removing.
-     *
-     * A handful are icons the kit chose itself, recorded here rather than
-     * decided: the recovery codes already read this way.
      *
      * @var array<string, string>
      */
@@ -218,16 +206,14 @@ final class IconButtons implements Task
     /**
      * The table, with every icon spelled in the set the run is heading for.
      *
-     * The icon pass has already run by the time the sweep does, so what is
-     * written here is the final name rather than one for a later sweep to
-     * translate.
+     * The icon pass has already run by the time the sweep does, so what is written
+     * here is the final name rather than one for a later sweep to translate.
      *
-     * A label whose icon the target set cannot spell drops out and is reported
-     * as a bare button, rather than becoming a name that resolves to nothing.
+     * A label whose icon the target set cannot spell drops out and is reported as
+     * a bare button, rather than becoming a name that resolves to nothing.
      *
-     * No strategy means nobody has asked the icon question yet — a test, or a
-     * task driven by hand. The kit ships Heroicons, so Heroicons is the honest
-     * assumption, the same way Flux is for the library.
+     * No strategy means nobody has asked the icon question yet, so Heroicons is
+     * the honest assumption — the set the kit ships.
      *
      * @return array<string, string>
      */
@@ -284,15 +270,10 @@ final class IconButtons implements Task
      * for every Lucide name the project already uses. A button icon is a name the
      * project does not use yet, so the task that names it brings its drawing.
      *
-     * The tree is read rather than the table, so only names that are actually
-     * going to be written are planned, and an override somebody else is already
-     * writing is left to them.
-     *
-     * A button another task is going to write is not in the tree yet, so the
-     * labels those tasks announce are read alongside it. {@see announced()}
-     *
-     * Nothing to do on any other run. Heroicons needs no file at all, and
-     * Phosphor arrives as a Composer package with Sheaf.
+     * The tree is read rather than the table, so nothing is planned for a name
+     * that is not going to be written. A button another task is going to write is
+     * not in the tree yet, so the labels those tasks announce are read alongside
+     * it. {@see announced()}
      *
      * @see /docs/icons#icons-a-task-introduces
      */
@@ -334,18 +315,11 @@ final class IconButtons implements Task
 
     /**
      * The icons for labelled buttons the plan is going to write but has not
-     * written yet.
-     *
-     * A task that writes a button of its own sweeps in the same pass this one
-     * does, and this one sweeps after it — so the button is in the tree by the
-     * time the icon lands on it, and in the tree nowhere at all by the time the
-     * artwork has to be planned. Asking what is coming is the only way to have
-     * the drawing ready for it.
+     * written yet, so this task can have the drawing ready for them.
      *
      * Read off the plan rather than off the table, so nothing is brought for a
-     * button nobody is writing: a run that left the guest task out has no way
-     * in to icon, and a configuration that puts this sweep first never reaches
-     * the one it writes.
+     * button nobody is writing: a run that left the guest task out has no way in
+     * to icon.
      *
      * @return list<string>
      */

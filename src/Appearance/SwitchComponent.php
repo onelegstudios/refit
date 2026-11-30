@@ -11,19 +11,17 @@ use RuntimeException;
  * The dark mode switch, written out as the Blade component refit installs.
  *
  * Every shape goes into the one file, and the chosen one is the default of a
- * `variant` prop rather than the only thing installed: a second placement can
- * ask for another by name, and changing your mind is a word in `@props`.
+ * `variant` prop rather than the only thing installed, so a second placement can
+ * ask for another by name and changing your mind is a word in `@props`.
  *
- * The shapes live in `stubs/dark-mode-switch` rather than in PHP strings. One
- * stub per shape, and a wrapper stub holding the prop and the `@switch` they are
- * composed into.
- *
- * What a stub does not know is left as a token:
+ * The shapes live in `stubs/dark-mode-switch`: one stub per shape, and a wrapper
+ * holding the prop and the `@switch` they are composed into. What a stub does
+ * not know is left as a token:
  *
  *     {stored}            the stored appearance, as this library's runtime holds it
  *     {resolved}          whether that resolves to dark
  *     {toggle}            swap light and dark
- *     {cycle}             step light → dark → system
+ *     {cycle}             step light -> dark -> system
  *     {model}             bind a control that holds the appearance itself
  *     {binding}           the Alpine scope a two-state control is bound through
  *     {choose:dark}       store one named appearance
@@ -35,11 +33,7 @@ use RuntimeException;
  *
  * {@see ThemeRuntime} answers the bindings and {@see SwitchControls} answers the
  * components, so one stub comes out bound to Flux's `$flux` or Sheaf's `$theme`
- * and written in either library's tags. A stub names an *appearance* rather than
- * an icon, the task having already translated those into the run's own set.
- *
- * What is left in a stub is the markup no library ships: the row a switch sits
- * in between its icons, and the spans that swap one icon for another.
+ * and written in either library's tags.
  *
  * @see DarkModeSwitch
  */
@@ -95,9 +89,7 @@ final class SwitchComponent
      *
      * The chosen shape carries `@default` as well as its own name, so a variant
      * the component has never heard of renders the shape the project picked
-     * rather than nothing at all. The cases stay in the order the shapes are
-     * declared in either way, so which one is the default is read off `@props`
-     * rather than off the order of the file.
+     * rather than nothing at all.
      */
     private function shape(SwitchVariant $variant): string
     {
@@ -179,10 +171,9 @@ final class SwitchComponent
     /**
      * One appearance's icon as a bare name, for a component that takes one.
      *
-     * A segment wears its icon through the radio's own `icon` prop rather than
-     * as a tag in its slot, which is both how the kit's appearance page writes it
-     * and what keeps the segment icon-only: a slot with anything in it, a
-     * screen-reader label included, is content the segment lays out beside it.
+     * A segment wears its icon through the radio's own `icon` prop rather than as
+     * a tag in its slot: anything in the slot, a screen-reader label included, is
+     * content the segment lays out beside it.
      */
     private function name(string $mode): string
     {

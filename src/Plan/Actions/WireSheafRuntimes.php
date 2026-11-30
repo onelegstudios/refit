@@ -11,19 +11,14 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Wire up the runtimes Sheaf's components ship but never ask for.
  *
- * A handful of Sheaf components are half Blade and half JavaScript. The other
- * half lands in `resources/js`: a file in `globals` registers an Alpine magic on
- * `alpine:init`, a file in `components` registers the `Alpine.data()` a
- * component's markup names in its `x-data`.
- *
- * Only `sheaf:init` adds an import, and only for its own `theme.js`. Everything
- * a later `sheaf:install` drops in is left out of the module graph, so what it
- * registers never exists.
+ * A handful of Sheaf components are half Blade and half JavaScript, and the
+ * other half lands in `resources/js`. Only `sheaf:init` adds an import, and only
+ * for its own `theme.js`, so everything a later `sheaf:install` drops in is left
+ * out of the module graph and what it registers never exists.
  *
  * Nothing about that failure is visible until the browser hits an expression
- * naming something undefined and throws inside Alpine's handler. For a global
- * that is a click — `$modal.open(...)` on "Enable 2FA". For a component runtime
- * it is the `x-data` itself, which leaves every `<x-ui.select>` unopenable.
+ * naming something undefined: a click on "Enable 2FA" for a global, the `x-data`
+ * itself for a component runtime, which leaves every `<x-ui.select>` unopenable.
  *
  * So refit imports the directories rather than a list of files: a file in either
  * is by definition something the page wants loaded once.

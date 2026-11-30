@@ -12,30 +12,19 @@ use Onelegstudios\Refit\Tasks\DarkModeSwitch;
 /**
  * Put the dark mode switch in the shell, beside the user menu.
  *
- * Where is not a path: the kit ships two app shells, refit's own layout tasks
- * flatten and delete them, and a Sheaf run rewrites both from stubs. What
- * survives all of that is the user menu — every app layout in every variation
- * renders one.
+ * Where is not a path: the kit ships two app shells, refit's layout tasks flatten
+ * and delete them, and a Sheaf run rewrites both from stubs. What survives all of
+ * that is the user menu, so the menu is the anchor and the switch goes directly
+ * above it — the foot of the sidebar in one shell, the right-hand end of the bar
+ * in the other.
  *
- * So the menu is the anchor and the switch goes directly above it: the foot of
- * the sidebar in the sidebar shell, the right-hand end of the bar in the header
- * one. In the sidebar shell that is inside the panel the mobile toggle opens, so
- * the switch is reachable at every width without being placed twice.
+ * Which shape goes there follows the container, because a sidebar has a row's
+ * width going spare and a header has other people's icons in it. {@see container()}
+ * is that reading.
  *
- * Which shape goes there follows the container, because the two places are not
- * the same place. A sidebar has a row's worth of width going spare and gets the
- * segmented control; a header has other people's icons in it and gets the
- * cycling button. Both are written as the prop the component reads, so swapping
- * one for another is a word in a layout.
- *
- * {@see container()} is that reading: the nearest of the two containers still
- * open where the menu is written, in whatever namespace the library spells it.
- *
- * The anchor is matched through whatever namespace it is wearing, because
- * "Group components into folders" renames it. That task's rename pass runs after
- * this one, so the switch is written bare here and renamed with everything else.
- *
- * A view that already renders the switch is left alone.
+ * The anchor is matched through whatever namespace it is wearing, since "Group
+ * components into folders" renames it after this pass runs. A view that already
+ * renders the switch is left alone.
  *
  * @see DarkModeSwitch
  * @see /docs/tasks#add-a-dark-mode-switch-to-the-shell
@@ -45,13 +34,10 @@ final class RenderDarkModeSwitch extends BladeSweep
     /**
      * What each shell gets: the shape, and what it is asked to look like there.
      *
-     * The sidebar's control is given the width of the column it sits in, which
-     * is how every row above it is drawn — a navlist item, the user menu, the
-     * team switcher. Three segments across a sidebar is also the one place the
-     * shape has room to be read rather than guessed at.
-     *
-     * The header's is given nothing: a bar lays its contents out beside each
-     * other, and a control that filled it would push the user menu off the end.
+     * The sidebar's control is given the width of the column it sits in, which is
+     * how every row above it is drawn. The header's is given nothing: a bar lays
+     * its contents out beside each other, and a control that filled it would push
+     * the user menu off the end.
      *
      * @var array<string, array{string, string}>
      */
@@ -156,12 +142,10 @@ final class RenderDarkModeSwitch extends BladeSweep
     /**
      * Which of the shells this offset is written inside, or null for neither.
      *
-     * The nearest container that is still open, which is the one the markup at
-     * this point belongs to. A library's own prefix is not spelled out — Flux
-     * writes `<flux:sidebar>` and Sheaf `<x-ui.sidebar>`, and a third library
-     * would write a third thing — so the name is matched after whatever prefix
-     * the tag carries, and never as the first half of a longer one:
-     * `<flux:sidebar.header>` is neither a sidebar nor a header.
+     * The nearest container still open, which is the one the markup belongs to.
+     * A library's own prefix is not spelled out, so the name is matched after
+     * whatever prefix the tag carries — and never as the first half of a longer
+     * one, since `<flux:sidebar.header>` is neither a sidebar nor a header.
      */
     private function container(string $source, int $offset): ?string
     {

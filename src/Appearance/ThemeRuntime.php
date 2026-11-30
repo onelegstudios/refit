@@ -78,17 +78,13 @@ final class ThemeRuntime
     }
 
     /**
-     * What binds a control that holds the appearance itself — a radio group's
-     * three values — to the runtime.
+     * What binds a control that holds the appearance itself to the runtime.
      *
-     * A model on its own is enough where a write is an assignment, because that
-     * is what `x-model` does. Where it is a call it is not: assigning to Sheaf's
-     * `storedTheme` updates the reactive object without persisting anything or
-     * touching the document, so the model reads and a `change` listener beside it
-     * puts the choice through the setter. Which is exactly the pair
-     * {@see RebindAppearanceToTheme} leaves behind on a migrated control — a
-     * group refit writes itself should come out bound the same way as one it
-     * carried across.
+     * A model on its own is enough where a write is an assignment. Where it is a
+     * call it is not: assigning to Sheaf's `storedTheme` persists nothing and
+     * touches no document, so the model reads and a `change` listener beside it
+     * puts the choice through the setter — the pair
+     * {@see RebindAppearanceToTheme} leaves behind on a migrated control.
      */
     public function model(): string
     {
@@ -102,12 +98,10 @@ final class ThemeRuntime
     /**
      * The Alpine scope a two-state control is bound through, as `on`.
      *
-     * A switch is a boolean and the appearance is three words, so something has
-     * to translate between them. A getter and a setter is the shape that lets
-     * the control stay `x-model="on"` in both libraries — and it goes on a
-     * wrapper rather than on the control, because a library's own component
-     * declares an `x-data` of its own and a second one passed in is a duplicate
-     * attribute the parser drops.
+     * A switch is a boolean and the appearance is three words, so a getter and a
+     * setter translate between them. It goes on a wrapper rather than on the
+     * control, because a library's own component declares an `x-data` of its own
+     * and a second one passed in is a duplicate attribute the parser drops.
      */
     public function binding(): string
     {
@@ -129,11 +123,9 @@ final class ThemeRuntime
     /**
      * Swap whichever of light and dark is on screen for the other.
      *
-     * Read off the resolved theme rather than the stored one, because the stored
-     * one can be `system`: a reader on a dark laptop looking at a dark page and
-     * pressing a switch means "make it light", and a toggle written against
-     * `stored === 'dark'` would set dark, change nothing on screen, and look
-     * broken.
+     * Read off the resolved theme rather than the stored one, which can be
+     * `system`: a toggle written against `stored === 'dark'` would set dark on a
+     * page that is already dark, and look broken.
      */
     public function toggle(): string
     {

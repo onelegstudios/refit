@@ -89,10 +89,8 @@ final class IconScanner
      * Does this attribute value interpolate Blade rather than name an icon?
      *
      * Flux Pro passes its own prop through in the unbound form —
-     * `<flux:icon name="{{ $icon }}" />` in `file-item`, `file-upload/dropzone`
-     * and others — which the bound check never sees. Left in, `{{ $icon }}`
-     * would be recorded as a name and reported as untranslatable on every Pro
-     * project refit touches.
+     * `<flux:icon name="{{ $icon }}" />` — which the bound check never sees. Left
+     * in, it would be reported as untranslatable on every Pro project.
      */
     private static function isInterpolated(string $value): bool
     {
@@ -103,8 +101,7 @@ final class IconScanner
      * Icon names a component defaults its own icon prop to.
      *
      * Flux's `error` component renders `exclamation-triangle` without ever
-     * writing it on a tag — it is the default of the `icon` prop, so only the
-     * `@props` array names it. `name` is deliberately not read here: `@props`
+     * writing it on a tag. `name` is deliberately not read here: `@props`
      * declares one on components that have nothing to do with icons.
      *
      * @return list<string>
@@ -141,11 +138,10 @@ final class IconScanner
      * Every icon name one directory of a library's own Blade stubs renders.
      *
      * Flux renders icons from inside its own components, so the override set has
-     * to cover names that never appear in application code. Reading the installed
-     * package beats guessing: it stays correct as Flux changes, and
-     * `bin/scan-flux-internals.php` records it through the same parser the command
-     * uses. A missing directory yields nothing — an uninstalled edition is
-     * ordinary, not an error.
+     * to cover names that never appear in application code. A missing directory
+     * yields nothing — an uninstalled edition is ordinary, not an error.
+     *
+     * @see /docs/development/internals/icon-pipeline
      *
      * @return list<string>
      */

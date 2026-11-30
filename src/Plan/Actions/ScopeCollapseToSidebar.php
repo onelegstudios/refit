@@ -11,17 +11,11 @@ use Onelegstudios\Refit\Project\Project;
  * Keep Sheaf's collapsed-sidebar rules inside the sidebar.
  *
  * Sheaf writes "when the sidebar is collapsed" as
- * `[:has([data-collapsed]_&)_&]:`, which Tailwind compiles to
- *
- *     :has([data-collapsed] .the-class) .the-class { … }
- *
- * Neither half asks about the element being styled, so any ancestor may answer
- * the `:has()` and one navlist item under the collapsed layout answers for the
- * whole document.
- *
- * The settings pages are where that lands: their sub-navigation is a navlist
- * too, out in the main column, so collapsing the sidebar leaves three rows of
- * nothing.
+ * `[:has([data-collapsed]_&)_&]:`, and neither half of what that compiles to
+ * asks about the element being styled, so any ancestor may answer the `:has()`
+ * and one navlist item under the collapsed layout answers for the whole
+ * document. The settings pages are where that lands: their sub-navigation is a
+ * navlist too, out in the main column.
  *
  * So the variant is re-keyed to `[[data-collapsed]_[data-slot=sidebar]_&]:`,
  * which asks about the element instead of about the page. Sheaf's opposite

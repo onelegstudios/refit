@@ -33,14 +33,11 @@ use Onelegstudios\Refit\Questions\Question;
  *     Sheaf   position="top-right"  top|bottom-left|right, and nothing else
  *
  * So each corner is spelled per library in {@see SPELLINGS}, and one a library
- * cannot reach is not offered on a project heading for it.
- *
- * The bottom right is the one corner nobody is offered, because it is the one
- * every project already has. Leaving the task unpicked is how you keep it.
+ * cannot reach is not offered on a project heading for it. The bottom right is
+ * the one corner nobody is offered, because every project already has it.
  *
  * The attribute lands on whatever the container is called by the time the plan
- * runs, so the tag is read from {@see ComponentMap}. A container that already
- * carries a position is left alone.
+ * runs, so the tag is read from {@see ComponentMap}.
  *
  * @see /docs/tasks#move-the-toast-stack-to-another-corner
  */

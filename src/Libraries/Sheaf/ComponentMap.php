@@ -184,16 +184,13 @@ final class ComponentMap
      * Attributes that only one component renames, keyed by the Sheaf tag.
      *
      * ATTRIBUTES cannot carry these, because it matches on the attribute name
-     * alone and `name` is the one word both libraries spend everywhere: the icon
-     * on `<x-ui.icon>`, the field on `<x-ui.input>`, the bag key on
-     * `<x-ui.error>`.
-     *
-     * A modal is the one place it means identity. Flux calls a modal and its
-     * trigger by `name`; Sheaf pairs them on `id` and reads nothing from `name`,
-     * so both halves render, neither is wired to the other, and the button is
-     * dead. The kit's "Enable 2FA" and "Delete account" both land here.
+     * alone and `name` is the one word both libraries spend everywhere. A modal
+     * is the one place it means identity: Flux pairs a modal with its trigger by
+     * `name`, Sheaf by `id`, so both halves render and the button is dead.
      *
      * Keyed by the Sheaf name because this table is read after the tag rename.
+     *
+     * @see /docs/development/internals/component-mapping#componentmap
      *
      * @var array<string, array<string, string>>
      */
@@ -232,25 +229,14 @@ final class ComponentMap
      * Attribute values Sheaf spells differently, keyed by tag then attribute.
      *
      * Flux's `filled` is Sheaf's `solid` — the same 5% neutral wash, class for
-     * class — and Flux's `subtle` is Sheaf's `ghost`. Sheaf's `soft` reads like
-     * the match and is not one.
-     *
-     * Only the variants the kit actually writes are listed. An unrecognised
-     * value is left alone, because Sheaf passes unknown variants through to
-     * classes rather than throwing.
-     *
-     * `primary` is left alone deliberately: the word means the same thing in
-     * both libraries. Translating it to `solid` reads as a synonym and is not
-     * one — Sheaf's `solid` is the quiet secondary of the set.
-     *
-     * A heading's `level` is listed in full for the opposite reason: Sheaf does
-     * not pass an unrecognised level through, it discards it. A heading's `size`
-     * looks like the same exception and is not one — `base` is there because
-     * refit writes it into the tree first.
+     * class — and Flux's `subtle` is Sheaf's `ghost`. `primary` is left alone
+     * deliberately: the word means the same thing in both libraries.
      *
      * The value keys are `array-key` rather than `string` because of the level
      * column: PHP folds a numeric string key down to an int, so `'1'` is stored
      * as `1`. {@see value()} coerces the same way.
+     *
+     * @see /docs/development/internals/component-mapping#componentmap
      *
      * @var array<string, array<string, array<array-key, string>>>
      */
@@ -263,17 +249,11 @@ final class ComponentMap
             ],
         ],
         // Flux numbers a heading's level; Sheaf names them, and falls back to
-        // `h2` for anything that is not `h1` through `h6`. Nothing on the
-        // rendered page shows the difference, `h2` being plausible there.
+        // `h2` for anything else, which nothing on the rendered page shows.
         //
         // The size column is the two libraries spelling the same words at
-        // different points on the scale: Flux has three outcomes and Sheaf has
-        // eight, so `lg` is `text-base` there and `text-xl` here. `xl` lands on
-        // the same step in both and is listed to record that it was checked.
-        //
-        // `base` is Flux's own prop default, which the kit never writes out. An
-        // `AddAttribute` ahead of the rename puts it in the file, so this column
-        // translates it like any other written value.
+        // different points on the scale. `base` is Flux's own prop default,
+        // which an `AddAttribute` ahead of the rename puts in the file.
         'flux:heading' => [
             'level' => [
                 '1' => 'h1',
@@ -291,12 +271,9 @@ final class ComponentMap
         ],
         // A badge's interesting half is the value neither library writes. Flux
         // leaves `variant` null and draws a tinted chip; Sheaf defaults to
-        // `solid` and paints white on near-black, so an `AddAttribute` after the
-        // rename writes Sheaf's `outline` onto every badge that named none.
-        //
-        // So `solid` is the only entry, and the pass over it is what stops the
-        // tint being added on top. Flux's `pill` is not a colour at all, and
-        // {@see ShapeBadgePills} unwrites it before this table is asked.
+        // `solid`, so an `AddAttribute` after the rename writes Sheaf's
+        // `outline` onto every badge that named none. `solid` is the only entry
+        // here, and the pass over it is what stops the tint being added on top.
         'flux:badge' => [
             'variant' => [
                 'solid' => 'solid',
@@ -317,16 +294,11 @@ final class ComponentMap
      * when a project has bound them instead.
      *
      * VALUES reads literals, and a bound attribute carries a PHP expression. For
-     * a variant that is the right answer either way: Sheaf sends a word it does
-     * not know through to classes, so an untranslated variant looks wrong on the
-     * page rather than going missing.
+     * a variant that is the right answer either way, since Sheaf sends a word it
+     * does not know through to classes. A heading's level is the one place that
+     * reasoning fails, because the fallback there is silent.
      *
-     * A heading's level is the one place that reasoning fails, because the
-     * fallback there is silent. An ordinary run produces none of these warnings,
-     * since the kit writes its levels out.
-     *
-     * Curated for the same reason {@see UNMAPPED} is: a warning that only names
-     * the gap leaves the reader to work out why it matters.
+     * @see /docs/development/internals/component-mapping#componentmap
      *
      * @var array<string, array<string, string>>
      */

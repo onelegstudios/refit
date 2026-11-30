@@ -110,11 +110,10 @@ final class Project
     /**
      * The same project, with one installed library's paid tier taken as given.
      *
-     * The tier the run is heading for rather than what is on disk — installing it
+     * The tier the run is heading for rather than what is on disk: installing it
      * is the first thing the plan does, and a task deciding whether to offer
-     * itself has to be looking at the project the run will leave behind. A
-     * library that is not installed is left alone: there is no tier without an
-     * install.
+     * itself has to be looking at the project the run will leave behind. A library
+     * that is not installed is left alone.
      */
     public function upgrading(string $key): self
     {
@@ -158,14 +157,12 @@ final class Project
     /**
      * The variant of a layout family the application is going to render.
      *
-     * The user's answer where they gave one, and what the delegating layout
-     * names on disk where they did not — so a task reading this plans against
-     * the shell the run ends on rather than the one the kit shipped, and reads
-     * the same either way.
+     * The user's answer where they gave one, and what the delegating layout names
+     * on disk where they did not, so a task reading this plans against the shell
+     * the run ends on rather than the one the kit shipped.
      *
      * An answer naming a variant that is not there falls back to disk as well.
-     * Nothing offers one, but a hand-written `--answers` payload can, and
-     * "render a file that does not exist" is not an answer worth honouring.
+     * Nothing offers one, but a hand-written `--answers` payload can.
      */
     public function renders(string $family): ?string
     {
@@ -238,15 +235,12 @@ final class Project
      * Every Livewire component class in the application, as project-relative paths.
      *
      * The other half of where a component's PHP lives. Volt keeps it inside the
-     * view, so {@see blades()} already covers four of the five kits; the
-     * class-components kit puts it in `app/Livewire` instead.
+     * view, so {@see blades()} already covers four of the five kits.
      *
-     * Deliberately only `app/Livewire`, not all of `app`. Everything that
+     * Deliberately only `app/Livewire`, not all of `app`: everything that
      * rewrites PHP here rewrites it into `$this->dispatch(...)`, which is a
      * promise about the class it lands in, and `app/Livewire` is the one
-     * directory where Laravel guarantees that promise holds.
-     *
-     * Scanned live, for the same reason as {@see blades()}.
+     * directory where Laravel guarantees it holds.
      *
      * @return list<string>
      */

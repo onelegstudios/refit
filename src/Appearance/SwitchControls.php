@@ -66,12 +66,11 @@ final class SwitchControls
      *
      * A Flux button squares itself when its slot is empty, which these are not:
      * the icon is in the slot rather than in the `icon` prop, because which icon
-     * a shape shows is decided by `.dark` on the document and a prop cannot be
-     * two names at once. So the shape says it out loud.
+     * a shape shows is decided by `.dark` on the document.
      *
      * Sheaf has no such prop. Nothing is written in its place — a prop a library
-     * does not read is a stray HTML attribute, which is the bug
-     * {@see MuteSecondaryText} exists to undo.
+     * does not read is a stray HTML attribute, the bug {@see MuteSecondaryText}
+     * exists to undo.
      */
     private const string SQUARE = ' square';
 
@@ -79,11 +78,9 @@ final class SwitchControls
      * The components {@see ComponentMap} has no translation for, and their Sheaf
      * names.
      *
-     * The map covers every `<flux:*>` tag the five starter kits write, which is
-     * what a migration has to rename and no more. A switch is not among them —
-     * the kit has no switch anywhere — so the one shape that wants one names it
-     * here instead. `switch` is in Sheaf's own recorded registry, which is what
-     * {@see Components} is.
+     * The map covers every `<flux:*>` tag the five starter kits write, and a
+     * switch is not among them, so the one shape that wants one names it here
+     * instead. `switch` is in Sheaf's own recorded registry, {@see Components}.
      *
      * @var array<string, string>
      */
@@ -181,11 +178,9 @@ final class SwitchControls
     /**
      * Everything a group of segments needs said.
      *
-     * Flux reads `segmented` as a complete description. Sheaf reads it as the
+     * Flux reads `segmented` as a complete description; Sheaf reads it as the
      * pill background alone and defaults the rest the other way, so the two props
-     * {@see ShapeSegmentedGroups} adds to a migrated group are written here too —
-     * a control refit writes itself and one it carried across should come out the
-     * same shape.
+     * {@see ShapeSegmentedGroups} adds to a migrated group are written here too.
      */
     public function segmented(): string
     {

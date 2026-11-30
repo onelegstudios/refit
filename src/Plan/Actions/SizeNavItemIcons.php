@@ -10,25 +10,18 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Give a nav item's icon back the size a second escape takes off it.
  *
- * Sheaf's `navlist.item` and `navbar.item` size their icon with a variant
- * written to lose, so a caller's own `icon:class` beats it without `!`. Both
- * components add it the same way, and it is the way that breaks it:
+ * Sheaf's `navlist.item` and `navbar.item` add their icon size through
+ * `$iconAttributes->class(...)`, which HTML-escapes what it is given. That is
+ * correct once, and the class is written into the DOM twice: `x-ui.icon` hands
+ * the bag back out through `<x-dynamic-component>`, which escapes it again, so
+ * the class lands naming no rule Tailwind wrote.
  *
- *     :attributes="$iconAttributes->class('[:where(&)]:size-5')"
- *
- * `class()` is `merge()`, which HTML-escapes what it is given. That is correct
- * once, and the class is written into the DOM twice: `x-ui.icon` hands the bag
- * back out through `<x-dynamic-component>`, which escapes it again. The class
- * lands naming no rule Tailwind wrote.
- *
- * Heroicons hid that, drawing every glyph at `width="24" height="24"`. Phosphor
- * ships a `viewBox` and no dimensions, so with the class gone an `<svg>` with
- * auto width in the item's flex row lays out at zero: labels, their gutter, and
- * no icons at all.
+ * Heroicons hid that by drawing every glyph at a fixed size. Phosphor ships a
+ * `viewBox` and no dimensions, so with the class gone the `<svg>` lays out at
+ * zero: labels, their gutter, and no icons at all.
  *
  * `merge()` takes an `$escape` argument, so the fix is to add the variant
- * without the escape that is one too many. The `:where()` survives, which is the
- * point of it.
+ * without the escape that is one too many.
  *
  * One of the three places refit edits Sheaf's own source, so a later
  * `sheaf:install` puts it back. It matches on the call rather than on a line.

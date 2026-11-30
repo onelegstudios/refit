@@ -19,13 +19,8 @@ use Onelegstudios\Refit\Project\Project;
  * - `$flux.dark` reads as `$theme.isResolvedToDark`.
  *
  * Writing is the part that is not a rename. Assigning to `$theme.storedTheme`
- * updates the reactive object without persisting anything or touching the
- * document, so the model keeps reading `storedTheme` for the initial selection
- * and a `change` listener puts the click through `setTheme()`.
- *
- * Sheaf's radio group cannot take the getter/setter pair that would be neater:
- * it declares an `x-data` of its own, and a second one is a duplicate attribute
- * the parser drops.
+ * persists nothing, so the model keeps reading `storedTheme` for the initial
+ * selection and a `change` listener puts the click through `setTheme()`.
  *
  * Left alone and reported: anything assigning to `$flux.appearance` by hand, and
  * every other `$flux` magic. `@fluxAppearance` belongs to Flux's teardown.

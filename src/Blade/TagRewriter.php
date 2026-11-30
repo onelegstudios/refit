@@ -45,10 +45,9 @@ final class TagRewriter
     /**
      * Rename every tag under a prefix, deciding each one by callback.
      *
-     * The bulk form of {@see rename()}, for when the whole set of renames is
-     * known up front — a library migration renames forty tags, and forty passes
-     * over the same string would be forty chances to disagree with each other.
-     * Returning null from the callback leaves that tag alone.
+     * The bulk form of {@see rename()}: a library migration renames forty tags,
+     * and forty passes over the same string would be forty chances to disagree
+     * with each other. Returning null from the callback leaves that tag alone.
      *
      * @param  callable(string): (string|null)  $resolve
      */

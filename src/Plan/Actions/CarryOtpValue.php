@@ -262,9 +262,8 @@ final class CarryOtpValue extends BladeSweep
      * other's negation.
      *
      * A wrapper written as the negation of a plain name is unwrapped rather than
-     * double-negated, because `!(!showRecoveryInput)` is the same condition
-     * spelled to be unreadable, and this one is read by whoever maintains the page
-     * next.
+     * double-negated: `!(!showRecoveryInput)` is the same condition spelled to be
+     * unreadable.
      */
     private function negate(string $expression): string
     {

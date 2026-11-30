@@ -16,18 +16,14 @@ use Onelegstudios\Refit\Project\Project;
  * Give everything in a Sheaf dropdown a place in the panel's grid.
  *
  * Flux renders a menu as a stack of blocks, so the kit drops whatever it likes
- * into one: the user menu opens with a plain div of avatar, name and email, and
- * wraps its log out item in a `<form>`.
- *
- * Sheaf renders the panel as `grid grid-cols-[auto_1fr_auto]`, and every part it
- * ships declares where it sits. Anything else lands in the first column, one
- * narrow strip of a three-column grid. The log out row is the clearest tell: its
- * item asks for `col-span-2`, but the form around it is the actual grid child.
+ * into one. Sheaf renders the panel as `grid grid-cols-[auto_1fr_auto]`, and
+ * every part it ships declares where it sits; anything else lands in the first
+ * column, one narrow strip of a three-column grid.
  *
  * So each direct child of a menu is placed:
  *
- * - a wrapper — something with a dropdown part inside it, like that form — gets
- *   `contents`, which is what Sheaf's own `dropdown.group` does;
+ * - a wrapper — something with a dropdown part inside it, like the log out
+ *   form — gets `contents`, which is what Sheaf's own `dropdown.group` does;
  * - anything else gets `col-span-full`, the full width Flux gave it;
  * - a component, whose outermost element Sheaf renders rather than this, is
  *   wrapped in a div that spans instead.

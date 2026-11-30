@@ -107,11 +107,9 @@ final class ShowAvatarInChrome extends BladeSweep
      * Where the attribute goes, and what it looks like there.
      *
      * The kit writes these tags both ways — a short one on a single line, a long
-     * one an attribute per line — and an attribute appended after the tag name
-     * would leave the second kind with one attribute up beside the name and the
-     * rest below it. So a tag already written across lines gets another line, at
-     * the indent its own attributes stand at, and everything else gets the
-     * attribute straight after the name.
+     * one an attribute per line. So a tag already written across lines gets
+     * another line, at the indent its own attributes stand at, and everything
+     * else gets the attribute straight after the name.
      *
      * @return array{int, string}
      */

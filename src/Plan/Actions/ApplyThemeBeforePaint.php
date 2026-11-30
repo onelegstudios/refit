@@ -44,12 +44,11 @@ final class ApplyThemeBeforePaint extends BladeSweep
     /**
      * What tells the document's head from a component that wants a script.
      *
-     * `@vite` on its own is not enough: the kit calls it inside
-     * `passkey-registration` and `passkey-verify` to pull in `passkeys.js`, and a
-     * theme script in either is one that runs long after the paint it exists to
-     * beat. A stylesheet is the honest signal, because a stylesheet has to be in
-     * the head — and a file writing the head element itself counts too, for the
-     * project that imports its CSS from JavaScript and never names a `.css` here.
+     * `@vite` on its own is not enough: the kit calls it inside the passkey
+     * components too, and a theme script in either runs long after the paint it
+     * exists to beat. A stylesheet is the honest signal, because a stylesheet has
+     * to be in the head — and so is a file writing the head element itself, for
+     * the project that imports its CSS from JavaScript.
      */
     private const string STYLESHEET = '/@vite\([^)]*\.css/';
 

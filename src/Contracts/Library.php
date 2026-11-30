@@ -74,8 +74,7 @@ interface Library
      *
      * Contributed before the icon work, so the icon sweeps run against the tags
      * the migration produced. It takes the icon answer because installing a
-     * library and choosing its icon set can be one decision: Sheaf picks up
-     * Phosphor through a flag on the one-time `sheaf:init`.
+     * library and choosing its icon set can be one decision.
      */
     public function planMigration(Plan $plan, Project $project, IconStrategy $strategy, Report $report): void;
 
@@ -84,13 +83,12 @@ interface Library
      * leaving it: the stylesheet lines it asked for, the Blade directives it
      * registers, the view directory it resolves through.
      *
-     * The mirror of {@see planMigration()}. That one is asked of the target,
-     * this one of every library the project has installed and is not ending on,
-     * and after the migration, because what it removes is only dead once the
-     * tags have moved.
+     * The mirror of {@see planMigration()}, asked of every library the project
+     * has installed and is not ending on, and after the migration, because what
+     * it removes is only dead once the tags have moved.
      *
-     * A library distributed by copying source into the application has nothing
-     * to do here: refit does not delete what it did not write.
+     * A library distributed by copying source into the application has nothing to
+     * do here: refit does not delete what it did not write.
      */
     public function planTeardown(Plan $plan, Project $project, Report $report): void;
 }

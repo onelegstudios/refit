@@ -12,9 +12,8 @@ use RuntimeException;
  * The profile image uploader, written out as the files refit installs.
  *
  * A Livewire component of its own rather than a field bolted onto the kit's
- * profile form. The kit already draws that line itself — account deletion is
- * `<livewire:settings.delete-user-form />` on the same page — and this way
- * everything the upload needs stays in one file.
+ * profile form. The kit already draws that line itself, with account deletion in
+ * `<livewire:settings.delete-user-form />` on the same page.
  *
  * The markup and the PHP are two stubs rather than one, because the kit keeps a
  * Livewire component in one file or in two depending on the variation:
@@ -24,14 +23,9 @@ use RuntimeException;
  *                   resources/views/livewire/settings/profile-image.blade.php
  *
  * Both answer to `<livewire:settings.profile-image />`, so the line the profile
- * page gains is the same in every variation.
- *
- * `components/` rather than `pages/settings/`, because nothing routes to an
- * uploader. The kit's own `components/⚡team-switcher.blade.php` is the
- * precedent.
- *
- * The markup is written in Flux's components in both cases, because this lands
- * in the write stage and the migration that renames them runs later.
+ * page gains is the same either way. The markup is written in Flux's components
+ * in both cases, because this lands in the write stage and the migration that
+ * renames them runs later.
  *
  * What a stub does not know is left as a token:
  *
@@ -126,8 +120,7 @@ final class Uploader
      *
      * The two composing tokens are replaced first and the rest afterwards, so a
      * token inside the logic or the markup is filled wherever it was composed
-     * into — the disk is named in the component's PHP and the ceiling only in
-     * the rules, and neither stub has to know which wrapper it ended up in.
+     * into, and neither stub has to know which wrapper it ended up in.
      */
     private function fill(string $stub): string
     {

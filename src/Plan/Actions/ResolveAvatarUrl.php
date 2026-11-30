@@ -107,10 +107,8 @@ final class ResolveAvatarUrl implements Action
      * The method itself, at the end of the class.
      *
      * The end rather than beside `initials()`, which is where it belongs by
-     * meaning: the two kits declare their methods in opposite orders, a project
-     * may have added its own since, and the closing brace is the one position
-     * that is the same in all of them. Nothing about a method's place in a class
-     * changes what it does, and Pint does not move them.
+     * meaning: the two kits declare their methods in opposite orders, and the
+     * closing brace is the one position that is the same in all of them.
      *
      * @param  list<string>  $lines
      * @return list<string>
@@ -140,11 +138,9 @@ final class ResolveAvatarUrl implements Action
      * The new column, in the docblock where the kit documents the others.
      *
      * Ahead of `$created_at` where the docblock has one, which is where the
-     * WorkOS variations of this same kit list their own `avatar`: the timestamps
-     * are the end of a `users` table by convention, and a column added after
-     * them reads as an afterthought. Otherwise after the last `@property` line.
-     * A docblock with none is left alone — the model has been rewritten into
-     * something this is not describing.
+     * WorkOS variations list their own `avatar`; otherwise after the last
+     * `@property` line. A docblock with none is left alone — the model has been
+     * rewritten into something this is not describing.
      *
      * @param  list<string>  $lines
      * @return list<string>

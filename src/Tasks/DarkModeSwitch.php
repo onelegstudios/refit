@@ -37,19 +37,13 @@ use Symfony\Component\Finder\Finder;
  * — {@see RenderDarkModeSwitch}.
  *
  * Nothing is asked. Every shape {@see SwitchVariant} knows goes into the
- * component, and which one a shell wears is a property of the shell: a sidebar
- * has width going spare and gets the segmented control, a header has icons in it
- * already and gets the cycling button. The rest come along in the same file, so
- * a second placement asks for one by name.
+ * component, and which one a shell wears is a property of the shell. The rest
+ * come along in the same file, so a second placement asks for one by name.
  *
  * Each shape is built out of the library's own components, so the control picks
  * up the accent colour, the focus ring and the sizing the application already
  * has. {@see SwitchControls} keeps the two spellings, {@see SwitchComponent}
  * composes them, and {@see ThemeRuntime} holds the bindings.
- *
- * The icons are spelled in whichever set the run is heading for, and on a Lucide
- * run the task brings its own artwork: nothing else in the run can know a name
- * is coming.
  *
  * @see /docs/tasks#add-a-dark-mode-switch-to-the-shell
  */
@@ -284,8 +278,8 @@ final class DarkModeSwitch implements Asks, Task
      * route is gone, and the route points at a view that is no longer there.
      *
      * {@see DropAppearanceRow} takes the row out of the settings menu in the
-     * reconcile pass, after the other tasks have finished moving that menu
-     * around. Anything else naming the route is reported rather than rewritten.
+     * reconcile pass. Anything else naming the route is reported rather than
+     * rewritten.
      */
     private function removePage(Plan $plan, Project $project, Report $report): void
     {
@@ -332,9 +326,7 @@ final class DarkModeSwitch implements Asks, Task
      * `route()` on a name Laravel cannot find throws, so this is not tidying:
      * every one of these is a page that stops rendering or a test that stops
      * passing. The kit's own are in its tests, and those are rewritten to
-     * {@see INSTEAD} — the same example, still behind the same middleware.
-     *
-     * Everything else is named in the report instead.
+     * {@see INSTEAD}. Everything else is named in the report.
      */
     private function repoint(Plan $plan, Project $project, Report $report): void
     {
@@ -515,12 +507,10 @@ final class DarkModeSwitch implements Asks, Task
      *
      * All three, whichever shape was chosen, because every shape is written into
      * the component. All or nothing with it: a set refit cannot spell every
-     * appearance in gets none of them, rather than a component with one icon
-     * missing from the middle of a shape.
+     * appearance in gets none of them.
      *
-     * No strategy means nobody has asked the icon question yet — a test, or a
-     * task driven by hand. The kit ships Heroicons, so Heroicons is the honest
-     * assumption, the same way Flux is for the library.
+     * No strategy means nobody has asked the icon question yet, so Heroicons is
+     * the honest assumption — the set the kit ships.
      *
      * @return array<string, string>
      */
@@ -548,11 +538,10 @@ final class DarkModeSwitch implements Asks, Task
     /**
      * The Lucide name, where refit bundles something to draw it with.
      *
-     * The artwork is asked about here rather than when it is written, for the
-     * reason {@see OpenLayoutsToGuests} gives: a name with no drawing behind it
+     * Asked here rather than when it is written: a name with no drawing behind it
      * is not a name this task can offer, because Flux would fall back to its own
-     * Heroicons and put one icon from the set the project is leaving in the
-     * middle of the new one.
+     * Heroicons and put one icon from the set the project is leaving in the middle
+     * of the new one.
      */
     private function lucide(string $heroicon): ?string
     {
@@ -577,16 +566,12 @@ final class DarkModeSwitch implements Asks, Task
      * Bring the artwork for the icons this switch draws itself with.
      *
      * Flux draws Lucide through override files, and the icon pass generates one
-     * for every Lucide name the project already uses. All three of these are
-     * names the kit's appearance page writes, so in a stock kit the pass is
-     * already bringing them — which is exactly why the plan is asked first: the
-     * same file planned twice is a preview line promising work nobody needs. What
-     * this covers is the kit that has had its appearance page taken out, where
-     * refit is the only thing naming them.
+     * for every Lucide name the project already uses. All three of these are names
+     * the kit's appearance page writes, so in a stock kit the pass is already
+     * bringing them — which is why the plan is asked first. What this covers is
+     * the kit that has had its appearance page taken out.
      *
-     * Nothing to do on any other run. Heroicons needs no file at all — both
-     * libraries resolve a bare name out of the set themselves — and Phosphor
-     * arrives as a Composer package with Sheaf.
+     * @see /docs/icons#icons-a-task-introduces
      *
      * @param  array<string, string>  $icons
      */
