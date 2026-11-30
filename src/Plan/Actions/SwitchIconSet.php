@@ -16,20 +16,19 @@ use Onelegstudios\Refit\Project\Project;
  *
  * Sheaf's icon component picks its provider from the name: a bare name is a
  * Heroicon, `ps:` is Phosphor, `bk:` is the Blade Icons ecosystem. So the prefix
- * is half the job — the other half is the name itself, which the two sets rarely
- * spell the same. `finger-print` prefixed but not translated is
- * `phosphor.icons::regular.finger-print`, a component that does not exist, and
+ * is half the job, and the name itself is the other half — `finger-print`
+ * prefixed but not translated resolves to a component that does not exist, and
  * the page 500s rather than losing an icon.
  *
  * A name the table has no entry for is left exactly as it was, so it keeps being
  * drawn by the set it already names, and is reported once with the files it was
- * left in. Mixed sets on one page look inconsistent; a missing component takes
- * the page down.
+ * left in.
  *
  * Unlike its sibling {@see RewriteIconNames} this runs against a tree refit has
- * not seen yet — Sheaf's own components arrive during the same run, in an
- * earlier stage — so the untranslated names can only be collected while the
- * sweep walks, not counted up while the plan is built.
+ * not seen yet — Sheaf's own components arrive during the same run — so the
+ * untranslated names can only be collected while the sweep walks.
+ *
+ * @see /docs/icons#moving-to-sheaf
  */
 final class SwitchIconSet extends BladeSweep
 {

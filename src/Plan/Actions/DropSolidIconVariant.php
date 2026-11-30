@@ -14,9 +14,9 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Take `variant="solid"` off the icons that are becoming Lucide.
  *
- * Lucide draws one weight. The override template says so out loud — it throws
- * rather than quietly rendering an outline where a solid was asked for — and
- * that template is the kit's own, which refit copies rather than rewrites.
+ * Lucide draws one weight, and the override template says so out loud: it throws
+ * rather than quietly rendering an outline. That template is the kit's own,
+ * which refit copies rather than rewrites.
  *
  * The starter kit asks for exactly that in its two-factor setup modal:
  *
@@ -26,10 +26,11 @@ use Onelegstudios\Refit\Project\Project;
  *
  * So switching to Lucide without this leaves a view that fatals the moment
  * someone copies their setup key. Dropping the attribute falls back to the
- * template's `outline` default, which is the only weight Lucide has.
+ * template's `outline` default.
  *
- * Only usages that actually end up Lucide are touched. An icon refit could not
- * translate keeps its Heroicon, and its solid weight along with it.
+ * Only usages that actually end up Lucide are touched.
+ *
+ * @see /docs/icons#lucide-draws-one-weight
  */
 final class DropSolidIconVariant extends BladeSweep
 {

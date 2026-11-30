@@ -22,60 +22,22 @@ use Onelegstudios\Refit\Support\Composer;
 /**
  * Offer one-click developer logins under the login form.
  *
- * Typing a password into your own application a dozen times a day is a tax the
- * kit leaves you paying, and the usual answer is a seeder plus a password you
- * have memorised. `spatie/laravel-login-link` is the better one: a link that
- * signs you in as whoever it names. The task installs it as a dev dependency and
- * writes the links into the login view, inside `@env('local')`.
+ * Installs `spatie/laravel-login-link` as a dev dependency and writes a card of
+ * links into the login view, inside `@env('local')`. Each link signs you in as
+ * whoever it names, creating that user through the model's factory the first
+ * time it is clicked.
  *
- * Which accounts is asked rather than decided, because the project cannot answer
- * it. The kit seeds exactly one user — `test@example.com`, from
- * `DatabaseSeeder` — and everything beyond that is about how you work: an admin
- * to check the other half of a permission with, an empty account to see onboarding
- * through a new user's eyes, somebody who has not confirmed their address yet, or
- * whoever happens to be first in the table after a fresh migrate.
+ * Which accounts is asked rather than decided, as one question with several
+ * answers: they do not exclude each other. Only the ones that mean something
+ * here are offered — the unverified login is narrowed out where nothing stops an
+ * unverified user, landing somewhere else being the whole point of it.
  *
- * Only the ones that mean something here are offered, the same way the task
- * itself is only offered to a kit it fits: the unverified login is narrowed out of
- * the question where nothing stops an unverified user, because landing somewhere
- * else is the entire point of it.
+ * The named accounts are found by name *and* address, so {@see ACCOUNTS} spells
+ * `test` exactly as the kit's own `DatabaseSeeder` writes it.
  *
- * It is one question with several answers rather than one question per account,
- * because the accounts do not exclude each other — see {@see Question}. Nothing
- * here needs the account to exist first: the package creates a user it cannot
- * find through the model's factory, so a link is a login the first time it is
- * clicked and the same login every time after.
+ * Nothing is offered on the WorkOS variations, which have no login view.
  *
- * The exception is {@see ACCOUNTS}' `new`, which is deliberately a different
- * account on every render — a random local part means the package never finds it,
- * so every click is a brand-new user with nothing behind it. That is the one
- * thing a seeded account cannot give you, and it costs a row in the users table
- * each time you use it.
- *
- * The two accounts you come back to are named, through `:user-attributes`. The
- * kit's `UserFactory` fills the name with `fake()->name()`, so without this an
- * admin login is an admin called Rosalyn Bartoletti and the name on the user menu
- * is noise — "Admin User" is the whole point of having a second account. The
- * package passes those attributes to the factory, so the name is what the row is
- * created with.
- *
- * `new` is left to the factory on purpose, name and all. It is standing in for
- * somebody who has just signed up, and a signup is not an account refit named in
- * advance — a random name alongside the random address is closer to the thing it
- * is imitating, and there is nothing to come back to anyway.
- *
- * The package passes those attributes to the lookup as well, which is the one
- * thing to know about the table below: a named account is found by its name *and*
- * its address, so a row at that address under a different name is not a match,
- * and the package would try to create a second one at an address the users table
- * holds unique. The names here are chosen around that — `test` is spelled exactly
- * as the kit's own `DatabaseSeeder` writes it, so the seeded row matches it, and
- * `admin` is an address a fresh kit has nothing at. Rename one in the view
- * afterwards and rename it in your seeder too.
- *
- * Nothing is offered on the WorkOS variations, which have no login view to put a
- * link in: the kit redirects to AuthKit and the password never reaches the
- * application at all.
+ * @see /docs/tasks#offer-developer-logins-on-the-login-page
  */
 final class LoginLinks implements Asks, Task
 {
@@ -117,20 +79,16 @@ final class LoginLinks implements Asks, Task
      * in and the heading over it, each as a tag and the props it is written with.
      *
      * Two spellings rather than one, because this is written in the same pass
-     * that renames Flux's tags and after it — nothing downstream would translate
-     * a `flux:card` into Sheaf's.
+     * that renames Flux's tags and after it.
      *
      * Sheaf's card takes no props worth passing: its `size` is a max width rather
-     * than a padding, its default is already wider than the column the login form
-     * sits in, and it has no variants — the surface it paints is Sheaf's own,
-     * which is the reason to be using it.
+     * than a padding, its default is already wider than the login column, and it
+     * has no variants.
      *
      * Its heading does take one, because the two libraries put the same words at
-     * different points on the scale: Flux's `base` is 14px, and `xs` is where
-     * Sheaf writes that. {@see ComponentMap::VALUES} is where the translation is
-     * recorded, for the headings the kit itself wrote — this is the same step,
-     * taken by hand because the pass that would have taken it has already run by
-     * the time this is written.
+     * different points on the scale — Flux's `base` is 14px, which Sheaf spells
+     * `xs`. {@see ComponentMap::VALUES} records that translation for the headings
+     * the kit itself wrote; this is the same step, taken by hand.
      *
      * @var array<string, array{array{string, string}, array{string, string}}>
      */
@@ -156,28 +114,21 @@ final class LoginLinks implements Asks, Task
     /**
      * The link each account is written as.
      *
-     * `first` is the one with no attributes on it at all, because "whoever is
-     * first in the users table" is what the package does when you tell it
-     * nothing — naming that one would turn it into another account. `new` carries
-     * an address and no name, which is the factory's to fill.
+     * `first` has no attributes at all, because "whoever is first in the users
+     * table" is what the package does when told nothing. `new` carries an
+     * address and no name, which is the factory's to fill.
      *
      * `unverified` carries a name and a null `email_verified_at` and no address,
-     * which is what makes it the one link you can use twice. The lookup becomes
-     * `where name = ? and email_verified_at is null`, so it comes back to the same
-     * unverified account while it is unverified — and the moment you verify it,
-     * which is the whole reason to land there, it stops matching and the factory
-     * invents the next one. An address of its own would turn that into a unique
-     * constraint on the second click instead.
+     * which is what makes it the one link you can use twice: the lookup becomes
+     * `where name = ? and email_verified_at is null`, so it comes back to the
+     * same account while that account is unverified. An address of its own would
+     * turn the second click into a unique constraint.
      *
-     * Each label is the account rather than a sentence, because the card the
-     * sweep writes puts "Log in as" above the row and the verb would be said five
-     * times under it otherwise. The two named accounts wear their names, capital
-     * U and all; the three refit cannot name are described.
+     * Each label is the account rather than a sentence, because the card puts
+     * "Log in as" above the row.
      *
      * The labels are not wrapped in `__()`, unlike every other string the kit
-     * renders. These are developer chrome: they appear in one environment, for
-     * the person who installed the package, and a translation file is not where
-     * anyone would look for them.
+     * renders. These are developer chrome: one environment, one reader.
      *
      * @var array<string, string>
      */

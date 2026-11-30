@@ -16,25 +16,21 @@ use Onelegstudios\Refit\Project\Project;
  * Hand a modal's size to the panel Sheaf draws, through the prop it reads.
  *
  * Flux puts a modal's `class` on the dialog itself, so the kit sizes every one
- * with a class: `max-w-lg` on nine of them, `max-w-md md:min-w-md` on the
- * two-factor setup. Sheaf puts `class` on an inline wrapper that stays where the
- * tag was written, and teleports the panel to the end of the body — so the class
- * reaches nothing, and every modal falls back to Sheaf's own `width="sm"`, a
- * third narrower than the kit drew it.
+ * with a class. Sheaf puts `class` on an inline wrapper and teleports the panel
+ * to the end of the body, so the class reaches nothing and every modal falls
+ * back to Sheaf's own `width="sm"`.
  *
- * Sheaf sizes the panel from `width`: a named size (`lg`) becomes its
- * `max-w-lg`, and anything it does not name falls through its `match` to the
- * panel's class list as written. So a `max-w-*` Sheaf names becomes the name.
+ * Sheaf sizes the panel from `width`: a named size becomes its `max-w-*`, and
+ * anything it does not name falls through to the panel's class list as written.
+ * So a `max-w-*` Sheaf names becomes the name.
  *
  * A `min-w-*` of the same size behind a breakpoint says nothing Sheaf's panel
- * does not already do: it is `w-full` inside a `p-4` container, so from `md` up
- * — 736px of room — any size up to `2xl` is reached without being asked for.
- * That is the two-factor setup's `md:min-w-md`, and it is dropped. Any other
- * class list moves over whole, through the fall-through, so nothing Flux gave
- * the panel is lost.
+ * does not already do, so it is dropped. Any other class list moves over whole.
  *
- * A modal that already names a `width`, or binds its classes, has made a choice
- * refit cannot fold into Sheaf's. Those are left alone and reported.
+ * A modal that already names a `width`, or binds its classes, is left alone and
+ * reported.
+ *
+ * @see /docs/development/internals/component-mapping#a-modals-class-never-reaches-its-panel
  */
 final class SizeModalPanels extends BladeSweep
 {

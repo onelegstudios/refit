@@ -5,39 +5,30 @@ declare(strict_types=1);
 namespace Onelegstudios\Refit\Appearance;
 
 use Onelegstudios\Refit\Plan\Actions\RenderDarkModeSwitch;
-use Onelegstudios\Refit\Tasks\DarkModeSwitch;
 
 /**
  * The shape a dark mode switch is drawn in.
  *
- * One component, four common answers to the same question, because the question
- * is about the shell rather than about the feature: a switch belongs beside a
- * user menu in a sidebar, an icon button belongs in a crowded header, and a
- * segmented control belongs where there is room to show all three appearances at
- * once. The project cannot answer that, so {@see DarkModeSwitch} asks it.
+ * One component, several answers to the same question, because the question is
+ * about the shell rather than about the feature. All of them are installed and
+ * each shell wears the one that suits it, so the rest are a `variant` away
+ * rather than another run away.
  *
- * All four are installed, and nothing is asked: each shell wears the shape that
- * suits it — the segmented control across a sidebar, the cycling button in a
- * header — and the rest are a `variant` away rather than another run away.
- * {@see SwitchComponent} is what composes them into the one file, and
- * {@see RenderDarkModeSwitch} is where each
- * shell's shape is written down.
+ * {@see SwitchComponent} composes them into the one file, and
+ * {@see RenderDarkModeSwitch} is where each shell's shape is written down.
  *
- * Two of them stop at light and dark, which is the real fork here rather than a
- * difference of dressing. Light and dark are a pair, and a control with two
- * states is the honest drawing of a pair — a switch cannot sit half way across
- * its track to mean "whatever the laptop says". So {@see Toggle} and
- * {@see Button} write the preference the reader picked and leave `system` to
- * whatever else offers it, while {@see Segmented}, {@see Cycle} and
- * {@see Dropdown} carry all three.
+ * Two of them stop at light and dark, which is the real fork here. A control
+ * with two states is the honest drawing of a pair — a switch cannot sit half way
+ * across its track to mean "whatever the laptop says" — so {@see Toggle} and
+ * {@see Button} leave `system` to the three that carry it.
  *
- * That difference is also what each one can draw without JavaScript, and it is
- * worth knowing before changing one. Light-or-dark is the theme the document is
- * painting, which `.dark` on the `<html>` element already says and a `dark:`
- * variant can read — so those two are drawn correctly on the very first paint.
- * The stored preference is not: `system` and the dark it currently resolves to
- * are the same document and two different answers, and only the runtime can tell
- * them apart. The two variants that offer it bind their state instead.
+ * That difference is also what each one can draw without JavaScript.
+ * Light-or-dark is what `.dark` on the `<html>` element already says, so a
+ * `dark:` variant reads it on the first paint. The stored preference is not:
+ * only the runtime can tell `system` from the dark it resolves to, so the
+ * variants offering it bind their state instead.
+ *
+ * @see /docs/tasks#all-five-shapes-are-installed
  */
 enum SwitchVariant: string
 {

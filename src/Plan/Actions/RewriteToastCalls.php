@@ -14,34 +14,27 @@ use RecursiveIteratorIterator;
 /**
  * Point the kit's toasts at the component that is now listening for them.
  *
- * The rename gets the container right on its own — `<flux:toast.group>` becomes
- * `<x-ui.toast>`, and the layout stubs render one — but a toast has two halves,
- * and the other half is PHP. The kit raises its toasts through Flux's facade:
+ * The rename gets the container right on its own, but a toast has two halves and
+ * the other half is PHP. The kit raises its toasts through Flux's facade:
  *
  *     Flux::toast(variant: 'success', text: __('Profile updated.'));
  *
- * which dispatches a Livewire event only Flux's own component answers. Sheaf's
- * toast listens for a browser `notify` event instead, so without this the call
- * still runs, still succeeds, and nothing appears — the worst shape a broken
- * migration can take, because there is nothing in the log to notice.
- *
- * The rewrite is the same event the kit already dispatches elsewhere:
+ * which dispatches a Livewire event only Flux answers. Sheaf's toast listens for
+ * a browser `notify` event, so without this the call still succeeds and nothing
+ * appears — with nothing in the log to notice.
  *
  *     $this->dispatch('notify', type: 'success', content: __('Profile updated.'));
  *
- * `$this` is the reason this sweep reads what it reads. Volt keeps a component's
- * PHP inside the view, and `app/Livewire` holds the rest; both are places where
- * `$this` is the component. A `Flux::toast()` anywhere else — a controller, an
- * action class — is reported rather than rewritten, because guessing at a
- * dispatcher that is not there would trade a silent failure for a fatal one.
+ * `$this` is why this sweep reads what it reads. Volt keeps a component's PHP
+ * inside the view and `app/Livewire` holds the rest; both are places where
+ * `$this` is the component. A `Flux::toast()` anywhere else is reported rather
+ * than rewritten.
  *
- * Conservative about the call itself for the same reason. Flux takes a `heading`
- * that Sheaf's toast has no room for, and a `link` and `position` it does not
- * take at all; those are dropped and named in the report rather than folded into
- * the message. Anything this cannot read with confidence — two positional
- * arguments, where Flux's own order is `heading` then `text` — is left exactly as
- * it was, and reported, which leaves the user one grep and a decision rather than
- * a rewrite that says the wrong thing.
+ * Conservative about the call itself for the same reason. A `heading`, `link` or
+ * `position` Sheaf's toast has no room for is dropped and named in the report,
+ * and anything this cannot read with confidence is left exactly as it was.
+ *
+ * @see /docs/libraries#toasts
  */
 final class RewriteToastCalls implements Action
 {

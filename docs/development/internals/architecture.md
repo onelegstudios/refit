@@ -35,26 +35,32 @@ not.
 which is what lets the entire package be pointed at a fixture directory during
 tests.
 
-`target`, `icons` and `layouts` are the fields disk cannot answer: the library the
-user chose, what they want done about the kit's mixed icon set, and which of the
-layouts the kit ships the application is to render — attached by
-`Project::targeting()`, `Project::withIcons()` and `Project::rendering()` once
-those questions have been asked, in that order. `Project::upgrading()` is a
-fourth of the same kind and the one that overrides disk: a yes to Flux Pro marks
-that library's `LibraryInstall` as paid before the install it schedules has run,
-so every task asked afterwards is looking at the project the run will leave
-behind. Carrying them on the project rather than threading them
-through every signature is what keeps the `Task` contract at the two arguments it
-has always had — and it is what lets a task's own follow-up question be narrowed
-to the run it is part of.
+Three fields are the ones disk cannot answer, attached once those questions have
+been asked, in this order:
 
-`Project::renders()` is the one reader of the layout answer, and the reason it
-lives here rather than on the choice: it gives the user's answer where they gave
-one and reads the delegating layout off disk where they did not, so
-`Tasks\KeepOneLayout` plans against the shell the run ends on without having to
-know whether the question was asked. The shape of a layout family — the
-delegating layout, the folder of variants beside it, the tag each answers to —
-is `Layouts\LayoutFamily`, shared by the question, the deletions and the fold.
+| Field | Set by | What it holds |
+|---|---|---|
+| `target` | `Project::targeting()` | The library the user chose to end on |
+| `icons` | `Project::withIcons()` | What they want done about the kit's mixed icon set |
+| `layouts` | `Project::rendering()` | Which of the kit's layouts the application is to render |
+
+`Project::upgrading()` is a fourth of the same kind, and the one that overrides
+disk: a yes to Flux Pro marks that library's `LibraryInstall` as paid before the
+install it schedules has run, so every task asked afterwards is looking at the
+project the run will leave behind.
+
+Carrying these on the project rather than threading them through every signature
+keeps the `Task` contract at two arguments, and lets a task's own follow-up
+question be narrowed to the run it is part of.
+
+`Project::renders()` is the one reader of the layout answer. It gives the user's
+answer where they gave one and reads the delegating layout off disk where they did
+not, so `Tasks\KeepOneLayout` plans against the shell the run ends on without
+having to know whether the question was asked.
+
+The shape of a layout family — the delegating layout, the folder of variants
+beside it, the tag each answers to — is `Layouts\LayoutFamily`, shared by the
+question, the deletions and the fold.
 
 `blades()` and `looseComponents()` are scanned live on every call, not cached.
 The plan moves and deletes files while it runs, and the reconcile pass has to see
@@ -76,17 +82,19 @@ like any other.
 and sorts them by group then label; `options()` renders that as the prompt
 list; `resolve()` maps `--answers` keys back to instances.
 
-Tasks are an interface on day one because they are the open-ended half of the
-tool: a package can register a task refit knows nothing about.
+Tasks are an interface because they are the open-ended half of the tool: a
+package can register a task refit knows nothing about.
 
 A task that also implements `Contracts\Asks` gets questions of its own.
 `RefitCommand::followUp()` puts them — only for the tasks the user picked, and
 only once the target and the icon set are settled — resolves each one against
 `--answers` or a prompt, and hands the task the `Answers` through `answered()`.
+
 A `Question` is a select unless it says `multiple`, which makes it a multiselect
-that insists on an answer; either way the command resolves it to a value the task
+that insists on an answer. Either way the command resolves it to a value the task
 reads off `Answers`, as one answer or as a list.
-That returns a `Task` rather than mutating the registered instance, so the
+
+`answered()` returns a `Task` rather than mutating the registered instance, so the
 registry stays answer-free and the plan is still a pure function of the project
 plus the answers.
 
@@ -136,8 +144,8 @@ agreeing to cannot slip past the tests.
 
 Some moves cannot be enumerated at planning time. `MoveComponentsIntoFolders`
 reads `resources/views/components` when it *runs*, because an earlier task in the
-same run may have promoted a partial into it — without that, picking both
-structure tasks left a components directory half namespaced.
+same run may have promoted a partial into it. Reading it at plan time would leave
+a components directory half namespaced whenever both structure tasks are picked.
 
 Those actions record what they did in a `RenameLedger`, and
 `ApplyLedgerRenames` reads it during `Reconcile`. The ledger is the mechanism

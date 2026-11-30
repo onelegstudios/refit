@@ -12,42 +12,27 @@ use Onelegstudios\Refit\Tasks\LoginLinks;
  * Put a block of developer login links under the login form.
  *
  * Swept over the tree rather than aimed at a path, because where the login view
- * lives is not settled until the move stage is over: it ships in
- * `resources/views/pages/auth` on four of the five variations and in
- * `resources/views/livewire/auth` on the fifth, and refit's own
- * "Move the auth views out of pages" task offers to move it again. The form's own
- * `route('login.store')` is what identifies it instead — the one line every
- * variation's login view has and no other view does.
+ * lives is not settled until the move stage is over. The form's own
+ * `route('login.store')` identifies it instead — the one line every variation's
+ * login view has and no other view does.
  *
- * The block goes directly under the form, which is where somebody looking for a
- * way in looks, and above whatever the kit writes below it — the "Don't have an
- * account?" footer stays the last thing on the page.
+ * The block goes directly under the form and above whatever the kit writes below
+ * it, so the "Don't have an account?" footer stays last on the page. It is a
+ * card with one heading and a row of logins under it, divided by pipes, the
+ * heading carrying the verb for all of them.
  *
- * It is a card with one heading and a row of logins under it, divided by pipes.
- * The heading carries the verb for all of them, which is what keeps each login
- * down to the account it names — "Log in as: Test User | Admin User" says in one
- * line what five "Log in as the …" links said in five, and a block this size
- * belongs in a panel of its own rather than loose under somebody's login form.
+ * The card is the library's own component, which is why the tag is passed in.
+ * Both spellings have to be known up front, because this runs in the same
+ * reconcile pass as the migration that renames Flux's tags and after it.
  *
- * The card is the library's own component, which is why the tag is passed in
- * rather than written here: a hand-rolled panel of utility classes would be a
- * second opinion about what a card looks like, sitting inside an application
- * that already has one. Both spellings have to be known up front, because this
- * runs in the same reconcile pass as the migration that renames Flux's tags and
- * after it — a `flux:card` written here would be the one tag left behind.
+ * Everything inside is wrapped in `@env('local')`, which is belt and braces: the
+ * package throws outside its own `allowed_environments` and is installed as a
+ * dev dependency.
  *
- * Everything inside it is wrapped in `@env('local')`, so the links are compiled
- * into every build and rendered in exactly one. That is belt and braces on
- * purpose: spatie/laravel-login-link throws outside its own
- * `allowed_environments`, and the package is installed as a dev dependency, so
- * three separate things have to go wrong before a production page offers a way
- * past the password.
- *
- * A view that already has a login link in it is left alone, which is what makes
- * a second run harmless — refit's changes are one-way, but this one reads its
- * own result.
+ * A view that already has a login link in it is left alone.
  *
  * @see LoginLinks
+ * @see /docs/tasks#offer-developer-logins-on-the-login-page
  */
 final class OfferDeveloperLogins extends BladeSweep
 {

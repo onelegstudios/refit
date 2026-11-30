@@ -11,21 +11,16 @@ use Onelegstudios\Refit\Tasks\DarkModeSwitch;
 /**
  * Take the appearance row out of the settings menu.
  *
- * The other half of removing the page: the view and its route go in earlier
- * stages, and this is the link that pointed at them. Left behind it is not a
- * dead link but a fatal one — `route('appearance.edit')` throws once the route
- * is gone, so every settings page in the application stops rendering.
+ * The other half of removing the page. Left behind, the link is not dead but
+ * fatal: `route('appearance.edit')` throws once the route is gone, so every
+ * settings page in the application stops rendering.
  *
  * The row is found by the route it names rather than by the words on it, which
- * is what makes this work on a translated menu and after a library migration:
- * the tag is `<flux:navlist.item>` on one project and `<x-ui.navlist.item>` on
- * the next, and `route('appearance.edit')` is the same on both.
+ * is what makes this work on a translated menu and after a library migration.
  *
- * A whole line goes, because that is how every kit writes the row — one item,
- * one line. A row spread over several lines would leave this sweep holding a
- * broken tag, and {@see BladeSweep}'s guard is what catches that: the file is
- * left alone and named in the report, which is the right outcome for a view
- * nobody here can read confidently.
+ * A whole line goes, because that is how every kit writes the row. A row spread
+ * over several lines would leave this sweep holding a broken tag, which
+ * {@see BladeSweep}'s guard catches: the file is left alone and reported.
  *
  * @see DarkModeSwitch
  */

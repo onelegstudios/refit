@@ -53,9 +53,8 @@ return [
 ### `libraries`
 
 The component libraries `php artisan refit` offers as a target. The starter kit
-ships Flux, so Flux is always the source — a library here is somewhere a project
-can end up, and listing Flux is what makes "keep what I have" an answer rather
-than a special case.
+ships Flux, so Flux is always the source, and listing Flux here is what makes
+"keep what I have" an answer rather than a special case.
 
 Resolved from the container, like tasks. Drop `SheafLibrary` to stop offering it;
 with only one entry left refit stops asking the question at all. See
@@ -63,7 +62,7 @@ with only one entry left refit stops asking the question at all. See
 
 A library is also what knows how to take itself back out, so a project leaving
 Flux cleans up after it whether or not any task is chosen. Removing an entry here
-removes both halves — a library refit no longer knows about is one it can no
+removes both halves: a library refit no longer knows about is one it can no
 longer tear down either.
 
 ### `tasks`
@@ -75,13 +74,15 @@ Only tasks whose `appliesTo()` returns true for the detected starter kit are
 shown, so listing one that does not fit is harmless. Remove a class to stop
 offering it; add your own to offer it alongside the shipped ones.
 
-The list is in plan order rather than in the order the tasks are offered in —
-the prompt sorts them by group and label, and this is the order they contribute
-their work in. Stages keep tasks out of each other's way, so it almost never
-matters; where two tasks rewrite the same tree in the same stage it does.
-`DarkModeSwitch` is ahead of `NamespaceComponents` for that reason: it writes
-`<x-dark-mode-switch />` into the layouts, and the rename that moves every
-component reference into its new folder has to see it there.
+The list is in plan order rather than in the order the tasks are offered in. The
+prompt sorts them by group and label; this is the order they contribute their work
+in.
+
+Stages keep tasks out of each other's way, so the order almost never matters. It
+does where two tasks rewrite the same tree in the same stage. `DarkModeSwitch` is
+ahead of `NamespaceComponents` for that reason: it writes `<x-dark-mode-switch />`
+into the layouts, and the rename that moves every component reference into its new
+folder has to see it there.
 
 ### `notes`
 
@@ -140,9 +141,8 @@ Refit::task(new NamespaceComponents(
 ## Removing refit
 
 When the run finishes, refit offers to remove itself. Saying yes deletes the
-published `config/refit.php` — it only ever configured refit, so once the package
-is on its way out the file is a config entry pointing at classes that will not be
-autoloadable any more — and prints the command that finishes the job:
+published `config/refit.php`, which would otherwise be left pointing at classes
+that are no longer autoloadable, and prints the command that finishes the job:
 
 ```bash
 composer remove --dev onelegstudios/refit

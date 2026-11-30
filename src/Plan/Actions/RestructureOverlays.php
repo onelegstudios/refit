@@ -19,31 +19,24 @@ use Onelegstudios\Refit\Project\Project;
  * Runs before the tag rename, while the markup still says `flux:`, because all
  * of these are about where things sit rather than what they are called.
  *
- * **Dropdowns.** Flux takes the trigger as the dropdown's first child and the
- * contents as a `<flux:menu>`. Sheaf takes both as named slots. So everything
- * between the opening tag and the menu is the trigger, and it gets wrapped —
- * after which `flux:menu` is an ordinary rename to `x-slot:menu`.
+ * **Dropdowns.** Flux takes the trigger as the first child; Sheaf takes it as a
+ * named slot. So everything between the opening tag and the menu is the trigger,
+ * and it gets wrapped.
  *
  * **Tooltips.** The same story with a different slot, and one extra step. Flux
- * writes the tooltip's text as a `content` attribute and the thing it describes
- * as the child; Sheaf reads `{{ $trigger }}` and nothing else, so a rename alone
- * leaves `Undefined variable $trigger` on every page that shows one — the teams
- * list and the team editor, which is where the kit spends them. The child
- * becomes `<x-slot:trigger>`, and the attribute becomes the
- * `<flux:tooltip.content>` child that Flux's own longhand writes and the rename
- * knows how to translate.
+ * writes the text as a `content` attribute and the thing it describes as the
+ * child; Sheaf reads `{{ $trigger }}` and nothing else, so a rename alone
+ * leaves `Undefined variable $trigger` on every page that shows one.
  *
- * **Modal close buttons.** `<flux:modal.close>` is a wrapper whose only job is
- * "clicking my child closes the modal", so the wrapper becomes an element that
- * asks Sheaf's modal to close itself. `class="contents"` keeps it out of the
- * layout, which is what Flux's own wrapper does.
+ * **Modal close buttons.** `<flux:modal.close>` is a wrapper meaning "clicking
+ * my child closes the modal", so it becomes an element that asks Sheaf's modal
+ * to close itself, with `class="contents"` keeping it out of the layout.
  *
- * What it carries is `$data.close()`, the call Sheaf documents for exactly this
- * button. A bare `$dispatch('close-modal')` looks like the equivalent and is not:
- * Sheaf's modal listens on the window and closes only when `detail.id` matches
- * its own, so an event with no detail at all is heard and ignored, and Cancel
- * does nothing. Nothing here needs to know the id — the close button is inside
- * the modal's own Alpine scope, which is where `close()` lives.
+ * It carries `$data.close()`, the call Sheaf documents for this button. A bare
+ * `$dispatch('close-modal')` looks equivalent and is not: Sheaf closes only when
+ * `detail.id` matches its own, so an event with no detail is heard and ignored.
+ *
+ * @see /docs/development/internals/component-mapping#a-slot-is-not-only-a-slot
  */
 final class RestructureOverlays extends BladeSweep
 {

@@ -12,17 +12,10 @@ use Onelegstudios\Refit\Tasks\ProfileImage;
 /**
  * Put the uploader on the profile settings page.
  *
- * A component nothing renders is a file, not a feature, so the task that writes
- * one puts it on screen as well — and there is only one page it could go on. The
- * profile settings page is where the kit already keeps what a person can change
- * about themselves, and it is the page the user menu's "Settings" row opens.
- *
  * Swept over the tree rather than aimed at a path, because where that page lives
- * differs between variations and refit's own tasks move it again: it is
- * `resources/views/pages/settings/⚡profile.blade.php` on four of the five and
- * `resources/views/livewire/settings/profile.blade.php` on the fifth. The form's
- * own `wire:submit="updateProfileInformation"` is what identifies it instead —
- * the one line every variation's profile view has and no other view does.
+ * differs between variations and refit's own tasks move it again. The form's own
+ * `wire:submit="updateProfileInformation"` identifies it instead — the one line
+ * every variation's profile view has and no other view does.
  *
  * The uploader goes above the form, because a profile reads top to bottom and
  * the image is the first thing on it. Everything the kit writes below stays
@@ -30,13 +23,9 @@ use Onelegstudios\Refit\Tasks\ProfileImage;
  *
  * The page's subheading is rewritten in the same pass. "Update your name and
  * email address" is a promise about what the page holds, and the page now holds
- * a third thing — a line that lists two of the three is worse than no line,
- * and it is the kit's own sentence rather than one refit invented, so it is
- * refit's to keep true.
+ * a third thing.
  *
- * A view that already renders the uploader is left alone, which is what makes a
- * second run harmless: refit's changes are one-way, but this one reads its own
- * result.
+ * A view that already renders the uploader is left alone.
  *
  * @see ProfileImage
  */

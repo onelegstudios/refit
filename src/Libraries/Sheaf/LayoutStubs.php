@@ -18,19 +18,16 @@ use RuntimeException;
  * Replace the kit's chrome with Sheaf-shaped equivalents.
  *
  * Most of a Flux view is a rename away from a Sheaf one, and
- * {@see MapComponentTags} handles it. The
- * chrome is the exception, and not because the components are missing — Sheaf
- * ships every one of them — but because they compose differently. Flux's sidebar
- * is a root element; Sheaf's is a grid area of an `<x-ui.layout>`, which decides
- * where its siblings go from the variant it was given: the sidebar layout puts
- * the mobile header inside the main, and the header layout puts the header
- * alongside it, in the row the grid keeps for one. No sequence of tag renames
- * produces either nesting.
+ * {@see MapComponentTags} handles it. The chrome is the exception, and not
+ * because the components are missing — Sheaf ships every one — but because they
+ * compose differently. Flux's sidebar is a root element; Sheaf's is a grid area
+ * of an `<x-ui.layout>`, which decides where its siblings go from the variant it
+ * was given. No sequence of tag renames produces either nesting.
  *
- * So these few files are written from stubs. The stubs are composed entirely of
- * components Sheaf ships — this authors application layout, never a component —
- * and are chiselled by the features the kit turned out to have, in the same way
- * `install:features` chiselled them in the first place.
+ * So these few files are written from stubs, composed entirely of components
+ * Sheaf ships, and chiselled by the features the kit turned out to have.
+ *
+ * @see /docs/development/internals/component-mapping#the-chrome-stubs-carry-classes-the-components-do-not
  */
 final class LayoutStubs
 {

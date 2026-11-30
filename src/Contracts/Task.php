@@ -11,11 +11,10 @@ use Onelegstudios\Refit\Refit;
 use Onelegstudios\Refit\Tasks\TaskGroup;
 
 /**
- * An optional task the user can choose to run.
+ * An optional task the user can choose to run. A package can register its own
+ * through the {@see Refit} registry.
  *
- * Tasks are the open-ended half of refit, which is why this is an interface on
- * day one: a package can register its own through the {@see Refit}
- * registry without refit knowing anything about it.
+ * @see /docs/custom-tasks
  */
 interface Task
 {
@@ -31,11 +30,8 @@ interface Task
     /**
      * The one line shown under the list while this task is highlighted.
      *
-     * The prompt draws it on the bottom edge of the box and truncates it to
-     * the box's width, which the longest offered label decides — so it has to
-     * fit in about 45 characters to survive on every kit. Say what the task
-     * gives you; the page in `docs/tasks.md` is where the
-     * reasoning goes.
+     * Truncated to the width of the box, which the longest offered label
+     * decides, so keep it under about 45 characters.
      */
     public function hint(): string;
 

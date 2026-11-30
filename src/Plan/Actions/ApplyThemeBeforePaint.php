@@ -11,54 +11,23 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Put the theme on the document before the browser paints it, and keep it there.
  *
- * The kit's layouts all ship `<html class="dark">`, and the real answer arrives
- * from JavaScript. Flux made that work with `@fluxAppearance`: an inline script
- * in the head, synchronous, so the class was already right by the time anything
- * was drawn. {@see Teardown} strips that directive — it fatals once the package
- * is gone — and Sheaf has nothing that takes its place.
- *
- * Sheaf's own runtime cannot: `resources/js/globals/theme.js` registers the
- * `$theme` magic inside an `alpine:init` listener, and it reaches the page
- * through `@vite`, which Vite emits as `type="module"` — deferred by spec. So it
- * runs after the document has been parsed and painted. The page comes up dark
- * from the hardcoded class, Alpine boots, `.dark` comes off, and the whole thing
- * snaps to light in front of the user on every single load.
- *
- * The directive emitted two things, and both went with it. The other is a single
- * CSS rule — `:root.dark { color-scheme: dark }` — which is what tells the browser
- * that its *own* defaults are dark: unstyled text, scrollbars, and native form
- * chrome. Sheaf reads `prefers-color-scheme` to decide the theme and never
- * declares `color-scheme` itself, so without it every piece of text carrying no
- * colour class of its own stays black on the dark background. Most of the kit is
- * safe because Sheaf's components colour themselves; what is left is the plain
- * markup between them, and in the kit that is the recovery-code toggle at the foot
- * of the two-factor challenge.
+ * The kit's layouts ship `<html class="dark">` and let JavaScript correct it.
+ * Flux corrected it in time with `@fluxAppearance`, which {@see Teardown}
+ * strips. Sheaf's `theme.js` arrives through `@vite` as a deferred module, so it
+ * runs after the first paint and the page snaps to light on every load.
  *
  * So this writes that script back, reading exactly what `theme.js` reads: the
  * `theme` key, defaulting to `system`, resolved against the same media query,
- * applied to the same element. Anything else and the two would disagree for the
- * one frame that matters.
+ * applied to the same element. The directive also emitted
+ * `:root.dark { color-scheme: dark }`, which is what tells the browser its own
+ * defaults are dark, so that comes with it.
  *
- * The theme is then resolved three times in total, which is what Sheaf's own dark
- * mode guide prescribes, and each one answers a different failure:
+ * The theme is resolved three times, as Sheaf's own dark mode guide prescribes:
+ * inline in the head, on `livewire:navigated`, and at the end of the body.
  *
- * 1. **Inline in the head**, before the first paint. Without it the hardcoded
- *    class is what the reader sees first.
- * 2. **On `livewire:navigated`.** `wire:navigate` copies the incoming document's
- *    `<html>` attributes straight onto the live one, so `class="dark"` lands on
- *    the page again on every navigation — and Livewire merges only the head
- *    children the page does not already have, so a script identical on every page
- *    is never re-run to undo it. Alpine does not boot a second time either.
- *    Without this the reader's choice survives until they click a link.
- * 3. **At the end of the body**, once the deferred modules have run. Livewire
- *    components update independently of one another, and each update is a chance
- *    for a component that renders its own colours to come back in the state the
- *    server assumed rather than the one the reader chose.
+ * Anchored on markup rather than on paths, because both files move.
  *
- * Anchored on markup rather than on paths, because both files move:
- * `PromotePartialsToComponents` turns `partials/head.blade.php` into a component,
- * and the layouts holding `</body>` are rewritten from stubs. This runs in the
- * reconcile stage over the settled tree, so it finds them wherever that left them.
+ * @see /docs/development/internals/component-mapping#the-browser-has-a-theme-of-its-own
  */
 final class ApplyThemeBeforePaint extends BladeSweep
 {

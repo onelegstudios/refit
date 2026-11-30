@@ -12,49 +12,33 @@ use Onelegstudios\Refit\Tasks\DarkModeSwitch;
 /**
  * Put the dark mode switch in the shell, beside the user menu.
  *
- * A component nothing renders is a file, not a feature, so the task that writes
- * one puts it on screen as well. Where is not a path: the kit ships two app
- * shells, `install:features` deletes neither, refit's own layout tasks flatten
- * and delete them, and a Sheaf run rewrites both from stubs. What survives all of
- * that is the user menu — every app layout in every variation renders one, and it
- * is the one row in the chrome that is already about the person reading rather
- * than about the application.
+ * Where is not a path: the kit ships two app shells, refit's own layout tasks
+ * flatten and delete them, and a Sheaf run rewrites both from stubs. What
+ * survives all of that is the user menu — every app layout in every variation
+ * renders one.
  *
- * So the menu is the anchor, and the switch goes directly above it: the foot of
+ * So the menu is the anchor and the switch goes directly above it: the foot of
  * the sidebar in the sidebar shell, the right-hand end of the bar in the header
- * one. Both are where a reader looks for the control that changes how the page
- * looks, and in the sidebar shell it is inside the panel the mobile toggle opens,
- * so the switch is reachable at every width without being placed twice.
+ * one. In the sidebar shell that is inside the panel the mobile toggle opens, so
+ * the switch is reachable at every width without being placed twice.
  *
- * Which shape goes there is decided by which of the two it turned out to be,
- * because the two places are not the same place. A sidebar is a column with a
- * row's worth of width going spare, so it gets the segmented control — all three
- * appearances visible, spanning the column like every other row in it. A header
- * is a bar with other people's icons already in it, so it gets the cycling
- * button, which is one icon wide and still reaches all three. Neither is the
- * component's own default; both are written as the prop the component reads, so
- * the file says plainly which shape each shell is wearing and swapping one for
- * another is a word in a layout.
+ * Which shape goes there follows the container, because the two places are not
+ * the same place. A sidebar has a row's worth of width going spare and gets the
+ * segmented control; a header has other people's icons in it and gets the
+ * cycling button. Both are written as the prop the component reads, so swapping
+ * one for another is a word in a layout.
  *
- * What encloses the menu is what decides it, rather than the file it is in. The
- * layouts move: `install:features` deletes one of the two, "Flatten the layout
- * folders" renames what is left, and a Sheaf run writes both from stubs under
- * other tag names. A user menu inside a sidebar is a sidebar either way, and
- * {@see container()} is that reading — the nearest of the two containers still
+ * {@see container()} is that reading: the nearest of the two containers still
  * open where the menu is written, in whatever namespace the library spells it.
  *
  * The anchor is matched through whatever namespace it is wearing, because
- * "Group components into folders" turns `<x-desktop-user-menu />` into
- * `<x-layout.desktop-user-menu />`. That task's own rename pass runs after this
- * one — the task order in `config/refit.php` is what decides it — so the switch
- * is written as the bare `<x-dark-mode-switch />` here and renamed along with
- * every other reference when the folders move.
+ * "Group components into folders" renames it. That task's rename pass runs after
+ * this one, so the switch is written bare here and renamed with everything else.
  *
- * A view that already renders the switch is left alone, which is what makes a
- * second run harmless: refit's changes are one-way, but this one reads its own
- * result.
+ * A view that already renders the switch is left alone.
  *
  * @see DarkModeSwitch
+ * @see /docs/tasks#add-a-dark-mode-switch-to-the-shell
  */
 final class RenderDarkModeSwitch extends BladeSweep
 {

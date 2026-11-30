@@ -14,41 +14,25 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Say where a dropdown opens in the one word Sheaf reads it from.
  *
- * Flux takes a placement as two attributes and joins them itself, with a space,
- * on the way to its custom element:
+ * Flux takes a placement as `position` and `align` and joins them itself. Sheaf
+ * takes one value and hands it to Alpine Anchor as a modifier, so the two have
+ * to become one before the rename sees them.
  *
- *     <ui-dropdown position="{{ $position }} {{ $align }}" …>
- *
- * Sheaf takes one value and hands it straight to Alpine Anchor as a modifier —
- * `x-anchor.{{ $position }}.offset.…` — so the two attributes have to become one
- * before the rename ever sees them. Nothing else in the migration merges
- * attributes, which is why this is an action rather than a `ComponentMap` entry:
- * `VALUES` rewrites a value in place and cannot consume a second attribute.
+ * This is an action rather than a `ComponentMap` entry because `VALUES` rewrites
+ * a value in place and cannot consume a second attribute.
  *
  * Left alone, `position="bottom"` survives as a placement that is valid and
- * centred, and `align` — a prop Sheaf never declares — falls out of
- * `{{ $attributes }}` onto the panel wrapper as a stray, long-deprecated HTML
- * `align`. Every menu in the kit writes both attributes, so every menu opened
- * centred on its trigger: the member-role picker in the team members table is
- * the one that shows it, a right-aligned trigger with a panel hanging under its
- * middle.
+ * centred, and `align` falls onto the panel wrapper as a stray HTML attribute.
+ * Every menu in the kit writes both, so every menu opens centred on its trigger.
  *
- * Runs ahead of the rename, with the rest of the passes that read Flux's own
- * arrangement, which is also what makes the defaults Flux's: a tag that writes
- * only one of the two is still a Flux tag at this point, so the missing half is
- * `position="bottom"` or `align="start"` rather than anything Sheaf would have
- * defaulted to.
+ * Runs ahead of the rename, which is what makes the defaults Flux's: a tag
+ * writing only one of the two is still a Flux tag here.
  *
- * `align="center"` merges to the bare direction rather than to a `-center`
- * suffix. Sheaf's own default is `bottom-center`, which is not one of Alpine
- * Anchor's placements at all and resolves to plain `bottom` — so the centring
- * this fixes is an accident of that fallback, and the placements worth writing
- * are the four directions plus `-start` and `-end`.
+ * `align="center"` merges to the bare direction rather than a `-center` suffix,
+ * which is not one of Alpine Anchor's placements. A bound `:position` or
+ * `:align` holds an expression, so there is nothing to join; those are reported.
  *
- * A bound `:position` or `:align` holds an expression rather than a placement,
- * so there is nothing to join. Those are left as they are and reported, the way
- * an unmapped tag is: a gap the reader can go and look at beats a guess at what
- * the expression was going to evaluate to.
+ * @see /docs/development/internals/component-mapping#a-placement-is-one-word-not-two
  */
 final class JoinDropdownPlacement extends BladeSweep
 {

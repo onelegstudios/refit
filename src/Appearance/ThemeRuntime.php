@@ -13,26 +13,20 @@ use Onelegstudios\Refit\Plan\Actions\RebindAppearanceToTheme;
  * How one library's JavaScript holds the appearance, and how to write to it.
  *
  * Light and dark is the one piece of the kit that lives in a runtime rather than
- * in a component, so it is the one piece a rename cannot carry across. Flux ships
- * an Alpine magic — `$flux.appearance` for the stored preference,
- * `$flux.dark` for what that currently resolves to, and an assignment to
- * `$flux.appearance` to change it. Sheaf writes the same feature as `$theme`,
- * where `storedTheme` and `isResolvedToDark` line up property for property and
- * the write does not: `setTheme()` is the only thing that persists the choice and
- * puts `.dark` on the document, and assigning to `storedTheme` would move the
- * control and nothing else.
+ * in a component, so it is the one piece a rename cannot carry across. Flux's
+ * `$flux` and Sheaf's `$theme` line up property for property, and the write does
+ * not: `setTheme()` is the only thing that persists the choice and puts `.dark`
+ * on the document, where Flux took an assignment.
  *
  * So a switch refit writes is written against the runtime the project is ending
- * on, rather than written in Flux and translated afterwards. The translation
- * exists — {@see RebindAppearanceToTheme} is what carries the kit's own appearance
- * controls onto `$theme` during a migration — but it has no answer for a write,
- * by design: there is no sound rewrite of an arbitrary assignment, so it reports
- * one instead. A control refit is authoring from scratch should not be arriving
- * at that report.
+ * on rather than written in Flux and translated afterwards.
+ * {@see RebindAppearanceToTheme} carries the kit's own controls across during a
+ * migration, but it has no answer for a write by design, and reports one
+ * instead.
  *
  * Which is what makes this a value object with one entry per library and no
- * fallback: a library refit knows nothing about is a library whose dark mode it
- * cannot write, and {@see SwitchVariant} is a shape rather than a runtime.
+ * fallback: a library refit knows nothing about is one whose dark mode it cannot
+ * write.
  */
 final class ThemeRuntime
 {

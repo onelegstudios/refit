@@ -18,10 +18,10 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Put every layout in the layouts directory, and lose the folders.
  *
- * `layouts/app.blade.php` does nothing but render `layouts/app/sidebar.blade.php`
- * around its slot, so the shell every view names is in a file no view names. The
- * variant each delegating layout renders is folded into it, the rest move up
- * beside it as `layouts/app-header.blade.php`, and the folders go:
+ * `layouts/app.blade.php` does nothing but render
+ * `layouts/app/sidebar.blade.php` around its slot, so the shell every view names
+ * is in a file no view names. The variant each delegating layout renders is
+ * folded into it, the rest move up beside it, and the folders go:
  *
  *     resources/views/layouts/
  *     ├── app.blade.php          ← was app/sidebar.blade.php
@@ -30,15 +30,13 @@ use Onelegstudios\Refit\Project\Project;
  *     ├── auth-card.blade.php
  *     └── auth-split.blade.php
  *
- * Which one is folded is read from the delegating layout, as {@see KeepOneLayout}
- * reads it, so this cannot pick a different shell than the application already
- * has. The two tasks answer different questions — whether the variants nothing
- * renders are worth keeping, and whether the ones that stay need a folder — so
+ * Which one is folded is read from the delegating layout, as
+ * {@see KeepOneLayout} reads it. The two tasks answer different questions, so
  * either is worth running without the other.
  *
- * It all happens in the reconcile stage, once the tree has settled: pick this and
- * the deletions together and there is nothing left for this to flatten, which is
- * the whole point of asking both.
+ * It all happens in the reconcile stage, once the tree has settled.
+ *
+ * @see /docs/tasks#flatten-the-layout-folders
  */
 final class FlattenLayouts implements Task
 {

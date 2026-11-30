@@ -10,40 +10,30 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Give a nav item's icon back the size a second escape takes off it.
  *
- * Sheaf's `navlist.item` and `navbar.item` size their icon with a variant written
- * to lose: `[:where(&)]:size-5` compiles to a zero-specificity rule, so a caller's
- * own `icon:class="size-4"` beats it without needing `!`. Both components add it
- * the same way, and it is the way that breaks it:
+ * Sheaf's `navlist.item` and `navbar.item` size their icon with a variant
+ * written to lose, so a caller's own `icon:class` beats it without `!`. Both
+ * components add it the same way, and it is the way that breaks it:
  *
  *     :attributes="$iconAttributes->class('[:where(&)]:size-5')"
  *
- * `class()` is `merge()`, and `merge()` HTML-escapes what it is given — so the bag
- * carries `[:where(&amp;)]:size-5` from here on. That is correct exactly once, and
- * this class is written into the DOM twice: `x-ui.icon` takes the bag in through
- * `:attributes` and hands it straight back out through `<x-dynamic-component>`,
- * which is a component tag, so the compiler escapes the value again on the way to
- * the icon set's `<svg {{ $attributes }}>`. The browser undoes one of the two and
- * the class lands as `[:where(&amp;)]:size-5`, which names no rule Tailwind wrote.
+ * `class()` is `merge()`, which HTML-escapes what it is given. That is correct
+ * once, and the class is written into the DOM twice: `x-ui.icon` hands the bag
+ * back out through `<x-dynamic-component>`, which escapes it again. The class
+ * lands naming no rule Tailwind wrote.
  *
- * Nothing about that is visible while the icons are Heroicons. `wireui/heroicons`
- * draws every glyph with `width="24" height="24"` on the `<svg>` itself, so the
- * dead class costs nothing and the icon is 24px because the artwork said so.
- * `wireui/phosphoricons` ships a `viewBox` and no dimensions, leaving the size
- * entirely to the class that is no longer there — and an `<svg>` with auto width
- * inside the item's own flex row lays out at zero. So a Phosphor sidebar renders
- * its labels, keeps their gutter, and draws no icons at all.
+ * Heroicons hid that, drawing every glyph at `width="24" height="24"`. Phosphor
+ * ships a `viewBox` and no dimensions, so with the class gone an `<svg>` with
+ * auto width in the item's flex row lays out at zero: labels, their gutter, and
+ * no icons at all.
  *
- * `merge()` takes an `$escape` argument and appends a class the same way, so the
- * fix is to add the variant without the escape that is one too many. The
- * `:where()` survives intact, which is the point of it: `icon:class` goes on
- * winning.
+ * `merge()` takes an `$escape` argument, so the fix is to add the variant
+ * without the escape that is one too many. The `:where()` survives, which is the
+ * point of it.
  *
- * One of the three places refit edits Sheaf's own source rather than the kit's,
- * for the reason the other two give: `sheaf:install` copies these files into the
- * project, which is what makes them the project's to fix, and no caller can reach
- * a class the component writes for itself. It matches on the call rather than on a
- * line, so a Sheaf that has fixed this upstream — or sized its icons some other
- * way — has nothing here to change.
+ * One of the three places refit edits Sheaf's own source, so a later
+ * `sheaf:install` puts it back. It matches on the call rather than on a line.
+ *
+ * @see /docs/development/internals/component-mapping#a-class-escaped-twice-is-not-a-class
  */
 final class SizeNavItemIcons extends BladeSweep
 {

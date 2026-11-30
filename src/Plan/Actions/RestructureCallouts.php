@@ -20,22 +20,19 @@ use Onelegstudios\Refit\Project\Project;
  * <flux:callout variant="danger" icon="x-circle" heading="{{ $message }}" />
  * ```
  *
- * Sheaf's alert takes both as children — `<x-ui.alerts.heading>` and
- * `<x-ui.alerts.description>` — and declares neither prop, so the rename alone
- * drops `heading` on the wrapper div as a stray HTML attribute and the callout
- * renders as an icon, a border and no words at all. Every starter kit variant
- * writes exactly the line above, and it is the one that tells you why a
- * two-factor code was rejected.
+ * Sheaf's alert takes both as children and declares neither prop, so the rename
+ * alone drops `heading` on the wrapper div as a stray HTML attribute and the
+ * callout renders as an icon, a border and no words. Every variant writes that
+ * line, and it is the one that tells you why a two-factor code was rejected.
  *
- * The expansion is Flux's own: its component renders the shorthands by writing
- * `<flux:callout.heading>{{ $heading }}</flux:callout.heading>`, so this puts the
- * longhand the kit could have written into the file and leaves the rename to
- * translate it — the same two steps {@see RestructureOverlays} takes a tooltip's
- * `content` through. Which is why this runs before the rename, while the markup
- * still says `flux:`.
+ * The expansion is Flux's own: its component renders the shorthand by writing
+ * the longhand child, so this puts that in the file and leaves the rename to
+ * translate it. Which is why it runs before the rename.
  *
  * A callout already writing its own children keeps them, and gains whichever
- * child the attribute was standing in for above them.
+ * child the attribute was standing in for.
+ *
+ * @see /docs/development/internals/component-mapping#a-slot-is-not-always-read
  */
 final class RestructureCallouts extends BladeSweep
 {

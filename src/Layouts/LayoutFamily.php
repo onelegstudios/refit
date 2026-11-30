@@ -27,12 +27,14 @@ use Onelegstudios\Refit\Tasks\KeepOneLayout;
  *         └── split.blade.php
  *
  * So "which layout does this application use" is one line in one file, and three
- * different parts of refit need to read it: the question {@see LayoutChoice} puts
- * to the user, the deletions {@see KeepOneLayout} plans, and the fold
- * {@see FlattenLayouts} performs. This is that reading, in one place.
+ * parts of refit read it: the question {@see LayoutChoice} puts to the user, the
+ * deletions {@see KeepOneLayout} plans, and the fold {@see FlattenLayouts}
+ * performs. This is that reading, in one place.
  *
- * It holds no state of its own beyond the family's name — a family is a shape on
- * disk, so every method takes the project it is reading.
+ * It holds no state beyond the family's name, so every method takes the project
+ * it is reading.
+ *
+ * @see /docs/layouts
  */
 final class LayoutFamily
 {

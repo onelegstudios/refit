@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Onelegstudios\Refit\Tasks;
 
 use Onelegstudios\Refit\Contracts\Task;
-use Onelegstudios\Refit\Layouts\LayoutChoice;
 use Onelegstudios\Refit\Layouts\LayoutFamily;
 use Onelegstudios\Refit\Plan\Actions\DeleteFile;
 use Onelegstudios\Refit\Plan\Plan;
@@ -20,18 +19,17 @@ use Onelegstudios\Refit\Project\Project;
  * renders exactly one of the variants sitting in `layouts/<family>/`, and the
  * rest are dead weight from the first commit onwards.
  *
- * Which one survives is not asked here. The run has already asked it — the layout
- * question comes before the task list, and {@see LayoutChoice} is the answer — so
- * this reads {@see Project::renders()} and keeps whichever variant the run is
- * going to leave rendered. Pick a new shell and this task together and the
- * deletions follow the choice; pick the task alone and they follow the kit, which
- * is what it did before there was a question.
+ * Which one survives is not asked here. The layout question comes before the task
+ * list, so this reads {@see Project::renders()} and keeps whichever variant the
+ * run is going to leave rendered — the user's answer where they gave one, the
+ * delegating layout off disk where they did not.
  *
- * Both families are one task because they are one decision. Every kit ships both,
- * so they are always offered together, and the evidence is the same in each case —
- * a layout naming the variant it renders. The plan still lists each deletion, so a
- * single answer hides nothing. Pass your own families to the constructor if your
- * views are laid out differently.
+ * Both families are one task because they are one decision, and every kit ships
+ * both. The plan still lists each deletion, so a single answer hides nothing.
+ * Pass your own families to the constructor if your views are laid out
+ * differently.
+ *
+ * @see /docs/tasks#delete-the-layouts-the-kit-does-not-render
  */
 final class KeepOneLayout implements Task
 {

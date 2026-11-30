@@ -12,22 +12,18 @@ use Symfony\Component\Finder\Finder;
 /**
  * Point `route()` calls at another route, in the PHP a removed one leaves behind.
  *
- * Deleting a route is the easy half. The hard half is everything that still
- * names it, because `route()` on a name Laravel cannot find throws rather than
- * returning an empty string — so a file that mentions it is not stale, it is
- * broken, and a test suite that was green before the run is red after it.
+ * Deleting a route is the easy half. `route()` on a name Laravel cannot find
+ * throws rather than returning an empty string, so a file that mentions it is
+ * not stale but broken, and a green test suite is red after the run.
  *
  * Only the name inside `route()` is touched, in either quote style, and only in
  * the directories it is given. That keeps the rewrite to a substitution with one
- * meaning: this call wanted a route, and the route it wanted is now called
- * something else.
+ * meaning.
  *
- * Which directories is the caller's decision rather than this action's, because
- * the two halves of a project are not the same question. A test naming a route
- * is naming an example of something — a page behind a middleware — and swapping
- * the example keeps the test doing what it was written to do. Application code
- * naming a route is naming a destination, and a destination is a decision
- * nobody should be making on the reader's behalf.
+ * Which directories is the caller's decision. A test naming a route is naming an
+ * example of something, and swapping the example keeps the test doing what it
+ * was written to do; application code naming a route is naming a destination,
+ * which is a decision to leave to whoever made it.
  */
 final class RenameRouteReferences implements Action
 {

@@ -21,6 +21,8 @@ use Onelegstudios\Refit\Project\Project;
  * mechanical — an `@include` that passes data is reported and left alone by
  * {@see ReplaceIncludeWithComponent}. Once every partial has moved out, the
  * directory itself goes too, unless something unplanned is still sitting in it.
+ *
+ * @see /docs/tasks#use-components-instead-of-partials
  */
 final class PromotePartialsToComponents implements Task
 {

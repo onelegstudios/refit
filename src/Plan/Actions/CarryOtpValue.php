@@ -17,47 +17,27 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Carry an OTP's value into the form it is posted from.
  *
- * Flux's `<flux:otp name="code">` renders a `<ui-otp>` custom element that keeps
- * a single hidden input named `code` holding the joined digits, so an ordinary
- * `<form method="POST">` submits the whole code. Sheaf's `<x-ui.otp>` has no such
- * input. Its `name` is a declared prop that `otp.input` reads back with `@aware`,
- * so the name lands on *every* digit box instead — six inputs called `code`, of
- * which PHP keeps the last. The two-factor challenge therefore posts a single
- * digit, and Fortify answers every login with "The provided two factor
- * authentication code was invalid."
+ * Flux's `<flux:otp name="code">` keeps one hidden input holding the joined
+ * digits. Sheaf's `name` is a prop every digit box reads back with `@aware`, so
+ * the two-factor challenge posts a single digit and Fortify rejects every login.
  *
- * Sheaf's own answer is `wire:model`: the component entangles the property and
- * Livewire carries it, which is what the kit's two-factor *setup* modal does and
- * why that page survives the rename. The challenge page is not Livewire — it is a
- * plain POST to `two-factor.login.store`, with the digits held in Alpine through
- * `x-model` — and there Sheaf leaves nothing for the browser to submit.
- *
- * So the name comes off the tag, and the Alpine value the component already
- * writes back is posted through a hidden input of refit's own:
+ * So the name comes off the tag and the Alpine value the component already
+ * writes back is posted through a hidden input:
  *
  * ```blade
  * <x-ui.otp x-model="code" length="6" class="mx-auto" />
  * <input type="hidden" name="code" x-bind:value="code" />
  * ```
  *
- * Taking `name` off is half the fix rather than a tidy-up: left on, its six
- * namesakes outrank the hidden input and the last digit box is still what posts.
- *
- * The second half is that Sheaf's digit boxes are unconditionally `required`,
- * which Flux's were not. The challenge page keeps its recovery-code form in the
- * same `<form>`, behind `x-show`, and a required control that is `display: none`
- * is still submitted against — the browser refuses the submit outright with "an
- * invalid form control is not focusable" and the button does nothing at all. The
- * page already guards its own recovery input with `x-bind:required`, but nothing
- * outside Sheaf can reach the boxes Sheaf generates, so the OTP is wrapped in the
- * one element that disables its descendants from above:
+ * The other half is that Sheaf's digit boxes are unconditionally `required`, and
+ * a required control hidden with `x-show` still blocks the submit. A disabled
+ * fieldset is exempt from validation *and* submits nothing, so it does both jobs:
  *
  * ```blade
  * <fieldset class="contents" x-bind:disabled="showRecoveryInput">
  * ```
  *
- * which does both jobs at once — a disabled fieldset is exempt from validation
- * *and* submits nothing, so the recovery post carries `recovery_code` alone.
+ * @see /docs/development/internals/component-mapping#a-value-is-not-always-posted
  */
 final class CarryOtpValue extends BladeSweep
 {

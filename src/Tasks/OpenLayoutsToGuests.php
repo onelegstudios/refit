@@ -26,52 +26,24 @@ use Onelegstudios\Refit\Questions\Question;
 /**
  * Let the application layouts render whether or not anybody is signed in.
  *
- * The kit draws its shell for one kind of visitor. `layouts/app/sidebar.blade.php`
- * reads `auth()->user()->name` where the profile goes, `auth()->user()->initials()`
- * in the mobile header, and posts to `route('logout')` from the menu — none of it
- * asking first. So the layout every signed-in page names cannot be used by a page
- * that is open to everybody: point a marketing page, a pricing page or a public
- * share link at `<x-layouts::app>` and the view fails on a null user rather than
- * rendering without one.
- *
- * That is a structural decision rather than a missing feature, and it is the one
- * this task reverses. The signed-in chrome goes behind `@auth`, the way in the
- * kit still has to offer takes the user menu's place for a guest, and both
- * states render the same shell:
- *
- *     @auth
- *         <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
- *
- *     @else
- *         <div class="hidden lg:flex items-center gap-2">
- *             <flux:button :href="route('login')" variant="subtle" class="flex-1">{{ __('Log in') }}</flux:button>
- *             <flux:button :href="route('register')" variant="primary" class="flex-1">{{ __('Register') }}</flux:button>
- *         </div>
- *
- *     @endauth
+ * The kit's shell dereferences the user without asking first, so the layout
+ * every signed-in page names cannot be used by a public page. This task puts the
+ * signed-in chrome behind `@auth` and gives a guest the way in where the user
+ * menu was, so both states render the same shell.
  *
  * What counts as signed-in chrome is read out of the markup rather than listed
- * anywhere, which is what lets one task cover five kits and two libraries — and a
- * sixth kit refit has never seen. {@see GuardSignedInChrome} is where that
- * reading happens.
+ * anywhere, which is what lets one task cover five kits and two libraries.
+ * {@see GuardSignedInChrome} is where that reading happens.
  *
- * What the ways in show is asked rather than decided, because the project cannot
- * answer it — but only the half of it this task owns: a button with words on it,
- * or an icon standing in for them. Whether the words get an icon beside them is
- * every button's question rather than these two's, so it is left to
- * {@see IconButtons}, which sweeps after this task and reads a way in made of
- * words the way it reads the kit's own buttons. Run both and the pair ends up
- * icon-and-label, the way the kit's menu items read; run this one alone and a
- * guest gets the words.
- *
- * The icons themselves are not a choice — they are spelled in whichever set the
- * run is heading for, and on a Lucide run the task that names one brings the
- * artwork for it, because nothing else in the run can know it is coming.
+ * What the ways in show is asked — words, or an icon standing in for them.
+ * Whether words get an icon beside them is every button's question, so it is
+ * left to {@see IconButtons}, which sweeps after this task.
  *
  * Only the application family is touched. The auth layouts already render for a
- * guest, that being their whole job, and every other view holding an
- * `auth()->user()` is behind an `auth` middleware. Pass your own family to the
- * constructor if your shell is called something else.
+ * guest, and every other view holding an `auth()->user()` is behind an `auth`
+ * middleware.
+ *
+ * @see /docs/tasks#let-the-app-layouts-render-for-a-guest
  */
 final class OpenLayoutsToGuests implements Asks, Task
 {
@@ -298,26 +270,25 @@ final class OpenLayoutsToGuests implements Asks, Task
     }
 
     /**
-     * Bring the artwork for an icon this task is the only one naming.
+     * Bring the artwork for the Lucide icons this task is the first to name.
      *
      * Flux draws Lucide through override files, and the icon pass generates one
-     * for every Lucide name the project already uses. The sign-in arrow is in
-     * the kit nowhere — refit is what puts it there — so the task that names it
-     * is the task that has to bring its drawing. Without the file, Flux resolves
-     * the name against its own Heroicons and the shell ends up with one icon
-     * from the set the project just left.
+     * for every Lucide name the project already uses. The sign-in arrow is a name the
+     * project does not use yet, so the task that names it brings its drawing.
      *
-     * An override the icon pass is already writing is left to it: `user-plus` is
-     * in the teams kits, and the same file planned twice is a preview line
-     * promising work nobody needs.
+     * The tree is read rather than the table, so only names that are actually
+     * going to be written are planned, and an override somebody else is already
+     * writing is left to them.
      *
-     * Nothing to bring where the ways in are made of words, either: the icon
-     * they may end up with is {@see IconButtons}' to name, and so its artwork is
-     * {@see IconButtons}' to bring.
+     * Without the file, Flux resolves the name against its own Heroicons and the
+     * shell ends up with one icon from the set the project just left. Where the
+     * ways in are made of words there is nothing to bring: the icon they may end
+     * up with is {@see IconButtons}' to name and to draw.
      *
-     * Nothing to do on any other run. Heroicons needs no file at all — both
-     * libraries resolve a bare name out of the set themselves — and Phosphor
-     * arrives as a Composer package with Sheaf.
+     * Nothing to do on any other run. Heroicons needs no file at all, and
+     * Phosphor arrives as a Composer package with Sheaf.
+     *
+     * @see /docs/icons#icons-a-task-introduces
      */
     private function bundleArtwork(Plan $plan, Project $project): void
     {

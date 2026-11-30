@@ -21,7 +21,7 @@ resources/views/layouts/
     └── split.blade.php
 ```
 
-Each family works the same way. Every view names the family — `layouts.app`,
+Both families work the same way. Every view names the family — `layouts.app`,
 `layouts.auth` — and that file is a wrapper that renders exactly one of the
 variants in the folder beside it:
 
@@ -39,8 +39,8 @@ question refit asks.
 
 ## The question
 
-It comes after [icons](/docs/icons) and before the
-[task list](/docs/tasks), one question per family:
+It comes after [icons](/docs/icons) and before the [task list](/docs/tasks), one
+question per family:
 
 > **Which layout should the signed-in pages use?**
 >
@@ -53,14 +53,12 @@ It comes after [icons](/docs/icons) and before the
 > - Card — the form centred in a bordered card
 > - Split — the form beside a dark panel with an inspiring quote
 
-The layout you are already rendering is the default, so pressing enter twice
-keeps what the kit gave you. A family with only one layout left in its folder is
-not asked about — there is nothing to choose between — and neither is one whose
-wrapper renders something refit cannot read as one of the family's variants.
+The layout you already render is the default, so pressing enter twice keeps what
+the kit gave you.
 
-Asked up front rather than offered as a task, for the same reason
-[Flux Pro](/docs/libraries#flux-pro) is: it decides what the
-project *is* before anything is planned, and the plan after it reads the answer.
+A family is not asked about when there is nothing to choose between — only one
+layout left in its folder — or when its wrapper renders something refit cannot
+read as one of the family's variants.
 
 ## What changes
 
@@ -74,22 +72,22 @@ Write
 ```
 
 Every variant takes the same slot and the wrapper passes the same attributes
-through either way, so switching shells really is a rename of one tag and its
-closing form. Answer with the layout you already render and nothing is planned
-at all.
+through either way, so switching shells really is a rename of one tag. Answer
+with the layout you already render and nothing is planned at all.
 
 The second line is the one addition. The header layout's top bar is a Flux
-`container`, which centres it and caps it at the content width; the sidebar
-layout's is not, because a sidebar does the capping. The `<flux:main>` the
-wrapper puts the slot in has to agree with whichever bar is above it, or the page
-runs out to the window edges under a bar that stops well short of them. Choosing
-the sidebar layout on a project that had been containing its main takes the
-attribute off again.
+`container`, which caps it at the content width; the sidebar layout's is not,
+because a sidebar does the capping.
 
-That line is skipped on a project [moving to Sheaf](/docs/libraries).
-Sheaf's main is a grid area of its own layout component rather than a wrapper
-around the slot, so the migration takes the element out of the wrapper
-altogether and the layout it writes handles its own width.
+The `<flux:main>` has to agree with whichever bar is above it, or the page runs
+out to the window edges under a bar that stops well short of them. Choosing the
+sidebar layout on a project that had been containing its main takes the attribute
+off again.
+
+That line is skipped on a project [moving to Sheaf](/docs/libraries). Sheaf's
+main is a grid area of its own layout component, so the migration takes the
+element out of the wrapper altogether and the layout it writes handles its own
+width.
 
 ## What does not change
 
@@ -97,11 +95,11 @@ The layouts you did not choose stay exactly where they are. Choosing is all this
 question does, which leaves the two layout tasks to do what they always did:
 
 - [Delete the layouts the kit does not render](/docs/tasks#delete-the-layouts-the-kit-does-not-render)
-  keeps the layout the run is going to render and deletes the rest — so picking a
+  keeps the layout the run is going to render and deletes the rest. So picking a
   new shell and this task together deletes the ones you turned down, not the one
   you just chose.
-- [Flatten the layout folders](/docs/tasks#flatten-the-layout-folders)
-  folds the chosen layout into the wrapper and moves the others up beside it.
+- [Flatten the layout folders](/docs/tasks#flatten-the-layout-folders) folds the
+  chosen layout into the wrapper and moves the others up beside it.
 
 Pick a new shell and both tasks, and you end with one file: the layout you chose,
 with the wrapper's `<flux:main>` standing where its `{{ $slot }}` was.
@@ -115,6 +113,7 @@ php artisan refit --answers='{"layouts":{"app":"header","auth":"split"},"tasks":
 ```
 
 A family left out keeps the layout it renders now, and so does one answered with
-a layout the kit does not have — refit reads the wrapper rather than honouring an
-answer it cannot carry out. The layouts on offer are the files in the folder, so
-a variant of your own is asked about and answerable by its own filename.
+a layout the kit does not have.
+
+The layouts on offer are the files in the folder, so a variant of your own is
+asked about and answerable by its own filename.

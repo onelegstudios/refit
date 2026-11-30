@@ -10,30 +10,24 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Take out the branch that chose between two brands, now that there is one.
  *
- * Flux ships two brand components — `flux:brand` for a header and
- * `flux:sidebar.brand` for a sidebar — so the kit's logo component takes a
- * `sidebar` prop and writes the whole brand out twice to pick between them. Its
- * `@if($sidebar)` arm renders `<flux:sidebar.brand>`, its `@else` arm renders
- * `<flux:brand>`, and the two are otherwise the same markup.
+ * Flux ships `flux:brand` for a header and `flux:sidebar.brand` for a sidebar,
+ * so the kit's logo component takes a `sidebar` prop and writes the whole brand
+ * out twice to pick between them.
  *
  * Sheaf ships one brand, and {@see MapComponentTags} sends both names to it. So
- * the two arms come out of the rename byte for byte identical, and the prop that
- * chose between them has nothing left to choose. Left alone it is a conditional
- * whose answer cannot matter, wrapped around a duplicate of the markup underneath
- * it — and every later edit to the logo has to be made twice or the two arms
- * drift apart.
+ * the two arms come out of the rename byte for byte identical, and the prop has
+ * nothing left to choose — a conditional wrapped around a duplicate that every
+ * later edit has to be made to twice.
  *
  * The branch goes, the surviving arm is un-indented into its place, and the prop
- * goes with it. Refit's own layout stubs stop passing `:sidebar` in the same
- * change; a call site refit did not write that still passes it lands the value in
- * `$attributes` instead, where Sheaf's brand merges it onto its `<a>` as a stray
- * `sidebar="1"`. That is inert, and the alternative — keeping a prop declared so
- * that nothing can read it — hides the same call site rather than fixing it.
+ * goes with it. A call site refit did not write that still passes `:sidebar`
+ * lands the value in `$attributes`, where Sheaf's brand merges it onto its `<a>`
+ * as a stray and inert `sidebar="1"`.
  *
- * Anchored on the shape rather than on the path, because the logo component moves:
- * `NamespaceComponents` turns `app-logo.blade.php` into `brand/logo.blade.php`.
- * This runs in the reconcile stage over the settled tree, so it finds it wherever
- * that left it.
+ * Anchored on the shape rather than on the path, because the logo component
+ * moves. This runs in the reconcile stage over the settled tree.
+ *
+ * @see /docs/development/internals/component-mapping#two-components-becoming-one-leaves-a-choice-behind
  */
 final class MergeBrandVariants extends BladeSweep
 {

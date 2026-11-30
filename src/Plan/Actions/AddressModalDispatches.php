@@ -17,40 +17,32 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Address the modal events the kit raises itself to the modal that is listening.
  *
- * Both libraries open and close a modal with browser events called `open-modal`
- * and `close-modal`, which is what makes these survive every pass looking
- * correct. What differs is the envelope. Flux read the modal's `name` out of the
- * event; Sheaf's modal listens on the window and answers only when `detail.id`
- * matches the id it resolved for itself. An event with the wrong key, or with a
- * bare string where an object was wanted, is received and ignored — and nothing
- * anywhere says so.
+ * Both libraries open and close a modal with `open-modal` and `close-modal`,
+ * which is what makes these survive every pass looking correct. What differs is
+ * the envelope: Flux read the modal's `name`, Sheaf answers only when
+ * `detail.id` matches the id it resolved for itself.
  *
- * The kit raises them in two spellings.
- *
- * **From PHP**, once the work is done:
+ * The kit raises them in two spellings. **From PHP**, once the work is done:
  *
  *     $this->dispatch('close-modal', name: 'invite-member');
  *
- * Livewire sends named arguments as the event's detail, so only the argument is
- * wrong. The id is already the value `name` held — `MapComponentTags` pairs
- * `<flux:modal name="…">` with `<x-ui.modal id="…">` on exactly that string — so
- * this is a rename of the key and nothing else. Left alone, the invitation sends,
- * the toast appears, the list updates, and the dialog stays open on top of it.
+ * Livewire sends named arguments as the event's detail, so only the key is
+ * wrong. Left alone, the invitation sends, the toast appears, the list updates,
+ * and the dialog stays open on top of it.
  *
  * **From Alpine**, on the button that opens one:
  *
  *     x-on:click.prevent="$dispatch('open-modal', 'create-team')"
  *
- * Those sit inside a `<flux:modal.trigger>` that the rename turns into
- * `<x-ui.modal.trigger>`, which opens the modal by id on its own — so the
- * dispatch is not merely mis-addressed, it is redundant, and it goes along with
- * an `x-data=""` whose only job was to give it a scope to run in. A dispatch
- * outside a trigger is the case where something really is being asked for, and
- * is rewritten to the call that does it: `$modal.open(…)`.
+ * Those sit inside a trigger that opens the modal by id on its own, so the
+ * dispatch is redundant and goes, along with the `x-data=""` that only gave it a
+ * scope. A dispatch outside a trigger is really asking for something, and
+ * becomes `$modal.open(…)`.
  *
- * `<flux:modal.close>` — the Cancel button — is the same family from the other
- * side, and belongs to `RestructureOverlays`, which is where the wrapper it lives
- * in gets rewritten.
+ * `<flux:modal.close>` is the same family from the other side, and belongs to
+ * {@see RestructureOverlays}.
+ *
+ * @see /docs/development/internals/component-mapping#a-shared-event-is-not-a-shared-envelope
  */
 final class AddressModalDispatches implements Action
 {

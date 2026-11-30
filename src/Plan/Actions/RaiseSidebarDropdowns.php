@@ -17,26 +17,22 @@ use Onelegstudios\Refit\Project\Project;
  *
  * Sheaf's sidebar is `scrollable` by default, and CSS makes an `overflow-x` of
  * `visible` compute to `auto` whenever the other axis is not visible — so the
- * sidebar clips on both axes at its 256px. A dropdown panel anchored inside it
- * has a floor of `min-w-56` and grows to fit its contents, which for the team
- * switcher measures 265px against that 256px: the right-hand edge of the menu is
- * simply cut off.
+ * sidebar clips on both axes at its 256px. The team switcher's panel measures
+ * 265px, and the right-hand edge is cut off.
  *
- * `portal` fixes the clipping by teleporting the panel to the body — and on its
- * own trades the bug for a worse one. At the body the panel is no longer a
- * descendant of the sidebar, so it stops winning by position and starts losing by
- * z-index: Sheaf's panel is `z-50` and Sheaf's sidebar carries an inline
- * `style="z-index:99"`, which beats every class including Sheaf's own
- * `md:…:z-auto`. The sidebar then paints over the whole menu and the trigger
- * reads as dead.
+ * `portal` fixes the clipping by teleporting the panel to the body, and on its
+ * own trades the bug for a worse one: at the body the panel stops winning by
+ * position and starts losing by z-index to the sidebar's inline
+ * `style="z-index:99"`, so the sidebar paints over the whole menu.
  *
  * So both go on together, and neither is any use without the other. The `!` is
  * load-bearing: `z-50` is on the panel's own class list, and a plain utility
  * alongside it is only a specificity tie.
  *
- * This is the same pair refit writes into the user menu it renders from a stub.
- * The difference is ownership — the team switcher is a kit file that refit
- * rewrites rather than authors, so it gets here instead.
+ * The same pair is in the user menu stub. The difference is ownership — the team
+ * switcher is a kit file refit rewrites rather than authors.
+ *
+ * @see /docs/development/internals/component-mapping#an-overlay-has-to-clear-what-it-opens-over
  */
 final class RaiseSidebarDropdowns extends BladeSweep
 {

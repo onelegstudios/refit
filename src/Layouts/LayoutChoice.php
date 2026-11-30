@@ -19,21 +19,18 @@ use Onelegstudios\Refit\Tasks\KeepOneLayout;
  * Which layout each family should render, as the user answered it.
  *
  * The kit ships two app shells and three auth layouts, renders one of each, and
- * leaves the rest on disk — so the application you were given is one line in
- * `layouts/app.blade.php` away from a different-looking application. The project
- * cannot answer which one you want: every variant is equally installed, and the
- * one being rendered is the kit's choice rather than yours.
+ * leaves the rest on disk. The project cannot answer which one you want: every
+ * variant is equally installed, and the one being rendered is the kit's choice.
  *
  * Asked up front beside the library and the icon set rather than offered as a
- * task, for the reason the Flux Pro question is: it decides what the project *is*
- * before anything is planned, and the plan after it reads the answer.
- * {@see KeepOneLayout} keeps the variant that is going to be rendered rather than
- * the one that was, so picking a new shell and the cleanup together deletes the
- * layouts you did not choose — not the one you just did.
+ * task, because it decides what the project *is* before anything is planned.
+ * {@see KeepOneLayout} keeps the variant that is going to be rendered rather
+ * than the one that was.
  *
- * Choosing is all this does. The variants you did not pick stay on disk, where
- * the cleanup task will delete them and the flattening task will move them up
- * beside the layouts, exactly as they did before there was a question.
+ * Choosing is all this does. The variants you did not pick stay on disk, for the
+ * cleanup and flattening tasks to deal with.
+ *
+ * @see /docs/layouts
  */
 final class LayoutChoice
 {

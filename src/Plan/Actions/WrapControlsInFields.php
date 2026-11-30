@@ -18,19 +18,11 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Give the controls Sheaf will not label or error a field to do both in.
  *
- * Flux's input draws its own label and its own validation message:
- * `<flux:input name="email" :label="__('Email address')" />` is the label, the
- * control, the spacing and the error in one tag. Sheaf splits those apart —
- * `x-ui.field` is the wrapper, `x-ui.label` the text, `x-ui.error` the message,
- * `x-ui.input` only ever the control — so the rename leaves a `label` on a
- * component that has no prop for it and an error the page has stopped rendering
- * at all. Which is worse than it sounds, because nothing complains: `input` and
- * `otp` pass the label through to the wrapper div, where it becomes an HTML
- * attribute nobody renders, and `select` declares the prop and then never writes
- * it out. Both simply stop appearing. In the plainest kit that is twenty controls
- * across eleven files — every field of login, register, both password pages, the
- * profile and security pages — arriving as unlabelled boxes that reject you
- * without saying why.
+ * Flux's input is the label, the control, the spacing and the error in one tag.
+ * Sheaf splits those apart, and nothing complains when a label arrives on a
+ * control with no prop for it: `input` and `otp` pass it through to the wrapper
+ * div, and `select` declares the prop and never renders it. Both simply stop
+ * appearing — twenty controls across eleven files in the plainest kit.
  *
  * So the label comes off the tag and both are written around it, in the field
  * Sheaf expects to find all three in:
@@ -43,20 +35,15 @@ use Onelegstudios\Refit\Project\Project;
  * </x-ui.field>
  * ```
  *
- * The label's value moves verbatim, quotes and all, so `__()` stays a call and a
- * `{{ }}` stays an echo. Flux's `label:sr-only` — how the two-factor pages hide
- * the label on their code field — becomes `class="sr-only"` on the label, because
- * hiding it from sight while leaving it to a screen reader was the point.
+ * The label's value moves verbatim, so `__()` stays a call. `label:sr-only`
+ * becomes `class="sr-only"` on the label.
  *
  * The error is keyed the way Flux keyed it: `name` when the control has one, the
- * Livewire property otherwise, and no error at all when it has neither, because a
- * message no bag can be asked for is worse than none. The kit's one unlabelled
- * input — the recovery code, which this sweep never touches — writes its own
- * `@error` block already, so nothing is doubled up.
+ * Livewire property otherwise, and no error at all when it has neither.
  *
- * A control already inside a field gets the label alone: a project that has
- * written its own field has said how it wants errors shown, and a second wrapper
- * would only double the spacing.
+ * A control already inside a field gets the label alone.
+ *
+ * @see /docs/development/internals/component-mapping#a-label-is-not-always-a-prop
  */
 final class WrapControlsInFields extends BladeSweep
 {

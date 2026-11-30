@@ -17,25 +17,22 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Restate the alignment Sheaf's text components stop inheriting.
  *
- * The kit centres text the CSS way: `text-center` goes on a wrapping div and
- * everything inside inherits it. `<x-auth-header>` is the one every user sees —
- * a `flex w-full flex-col text-center` div around a heading and a subheading —
- * and the two-factor setup modal and the empty passkey list do the same thing.
+ * The kit centres text the CSS way: `text-center` on a wrapping div, and
+ * everything inside inherits it. `<x-auth-header>` is the one every user sees.
  *
  * Sheaf's components declare their own `text-align`, so inheritance stops
- * carrying that the moment the tags are renamed. `<x-ui.heading>` writes
- * `text-start` into its own class list and `<x-ui.text>` writes a
- * `[:where(&)]:text-start` default; either way the element sets the property
- * itself, and a declared value beats an inherited one however faint it is. Left
- * alone, every auth page in the kit comes out left-aligned.
+ * carrying it the moment the tags are renamed — and a declared value beats an
+ * inherited one however faint it is. Left alone, every auth page in the kit
+ * comes out left-aligned.
  *
- * So the alignment is restated on the tag itself, with `!` — Tailwind emits
+ * So the alignment is restated on the tag itself, with `!`. Tailwind emits
  * `.text-start` after `.text-center`, so a plain `text-center` on the tag would
- * be a specificity tie that the heading's own class wins.
+ * be a specificity tie the component's own class wins.
  *
  * Only divs are read for the enclosing alignment, and only alignments that
- * differ from Sheaf's own `text-start` default are restated. That covers every
- * case the kit has without the sweep having to model CSS inheritance in general.
+ * differ from Sheaf's own default are restated.
+ *
+ * @see /docs/development/internals/component-mapping#alignment-is-not-only-a-rename
  */
 final class PreserveTextAlignment extends BladeSweep
 {

@@ -9,7 +9,6 @@ use Onelegstudios\Refit\Blade\Edits;
 use Onelegstudios\Refit\Blade\Element;
 use Onelegstudios\Refit\Blade\Nesting;
 use Onelegstudios\Refit\Blade\TagParser;
-use Onelegstudios\Refit\Libraries\Sheaf\ComponentMap;
 use Onelegstudios\Refit\Libraries\Vocabulary;
 use Onelegstudios\Refit\Plan\Report;
 use Onelegstudios\Refit\Project\Project;
@@ -18,47 +17,16 @@ use Onelegstudios\Refit\Project\Project;
  * Put the parts of an application layout that need a signed-in user behind
  * `@auth`, so the shell renders for a guest as well.
  *
- * The kit's application shell dereferences the user without asking whether there
- * is one — `auth()->user()->name`, `auth()->user()->initials()`, a log out form —
- * so the layout every signed-in page names is a layout no public page can use.
- * Reach for it from a marketing page, a pricing page or a shared link and the
- * view fails on a null user rather than rendering without one.
+ * What to guard is read out of the markup rather than listed here. An element
+ * needs a user when its own source dereferences one, or when something it
+ * renders does — so the sweep follows a tag into the files that decide what it
+ * renders. Each find then grows into its parent only while everything in that
+ * parent depends on the user.
  *
- * What has to be guarded is read out of the markup rather than listed here. A
- * piece of chrome needs a user when its own source dereferences one, or when
- * something it renders does: `<x-desktop-user-menu />` carries no `auth()` call
- * of its own, and the component behind it is nothing but one. So the sweep
- * follows a tag to the files that decide what it renders — an anonymous
- * component's view, a single-file Livewire component, a class component's view
- * and its class — and reads those too.
+ * Where the guarded piece has a log out in it, a way in takes its place in the
+ * `@else`. Everything else is guarded with nothing in its place.
  *
- * A find is an element that asks for the user *itself* rather than on a
- * descendant's behalf, which is the same reading run backwards: blank out the
- * children that need a user, and see whether what is left still does. The
- * sidebar holds the user menu and so reads as needing one, and this is what
- * stops it from being treated as a piece of signed-in chrome.
- *
- * Then it grows each find outwards, which is the whole difficulty. The smallest
- * guard is useless: `@auth` around the avatar inside a dropdown leaves the
- * dropdown itself, and a guest gets an empty menu. The largest is worse: the
- * sidebar holds the user menu, so guarding the sidebar hides the navigation with
- * it. So a find grows into its parent only while *everything* in that parent
- * depends on the user, counting whitespace and comments as nothing. The kit's
- * mobile menu grows from the profile to the `<flux:dropdown>` around it and stops
- * at the `<flux:header>`, which also holds the sidebar toggle a guest still
- * needs. The sidebar's `<x-desktop-user-menu />` never grows at all.
- *
- * Where the guarded piece is the user menu — the one piece of chrome with a log
- * out in it — a log in link takes its place in the `@else`, written with the tag
- * of whichever library the project is ending on, and wearing the icon and the
- * label it was given. It is deliberately plain beyond that: the point is that a
- * guest has somewhere to go, not that refit has styled it.
- * Everything else, a team switcher among them, is guarded with nothing in its
- * place, because a guest has no counterpart for it.
- *
- * Only the application layouts are swept. Every other view holding
- * `auth()->user()` is behind an `auth` middleware already, and guarding those
- * would be answering a question nobody asked.
+ * @see /docs/tasks#let-the-app-layouts-render-for-a-guest
  */
 final class GuardSignedInChrome extends BladeSweep
 {
@@ -89,23 +57,16 @@ final class GuardSignedInChrome extends BladeSweep
     private const array USER = ['auth()->user(', 'Auth::user(', 'auth()->id(', 'Auth::id('];
 
     /**
-     * The one thing only a signed-in user can do, and so the tell for a piece of
-     * chrome a guest wants a log in link instead of.
+     * The tell for a piece of chrome a guest wants a way in instead of.
      *
      * @var list<string>
      */
     private const array SIGN_OUT = ["route('logout')", 'route("logout")'];
 
     /**
-     * The `display` utilities, which do not come across onto the link.
-     *
-     * A guarded menu's class list decides where the link shows, so it comes with
-     * it — but a display the kit set on the element being replaced is not the
-     * link's to wear. A button is laid out as a flex row: `block` on it leaves
-     * `items-center` and `justify-center` with nothing to centre, so the label
-     * stops sitting in the middle of it and an icon stops sitting beside the
-     * label. Nothing is needed in its place, because what decided the menu's
-     * width is the sidebar it is a flex child of, and the link is one too.
+     * The `display` utilities, which do not come across onto the link. A button
+     * is laid out as a flex row already, so a `block` on it would leave its own
+     * `justify-center` with nothing to centre.
      *
      * `hidden` is a display too, and deliberately not here: {@see self::HIDDEN}.
      *
@@ -133,49 +94,36 @@ final class GuardSignedInChrome extends BladeSweep
     private const string SPACING = 'items-center gap-2';
 
     /**
-     * What each way in takes of the box they share: an equal part of it.
-     *
-     * The box is as wide as whatever it stands in, and in the sidebar that is
-     * the whole of it — so without this the two sit at the width of their own
-     * labels with the rest of the line empty beside them.
+     * What each way in takes of the box they share: an equal part of it. The box
+     * is as wide as whatever it stands in, so without this the two sit at the
+     * width of their own labels.
      */
     private const string SHARE = 'flex-1';
 
     /**
-     * Not a display this sweep writes, and the reason the others are rewritten
-     * rather than dropped: `hidden` is what the kit hides chrome at a breakpoint
-     * with, and it is the one class the carry-over exists for.
+     * Not a display this sweep writes. `hidden` is what the kit hides chrome at
+     * a breakpoint with, and it is the one class the carry-over exists for.
      */
     private const string HIDDEN = 'hidden';
 
     /**
-     * The button variant for the one of the two ways in to press.
-     *
-     * The one variant name Flux and Sheaf share outright, so it survives a
-     * target's rename pass untouched — {@see ComponentMap::VALUES} says why the
-     * others do not. The quiet one beside it is not shared and so is asked of
-     * the library instead: {@see Vocabulary::$quietVariant}.
+     * The button variant for the one of the two ways in to press. The one
+     * variant name Flux and Sheaf share, so it survives a target's rename pass.
+     * The quiet one beside it is not: {@see Vocabulary::$quietVariant}.
      */
     private const string PROMINENT = 'primary';
 
     /**
-     * The attribute a leading icon goes in.
-     *
-     * The one icon attribute Flux and Sheaf spell the same way, which is why it
-     * is written here rather than asked of the library. They disagree about the
-     * trailing one — `icon-trailing` against `iconAfter` — and nothing here
-     * writes one: a way in reads icon first, the way the kit's own menu items
-     * and sidebar items do.
+     * The attribute a leading icon goes in, and the one icon attribute Flux and
+     * Sheaf spell the same way. Nothing here writes a trailing icon, which they
+     * spell differently.
      */
     private const string ICON = 'icon';
 
     /**
-     * What each way in says, as the kit's own welcome page says it.
-     *
-     * Named rather than written where they are used, because the sweep has to
-     * answer for them before it has written anything: {@see labels()} is read
-     * by the contributor that brings artwork for buttons nobody has written
-     * yet.
+     * What each way in says, as the kit's own welcome page says it. Named rather
+     * than inlined because {@see labels()} has to answer for them before
+     * anything is written.
      *
      * @var array<string, string>
      */
@@ -214,10 +162,6 @@ final class GuardSignedInChrome extends BladeSweep
      * The icons the ways in will wear, for a plan that has to bring the artwork
      * for one of them.
      *
-     * Public for the same reason {@see regions()} is: the task that built this
-     * sweep has to answer a question about what it is going to write before a
-     * line of it has been written.
-     *
      * @return list<string>
      */
     public function icons(): array
@@ -226,18 +170,11 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * The labels this sweep will write with nothing but words on them.
+     * The labels this sweep will write with nothing but words on them, read by
+     * the button sweep: these buttons are not in the tree when the plan is
+     * built, so a label it is told is coming is one it can bring artwork for.
      *
-     * Public for the same reason {@see icons()} is, and asked by a different
-     * contributor: the sweep that puts an icon on a labelled button reads the
-     * tree as it stands when the plan is built, and these buttons are not in it
-     * yet. A label they are told is coming is a label they can bring artwork
-     * for, which on a Lucide run is the difference between the icon the project
-     * is heading for and the one it has just left.
-     *
-     * Empty where there is nothing for that sweep to reach: a way in wearing
-     * its icon already has made the decision, and one with no words in it has
-     * no label to read.
+     * Empty where that sweep has nothing to reach.
      *
      * @return list<string>
      */
@@ -253,10 +190,8 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * The spans this sweep would put behind `@auth`, in source order.
-     *
-     * Public because the task has to answer `appliesTo()` with it: a project
-     * whose shell is guarded already has nothing to be offered.
+     * The spans this sweep would put behind `@auth`, in source order. Public
+     * because the task answers `appliesTo()` with it.
      *
      * @return list<array{start: int, end: int, class: string|null, signsOut: bool}>
      */
@@ -295,10 +230,9 @@ final class GuardSignedInChrome extends BladeSweep
                 continue;
             }
 
-            // An element that needs a user only because something inside it does
-            // is not a find of its own. Leaving it out is what stops the sidebar
-            // — which holds the user menu, and the navigation beside it — from
-            // being read as a piece of signed-in chrome.
+            // An element that needs a user only because something inside it
+            // does is not a find of its own. That is what stops the sidebar,
+            // which holds the user menu, from reading as signed-in chrome.
             $alone = $this->withoutDependents(
                 $this->span($source, $node),
                 $node->open->offset,
@@ -328,7 +262,7 @@ final class GuardSignedInChrome extends BladeSweep
                 'start' => $region->open->offset,
                 'end' => $this->ends($source, $region),
                 // A bound class is an expression rather than a list of
-                // utilities, and carrying it onto a link is not its meaning.
+                // utilities, so it does not come across.
                 'class' => $class instanceof Attribute && ! $class->isBound() ? $class->value : null,
                 'signsOut' => $signsOut[$region->open->offset] ?? false,
             ];
@@ -371,11 +305,9 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * Is this one of the layouts the family is built from?
-     *
-     * Read from the path as it stands when the sweep runs, so the folded
-     * `layouts/app.blade.php` and the `layouts/app-header.blade.php` beside it
-     * are the same family as the `layouts/app/sidebar.blade.php` they were.
+     * Is this one of the layouts the family is built from? Read from the path as
+     * it stands when the sweep runs, so a folded or renamed layout is still the
+     * same family.
      */
     private function isLayout(string $path): bool
     {
@@ -391,16 +323,12 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * Every component tag in the source, paired with its closing tag where it has
-     * one, in source order.
+     * Every component tag in the source, paired with its closing tag where it
+     * has one, in source order. A self-closing tag stands as an element
+     * enclosing nothing.
      *
-     * A self-closing tag is a node as much as a pair is — `<x-desktop-user-menu />`
-     * is the entire user menu as far as the layout can tell — and stands as an
-     * element enclosing nothing.
-     *
-     * Plain HTML is deliberately absent. It is never a candidate for a guard, and
-     * leaving it out of the tree is what makes the growth test above honest: a
-     * `<div>` of markup a guest needs reads as leftover text rather than as a
+     * Plain HTML is deliberately absent, which is what makes the growth test
+     * honest: a `<div>` a guest needs reads as leftover text rather than as a
      * child that was checked.
      *
      * @return list<Element>
@@ -424,8 +352,8 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * The tag families to parse, including the target's own where it is not one
-     * of them already — Sheaf's `x-ui.` is covered by `x-`, and parsing both
+     * The tag families to parse, including the target's own where it is not
+     * already covered — Sheaf's `x-ui.` is covered by `x-`, and parsing both
      * would find every tag twice.
      *
      * @return list<string>
@@ -487,8 +415,7 @@ final class GuardSignedInChrome extends BladeSweep
      * Is there nothing in this element but chrome for the signed-in user?
      *
      * Asked by blanking the children that need a user and seeing what is left.
-     * Whitespace and Blade comments do not count; anything else does, which is
-     * what stops a guard from swallowing the navigation beside a user menu.
+     * Whitespace and Blade comments do not count; anything else does.
      *
      * @param  list<Element>  $nodes
      * @param  array<int, bool>  $needs
@@ -516,8 +443,8 @@ final class GuardSignedInChrome extends BladeSweep
     /**
      * A piece of source with the children that need a user taken out of it.
      *
-     * Two questions are asked by subtraction, and this is both of them: whether
-     * an element holds nothing but signed-in chrome, and whether it asks for the
+     * Both of this sweep's questions are asked by subtraction: whether an
+     * element holds nothing but signed-in chrome, and whether it asks for the
      * user itself rather than on a descendant's behalf.
      *
      * @param  int  $base  where the text starts in the file, since child offsets are absolute
@@ -526,8 +453,7 @@ final class GuardSignedInChrome extends BladeSweep
      */
     private function withoutDependents(string $text, int $base, Element $parent, array $nodes, array $needs, string $source): string
     {
-        // Back to front, so each removal leaves the offsets of the ones still to
-        // come where they were read.
+        // Back to front, so each removal leaves the remaining offsets intact.
         foreach (array_reverse($this->children($parent, $nodes)) as $child) {
             if (($needs[$child->open->offset] ?? false) !== true) {
                 continue;
@@ -598,10 +524,8 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * Is this offset already inside a guard somebody wrote by hand?
-     *
-     * Only Blade's own `@auth` and `@guest` are counted. An `@if` holding the
-     * same question is not, because deciding which `@endif` closed it means
+     * Is this offset already inside a guard somebody wrote by hand? Only Blade's
+     * own `@auth` and `@guest` count — matching an `@if` to its `@endif` means
      * tracking every other `@if` in the file.
      */
     private function guarded(string $source, int $offset): bool
@@ -624,8 +548,7 @@ final class GuardSignedInChrome extends BladeSweep
         $length = $region['end'] - $region['start'];
         $body = substr($source, $region['start'], $length);
 
-        // A region that does not start its own line is left where it is: moving
-        // markup that shares a line with something else is not this sweep's to do.
+        // A region sharing a line with something else is left where it is.
         $indent = $this->indent($source, $region['start']);
         $step = $indent === '' ? '' : '    ';
         $inner = $indent.$step;
@@ -642,7 +565,7 @@ final class GuardSignedInChrome extends BladeSweep
 
     /**
      * A region's lines, each moved in by the level the guard added. The first
-     * carries no indentation of its own — the guard is standing where it was.
+     * carries no indentation of its own, the guard standing where it was.
      */
     private function shift(string $body, string $step): string
     {
@@ -666,29 +589,19 @@ final class GuardSignedInChrome extends BladeSweep
      * ending on: a log in link, and a register link beside it where the kit
      * still has registration to offer.
      *
-     * Where there are two, they go in a box of their own, because the chrome
-     * they replace was one element and its parent laid it out as one. The kit's
-     * `<flux:header>` gives its children no room between them — it is the
-     * children that ask, `mr-2` on the sidebar toggle and `me-1.5` on the icon
-     * navbar — so two links standing loose in it come out touching. The box
-     * asks nothing of the parent and gives the room itself.
+     * Two of them go in a box of their own, because the chrome they replace was
+     * one element and its parent laid it out as one. The guarded region's own
+     * classes go to whichever element stands where the chrome stood.
      *
-     * The guarded region's own classes go to the element that stands where the
-     * chrome stood, the box when there is one, so a menu that was hidden at a
-     * breakpoint is replaced by a way in that is hidden there too.
-     *
-     * Registration is asked of the project rather than written behind a
-     * `Route::has('register')` the way the kit's welcome page asks at render
-     * time, because `install:features` has already run by the time refit does:
-     * what the kit kept is a fact here, not a question.
+     * @see /docs/tasks#the-links-a-guest-gets
      *
      * @return list<string>
      */
     private function waysIn(?string $class, string $step): array
     {
         if (! $this->registration) {
-            // A button is laid out as a flex row already, so nothing says so
-            // here: the only display written is the one a variant is holding up.
+            // A button is a flex row already, so the only display written is
+            // the one a variant is holding up.
             return [$this->link('login', self::LABELS['login'], $this->attribute(
                 $class === null ? [] : $this->classes($class, self::BUTTON),
             ))];
@@ -696,14 +609,13 @@ final class GuardSignedInChrome extends BladeSweep
 
         $carried = $class === null ? [] : $this->classes($class, self::ROW);
 
-        // Register is the one to press, the way the kit's own welcome page has it,
-        // and log in is the quieter half of the pair. Both are said outright:
-        // writing no variant on one of them means an outline button in Flux and
-        // the prominent one in Sheaf, which would make the two read alike there.
+        // Register is the one to press, the way the kit's welcome page has it.
+        // Both variants are said outright: no variant means an outline button
+        // in Flux and the prominent one in Sheaf.
         return [
             sprintf('<div%s>', $this->attribute(array_merge(
-                // A box is a plain element and has to be told how to lay out,
-                // unless the kit's own classes already settle it.
+                // A box is a plain element and has to be told how to lay
+                // out, unless the kit's own classes already settle it.
                 $this->settled($carried) ? [] : [self::ROW],
                 $carried,
                 [self::SPACING],
@@ -715,16 +627,11 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * One way in, named as the kit's own welcome page names it.
+     * One way in, named as the kit's own welcome page names it. Icon names
+     * arrive already spelled in the set the run is heading for.
      *
-     * What it shows is the task's to answer, and the icon it shows with it is
-     * spelled in whichever set the run is heading for — so the name arrives
-     * ready to write rather than being worked out here.
-     *
-     * A way in with nothing but an icon in it still has to say what it is, or a
-     * screen reader is left reading the route: the label the icon stands in for
-     * becomes its `aria-label`, translated the same way the words would have
-     * been.
+     * An icon-only link takes the label it stands in for as its `aria-label`,
+     * or a screen reader is left reading the route.
      */
     private function link(string $route, string $label, string $attribute, ?string $variant = null): string
     {
@@ -756,8 +663,7 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * A `class` attribute, or nothing at all where there is nothing to say — so
-     * a way in standing where unclassed chrome stood carries no attribute.
+     * A `class` attribute, or nothing where there is nothing to say.
      *
      * @param  list<string>  $classes
      */
@@ -786,10 +692,10 @@ final class GuardSignedInChrome extends BladeSweep
                 continue;
             }
 
-            // A display behind a variant is still holding something up — the
-            // `lg:block` beside a `hidden` is what lifts it from `lg` — so the
-            // variant keeps the display the element standing in already has.
-            // One standing on its own has nothing left to say and goes.
+            // A display behind a variant is still holding something up: the
+            // `lg:block` beside a `hidden` is what lifts it from `lg`. So the
+            // variant keeps its breakpoint and takes the new display, while a
+            // display standing on its own goes.
             if ($variant !== '') {
                 $carried[] = $variant.$display;
             }
@@ -801,18 +707,9 @@ final class GuardSignedInChrome extends BladeSweep
     /**
      * Whether a class list already says how the element displays.
      *
-     * Only a display standing on its own counts. A bare `flex` beside the kit's
-     * bare `hidden` is two display utilities in one layer, and then the
-     * stylesheet's order decides which wins rather than anything written here —
-     * so where the kit wrote `hidden lg:block` the box says nothing and lets
-     * `hidden lg:flex` stand alone.
-     *
-     * One behind a variant settles nothing. Sheaf's rail hides its menu with
-     * `max-md:hidden` and leaves the rest of the sizes to the element's own
-     * display, so a box reading that as settled comes out with no display at
-     * all — and then its `gap-2` has no axis to space and the links inside it
-     * no line to share. A variant beside a bare `flex` is the case Tailwind is
-     * built for: the variant is the later rule and wins where it applies.
+     * Only a display standing on its own counts. Two bare display utilities in
+     * one layer leave the stylesheet's order to decide which wins; one behind a
+     * variant settles nothing, since it applies at that breakpoint alone.
      *
      * @param  list<string>  $tokens
      */
@@ -834,9 +731,8 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * A class split into the variant the kit wrote it behind and the utility
-     * itself. Everything up to the last colon is the variant — a breakpoint,
-     * `dark:`, `max-lg:` — and it stays, whatever happens to the utility.
+     * A class split into its variant and its utility. Everything up to the last
+     * colon is the variant, and it stays whatever happens to the utility.
      *
      * @return array{string, string}
      */
@@ -857,10 +753,7 @@ final class GuardSignedInChrome extends BladeSweep
         return substr($source, $node->open->offset, $this->ends($source, $node) - $node->open->offset);
     }
 
-    /**
-     * The offset just past a node, which {@see Element} carries only as the
-     * `<` of the closing tag.
-     */
+    /** The offset just past a node, which {@see Element} carries as the `<` of its closing tag. */
     private function ends(string $source, Element $node): int
     {
         if ($node->open->selfClosing) {
@@ -885,8 +778,8 @@ final class GuardSignedInChrome extends BladeSweep
             foreach ($this->parser->parse($source, $prefix) as $tag) {
                 foreach ($this->sources($tag->name, $project) as $file) {
                     if (! array_key_exists($file, $seen)) {
-                        // Seeded empty ahead of the recursion, so a component
-                        // that renders itself is read once rather than forever.
+                        // Seeded empty ahead of the recursion, so a
+                        // self-rendering component is read once.
                         $seen[$file] = '';
                         $seen[$file] = $this->reach($project->get($file), $project, $seen);
                     }
@@ -916,9 +809,8 @@ final class GuardSignedInChrome extends BladeSweep
 
         $component = substr($name, strlen(self::ANONYMOUS));
 
-        // Blade's own slot syntax is not a component, and a namespaced view such
-        // as `x-layouts::app` is resolved from somewhere the application's
-        // component directory does not describe.
+        // Blade's slot syntax is not a component, and a namespaced view such
+        // as `x-layouts::app` resolves outside the component directory.
         if ($component === '' || str_contains($component, '::') || str_starts_with($component, 'slot')) {
             return [];
         }
@@ -929,11 +821,9 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * The files behind a Livewire tag, in either of the styles the kit ships.
-     *
-     * A single-file component keeps its class inside the view; a class component
-     * keeps them apart, and the user may well be read in the class rather than
-     * in the Blade — so both are read.
+     * The files behind a Livewire tag, in either of the styles the kit ships. A
+     * class component may read the user in its class rather than in its Blade,
+     * so both are read.
      *
      * @return list<string>
      */
@@ -946,8 +836,8 @@ final class GuardSignedInChrome extends BladeSweep
 
         $found = $this->existing($project, [
             'resources/views/components/'.$folder.self::SINGLE_FILE.$file.'.blade.php',
-            // A view namespace reads as the folder it was registered from, which
-            // is how `<livewire:pages::settings.profile />` is found.
+            // A view namespace reads as the folder it was registered from,
+            // which is how `<livewire:pages::settings.profile />` is found.
             'resources/views/'.$folder.self::SINGLE_FILE.$file.'.blade.php',
             'resources/views/livewire/'.$component.'.blade.php',
             'app/Livewire/'.$this->studly($component).'.php',
@@ -957,11 +847,9 @@ final class GuardSignedInChrome extends BladeSweep
     }
 
     /**
-     * A single-file component found by its filename, wherever it sits.
-     *
-     * The `⚡` is the installer's, not a name anybody writes, so matching on it
-     * cannot pick up an ordinary view — which makes it the one safe way to follow
-     * a component one of refit's own tasks has already moved.
+     * A single-file component found by its filename, wherever it sits. The `⚡`
+     * is the installer's rather than a name anybody writes, so matching on it
+     * follows a component another task has already moved.
      *
      * @return list<string>
      */

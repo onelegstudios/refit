@@ -17,22 +17,20 @@ use Onelegstudios\Refit\Project\Project;
  * Say the two things Flux folded into `variant="segmented"` and Sheaf does not.
  *
  * Both libraries spell a segmented control the same way, so `variant` survives
- * the rename untouched and looks like the whole answer. It is not. Flux reads
- * "segmented" as a complete description — a row of flush segments, no radio dots
- * — while Sheaf reads it as the pill background alone and leaves the rest to two
- * other props, each defaulting to the opposite of what a segment wants:
+ * the rename untouched and looks like the whole answer. Flux reads "segmented"
+ * as a complete description; Sheaf reads it as the pill background alone and
+ * leaves the rest to two props that default the opposite way:
  *
- * - `direction` defaults to `vertical`, which puts `space-y-2` on the group, so
- *   the segments stack down the page inside a `w-fit` pill;
- * - `indicator` defaults to `true`, so every segment draws the radio dot the
- *   segmented look exists to replace.
+ * - `direction` defaults to `vertical`, which stacks the segments down the page;
+ * - `indicator` defaults to `true`, drawing the radio dot in every segment.
  *
  * The appearance page is where the kit uses this, and left alone it comes out as
- * a narrow grey column of three dotted rows. So refit says both out loud.
+ * a narrow grey column of three dotted rows.
  *
- * Neither is overwritten. A group that already names `direction` or `indicator`,
- * in either the literal or the bound spelling, has made the decision itself, and
- * a bound `variant` is not a value this sweep can read at all.
+ * Neither is overwritten. A group that already names either prop has made the
+ * decision itself, and a bound `variant` is not a value this sweep can read.
+ *
+ * @see /docs/development/internals/component-mapping#a-shared-word-is-not-a-shared-meaning
  */
 final class ShapeSegmentedGroups extends BladeSweep
 {

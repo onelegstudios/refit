@@ -16,26 +16,23 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Take Flux's remaining traces out of a project that has moved off it.
  *
- * The component tags are gone by the time this runs — that is the target's
- * migration doing its job — but three things outlive them: the two Tailwind
- * `@source` lines pointing into Flux's vendor stubs, the `@fluxAppearance` and
- * `@fluxScripts` directives in the head and layouts, and `resources/views/flux`,
- * a directory that exists only to intercept Flux's own resolution. The kit puts
- * four icons and a navlist override in there; whatever a project has added is
- * just as dead.
+ * The component tags are gone by the time this runs, but three things outlive
+ * them: the two Tailwind `@source` lines pointing into Flux's vendor stubs, the
+ * `@fluxAppearance` and `@fluxScripts` directives, and `resources/views/flux`, a
+ * directory that exists only to intercept Flux's own resolution.
  *
- * None of it is specific to where the project is going, which is the whole
- * argument for it living here rather than in the target: Sheaf does not need to
- * know what a `@fluxAppearance` is, and neither will the library after it.
+ * None of it is specific to where the project is going, which is the argument
+ * for it living here rather than in the target: Sheaf does not need to know what
+ * a `@fluxAppearance` is.
  *
  * The directives are the one part that cannot be planned file by file. This runs
- * after the target has contributed, but *before* the target has written anything,
- * and a target may well rewrite the very files the directives are in — so which
- * files those are is a question only the apply stage can answer.
+ * after the target has contributed but before it has written anything, and a
+ * target may rewrite the very files the directives are in.
  *
  * The Composer package itself is not removed. Refit prints the line rather than
- * running it, the same way it does for its own uninstall: dropping a dependency
- * is a decision worth taking deliberately, and it is one command.
+ * running it, the same way it does for its own uninstall.
+ *
+ * @see /docs/libraries#leaving-a-library
  */
 final class Teardown
 {

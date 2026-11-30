@@ -14,46 +14,26 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Reconnect the modals the kit opens from PHP rather than from a trigger.
  *
- * Most of the kit's modals are opened by a `<x-ui.modal.trigger>`, and the id
- * pairing is all they need. A handful are not: the component holds a boolean and
- * the modal follows it, so `confirmDelete()` sets `$showDeleteModal = true` and
- * the modal is expected to appear. Flux supports that directly —
- * `wire:model="showDeleteModal"` on the modal, and `@close="closeDeleteModal"`
- * for the trip back.
- *
- * Sheaf's modal has neither. It owns its open state in an Alpine `isOpen` flag,
- * opens when a window `open-modal` event carries its id, and announces itself
- * with `modal-opened` / `modal-closed` — never `close`. So `wire:model` lands in
- * the attribute bag on a wrapper div where nothing reads it, `@close` waits on an
- * event Sheaf does not fire, and the modal becomes unreachable: in the kit, the
- * trash button on a passkey row, and the pending-invitations dialog on the teams
- * variants.
+ * A handful of the kit's modals follow a Livewire boolean rather than a trigger,
+ * through `wire:model` and `@close`. Sheaf's modal owns its open state in an
+ * Alpine flag and announces itself with `modal-opened` / `modal-closed`, so both
+ * of those land where nothing reads them and the modal becomes unreachable.
  *
  * Both halves are restored explicitly:
  *
- * - `x-effect` watches the Livewire property and drives Sheaf's own store, so
- *   setting the property from PHP still opens and closes the modal;
- * - `x-on:modal-closed` writes `false` back, so a modal dismissed with escape or
- *   the backdrop leaves the server agreeing that it is shut — without which it
- *   would refuse to reopen;
- * - `@close` is renamed to the event Sheaf actually dispatches.
+ * - `x-effect` watches the Livewire property and drives Sheaf's own store;
+ * - `x-on:modal-closed` writes `false` back, so a modal dismissed with escape
+ *   leaves the server agreeing that it is shut;
+ * - `@close` is renamed to the event Sheaf dispatches.
  *
- * `:show` is the third way the kit opens a modal from PHP, and the simplest:
- * `:show="$errors->isNotEmpty()"` means "start open if the last submit failed".
- * Sheaf has no prop for it, so it becomes an `x-init` that asks the store to open
- * the modal when the expression was true at render time. One shot, not a binding,
- * because that is all Flux promised either.
+ * `:show` becomes an `x-init` that opens the modal when the expression was true
+ * at render time. One shot, not a binding, because that is all Flux promised.
  *
  * The two listeners are deliberately spelled differently — `x-on:modal-closed`
- * for the writeback, `@modal-closed` for the handler the view already had. They
- * are one directive to Alpine but two attributes to HTML, which is what lets both
- * bind to the same event; written the same way twice, the second is dropped as a
- * duplicate attribute and whichever concern lost would fail silently.
+ * and `@modal-closed`. They are one directive to Alpine but two attributes to
+ * HTML, which is what lets both bind to the same event.
  *
- * Nothing here needs to know the modal's id. `$modal.open(modalId)` is evaluated
- * inside the component's own Alpine scope, so it reads the id the component
- * resolved for itself — which is also the only thing that works for the teams
- * variants, where the id is a bound expression like `:id="$modalName"`.
+ * @see /docs/development/internals/component-mapping#a-shared-event-is-not-a-shared-envelope
  */
 final class BindModalState extends BladeSweep
 {

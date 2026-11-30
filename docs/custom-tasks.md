@@ -55,11 +55,12 @@ Refit::task(new DropTheWelcomePage);
 | `appliesTo()` | Whether this task makes sense for the detected project |
 | `contribute()` | Add actions to the plan |
 
-A task that needs to know more than whether to run implements `Asks` as well —
-see [Asking a follow-up question](#asking-a-follow-up-question).
+A task that needs to know more than whether to run implements `Asks` as well. See
+[Asking a follow-up question](#asking-a-follow-up-question).
 
 `appliesTo()` is the important one. A task that cannot apply is never offered, so
 the user is not asked to choose between things that would silently do nothing.
+
 Answer it from the project rather than from configuration:
 
 ```php
@@ -84,13 +85,12 @@ public function appliesTo(Project $project): bool
 | `blades()` | Every Blade file, as project-relative paths |
 | `looseComponents()` | Top-level anonymous components, as bare names |
 
-`blades()` and `looseComponents()` are scanned live rather than cached: the plan
+`blades()` and `looseComponents()` are scanned live rather than cached. The plan
 moves and deletes files while it runs, so an action reading them at apply time
 sees the settled tree.
 
-`target` is the only member detection does not fill in — it is the library the
-user picked, attached once that question has been asked. A task that only makes
-sense for one target says so in `appliesTo()`:
+`target` is the only member detection does not fill in. It is the library the user
+picked, attached once that question has been asked:
 
 ```php
 public function appliesTo(Project $project): bool
@@ -155,21 +155,22 @@ final class PositionToasts implements Asks, Task
 | `questions()` | The questions to put before this task plans anything |
 | `answered()` | The task to plan with, now that they have answers |
 
-That is refit's own [`position-toasts`](/docs/tasks#move-the-toast-stack-to-another-corner),
-trimmed to the parts this section is about.
+That is refit's own
+[`position-toasts`](/docs/tasks#move-the-toast-stack-to-another-corner), trimmed
+to the parts this section is about.
 
-Your task's `label()` goes above its questions, the line the user ticked it by,
-so a run that picked several tasks never leaves them wondering which task a
-question belongs to.
+Your task's `label()` goes above its questions, so a run that picked several tasks
+never leaves the user wondering which task a question belongs to.
 
-Nothing is asked of a task the user did not pick, so nobody answers a question
-about work that is not going to happen. And nothing is asked until the library
-and the icon set are settled, so a question can be narrowed to the project the
-task is about to rewrite — the same way `appliesTo()` narrows the task itself.
-Refit's other asking task leans on both:
-[`guests-in-app-layouts`](/docs/tasks#what-the-log-in-and-register-buttons-show)
-reads `$project->icons` to spell the icon on the way in a guest gets, and to
-bring the artwork for it where the run needs a file to draw it from.
+Two things are true of every follow-up question:
+
+- Nothing is asked of a task the user did not pick.
+- Nothing is asked until the library and the icon set are settled, so a question
+  can be narrowed to the project the task is about to rewrite.
+
+Refit's own [`guests-in-app-layouts`](/docs/tasks#what-the-log-in-and-register-buttons-show)
+leans on the second: it reads `$project->icons` to spell the icon on the way in a
+guest gets, and to bring the artwork for it.
 
 ### Questions
 
@@ -179,22 +180,18 @@ one prompt to render, one value to put in `--answers`, one answer to branch on.
 | Argument | What it is |
 |---|---|
 | `key` | Stable identifier, scoped to your task — this is what `--answers` names |
-| `label` | The prompt. It does not have to carry the task — refit names that above your questions — so it can read as a follow-up to it |
+| `label` | The prompt. Refit names the task above your questions, so this can read as a follow-up to it |
 | `options` | `answer value => the line shown for it` |
 | `default` | What a run without prompts falls back to, and what a multiselect arrives pre-ticked with. `null` means the first option |
 | `hint` | The dimmer line under the prompt |
 | `multiple` | Several answers rather than one. Defaults to `false` |
 
 A yes/no question is two options with words on them. "Move them too" and "Leave
-them where they are" tell the reader more than "Yes" and "No" ever do, the same
-way an action's `describe()` has to.
+them where they are" tell the reader more than "Yes" and "No" ever do.
 
-A question left with a single option is not asked — its one answer is taken as
-given. That is what makes a question safe to narrow to what the project in front
-of you can actually take, which is why `questions()` is handed the `Project` at
-all. The shipped task narrows on the target: an answer is a corner rather than an
-attribute value, and the two midpoints are dropped on a run heading for Sheaf,
-whose toast reads four literal corners and nothing else.
+**A question left with a single option is not asked.** Its one answer is taken as
+given, which is what makes a question safe to narrow to what the project in front
+of you can actually take:
 
 ```php
 public function questions(Project $project): array
@@ -216,8 +213,7 @@ project stays quiet without a second interface.
 
 Some questions are not a fork. Which developer logins a login page should offer
 is a list: every answer is true at once, and picking the admin does not rule out
-the test user. Asked one account at a time it would be four prompts nobody wants;
-asked as one option per combination it would be fifteen lines to read.
+the test user.
 
 `multiple: true` makes it one prompt with several answers — a multiselect rather
 than a select — and `default` becomes the list it arrives pre-ticked with:
@@ -240,12 +236,10 @@ public function questions(Project $project): array
 
 The prompt insists on at least one answer. "None of them" is an answer the task
 multiselect already has — leaving the task unpicked — so a question that could
-resolve to nothing would only be a way to pick a task and then have it do
-nothing.
+resolve to nothing would only be a way to pick a task and have it do nothing.
 
 Everything else is the same question: a single option is still taken as given
-rather than asked, and `--answers` still falls back to the default. What changes
-for your task is which side of `Answers` it reads.
+rather than asked, and `--answers` still falls back to the default.
 
 ### Answers
 
@@ -266,6 +260,7 @@ into several does not break the task reading it.
 
 `answered()` hands back a task rather than mutating this one, so the registered
 instance stays answer-free and one run cannot leak its choices into the next.
+
 Give the constructor a default so the task still plans when nobody has answered
 anything — a test calling `contribute()` directly, for one.
 
@@ -274,9 +269,8 @@ rather than holding the whole `Answers`, and the constructor stays worth calling
 by hand. Hold the `Answers` when there are several and unpacking them is the
 noise.
 
-It returns a `Task` rather than `static` on purpose: a fork wide enough to
-deserve a class of its own can be one, and the task that asked the question hands
-the planning over to it.
+It returns a `Task` rather than `static` on purpose. A fork wide enough to deserve
+a class of its own can be one:
 
 ```php
 public function answered(Answers $answers): Task
@@ -289,8 +283,9 @@ public function answered(Answers $answers): Task
 
 ### Answering without prompts
 
-A task reads its answers out of [`--answers`](/docs/the-refit-command#running-without-prompts)
-under a key of its own, beside `library`, `icons` and `tasks`:
+A task reads its answers out of
+[`--answers`](/docs/the-refit-command#running-without-prompts) under a key of its
+own, beside `library`, `icons` and `tasks`:
 
 ```bash
 php artisan refit --answers='{"tasks":["position-toasts"],"position-toasts":{"corner":"bottom-left"}}'
@@ -303,9 +298,7 @@ php artisan refit --answers='{"tasks":["login-links"],"login-links":{"accounts":
 ```
 
 An answer that is missing, or that the question never offered, falls back to the
-question's default rather than failing the run — the same way an unknown icon set
-does. There is nothing to ask again: the options were narrowed to the answers
-that make sense before the question was put. A list drops the values it never
+question's default rather than failing the run. A list drops the values it never
 offered one at a time, so a payload naming two live answers and one typo still
 runs the two.
 
@@ -354,14 +347,13 @@ interface Action
 }
 ```
 
-`describe()` has to stand on its own — it is the line the user reads in the
+`describe()` has to stand on its own. It is the line the user reads in the
 confirmation preview, and therefore the thing they are agreeing to.
 
 An action that rewrites every view should extend `Plan\Actions\BladeSweep`
-instead, which walks the tree for you, and guards each file: a rewrite that would
-leave the Blade less balanced than it found it is skipped and reported rather
-than written. See [Blade rewriting](/docs/development/internals/blade-rewriting) for how
-that check works.
+instead, which walks the tree for you and guards each file: a rewrite that would
+leave the Blade less balanced than it found it is skipped and reported rather than
+written. See [Blade rewriting](/docs/development/internals/blade-rewriting).
 
 ## Reporting
 
@@ -374,8 +366,8 @@ $report->changed('resources/views/x.blade.php');  // a path this action wrote
 ```
 
 Warnings are printed at the end of the run and written to
-[`REFIT-NOTES.md`](/docs/reference/troubleshooting). Notes are recorded in the same
-file when there is at least one warning to write it for.
+[`REFIT-NOTES.md`](/docs/reference/troubleshooting). Notes are recorded in the
+same file when there is at least one warning to write it for.
 
 ## Testing a task
 
@@ -392,5 +384,5 @@ expect($plan->describe())->toContain('  delete resources/views/welcome.blade.php
 ```
 
 `Plan::describe()` renders the plan as the same lines the confirmation preview
-shows. See [Testing](/docs/development/contributing/testing) for how refit's own suite is
-laid out.
+shows. See [Testing](/docs/development/contributing/testing) for how refit's own
+suite is laid out.

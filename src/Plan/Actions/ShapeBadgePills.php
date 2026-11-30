@@ -14,38 +14,29 @@ use Onelegstudios\Refit\Project\Project;
  * Say a badge's roundness in the prop Flux itself now spells it with.
  *
  * Flux has two names for one shape. `rounded` is the current prop, and
- * `variant="pill"` is a backwards-compatible alias its own component unwrites
- * before it reads anything else:
+ * `variant="pill"` is an alias its own component unwrites before reading
+ * anything else:
  *
  *     if ($variant === 'pill') { $rounded = true; $variant = null; }
  *
- * This does the same thing to the markup, so that by the time the rename runs
- * there is one spelling left to translate rather than two. `ComponentMap` then
- * renames `rounded` to Sheaf's `pill`, which is a boolean prop rather than a
- * variant — the same shape, filed under a word Flux spends on a variant.
+ * This does the same to the markup, so the rename has one spelling left to
+ * translate rather than two.
  *
- * The alias is worth unwriting rather than mapping straight across because it
- * carries two meanings at once. Flux's `pill` is a shape *and* a return to the
- * tinted default, since it clears `$variant` on the way past. A value table can
- * only rewrite the value in place, so it can say one of those and not both:
- * mapping it to Sheaf's `pill` would round a badge that stayed solid, and
- * mapping it to `outline` would tint one that stayed square. Splitting it here
- * lets each half land in the pass that already handles it — the rename for the
- * shape, and the variant `AddAttribute` for the tint, which sees a badge with no
- * variant left on it and adds Sheaf's `outline`.
+ * The alias is unwritten rather than mapped straight across because it carries
+ * two meanings at once: a shape, and a return to the tinted default. A value
+ * table can only rewrite the value in place, so it could say one and not both.
+ * Splitting it here lets the rename take the shape and the variant
+ * `AddAttribute` take the tint.
  *
  * Nothing in the kit writes either spelling, so an ordinary run is a no-op. This
- * is for the project that has written a pill badge of its own, and it is worth
- * the pass because the failure is quiet at both ends: `rounded` is not a Sheaf
- * prop, so it falls out of `{{ $attributes }}` onto the wrapper as a stray HTML
- * attribute, and `variant="pill"` is not a Sheaf variant, so it takes the solid
- * branch by falling off the end of the match.
+ * is for a project that has written a pill badge of its own, where the failure
+ * is quiet at both ends.
  *
- * A bound `:variant` holds an expression rather than a word, so there is no
- * alias to recognise. Those are left alone and unreported: Sheaf sends a variant
- * it does not know through to the solid branch, which is visibly wrong on the
- * page rather than silently missing — the ordinary variant argument, and the one
- * that keeps this out of `BOUND_VALUES`.
+ * A bound `:variant` holds an expression, so there is no alias to recognise.
+ * Those are left alone and unreported: Sheaf sends a variant it does not know to
+ * the solid branch, which is visibly wrong on the page rather than missing.
+ *
+ * @see /docs/development/internals/component-mapping#a-default-is-a-decision-neither-library-wrote-down
  */
 final class ShapeBadgePills extends BladeSweep
 {

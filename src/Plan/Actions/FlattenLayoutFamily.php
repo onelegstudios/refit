@@ -11,7 +11,6 @@ use Onelegstudios\Refit\Contracts\Action;
 use Onelegstudios\Refit\Plan\RenameLedger;
 use Onelegstudios\Refit\Plan\Report;
 use Onelegstudios\Refit\Project\Project;
-use Onelegstudios\Refit\Tasks\KeepOneLayout;
 use RuntimeException;
 
 /**
@@ -24,23 +23,20 @@ use RuntimeException;
  *         <flux:main>{{ $slot }}</flux:main>
  *     </x-layouts::app.sidebar>
  *
- * so the result is the variant with what the wrapper put inside it standing where
- * the variant's `{{ $slot }}` was. Every other variant moves up beside it as
- * `layouts/<family>-<name>.blade.php` and is recorded in the ledger, which the
- * reconcile pass reads to repoint whatever rendered it.
+ * So the result is the variant with what the wrapper put inside it standing
+ * where the variant's `{{ $slot }}` was. Every other variant moves up beside it
+ * as `layouts/<family>-<name>.blade.php` and is recorded in the ledger.
  *
  * The folder is read when this runs rather than when it was planned, because an
- * earlier stage may still have changed it — a target library writes the variant
- * from a stub, a task edits the wrapper, and {@see KeepOneLayout} deletes the
- * variants nothing renders. Flattening what is left is the same work whether that
- * task ran or not.
+ * earlier stage may still have changed it.
  *
  * Only the fold is refused when it would not survive: an attribute that is not
  * the variable of the same name passed straight through, a named slot, markup
- * around the wrapper, a variant that declares `@props` or reads `$attributes`, or
- * a second view rendering the variant itself. That is reported, and the variant
- * is flattened like any other — the folder still goes, and the delegating layout
- * still renders it, under the name it now has.
+ * around the wrapper, a variant that declares `@props` or reads `$attributes`,
+ * or a second view rendering the variant itself. That is reported, and the
+ * variant is flattened like any other.
+ *
+ * @see /docs/tasks#flatten-the-layout-folders
  */
 final class FlattenLayoutFamily implements Action
 {

@@ -10,43 +10,28 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Keep Sheaf's collapsed-sidebar rules inside the sidebar.
  *
- * Sheaf writes "when the sidebar is collapsed" as `[:has([data-collapsed]_&)_&]:`,
- * and Tailwind compiles that to
+ * Sheaf writes "when the sidebar is collapsed" as
+ * `[:has([data-collapsed]_&)_&]:`, which Tailwind compiles to
  *
  *     :has([data-collapsed] .the-class) .the-class { … }
  *
- * Neither half of which asks about the element being styled. Nothing stands in
- * front of the `:has()`, so any ancestor may answer it and `<html>` does; and the
- * class inside it is the utility rather than this element, so one navlist item
- * under the collapsed layout satisfies the question on behalf of the whole page.
- * Tailwind emits one class per utility, so what the rule then reaches is every
- * element in the document that happens to share it.
+ * Neither half asks about the element being styled, so any ancestor may answer
+ * the `:has()` and one navlist item under the collapsed layout answers for the
+ * whole document.
  *
- * The settings pages are where that lands. Their sub-navigation is a navlist as
- * well — out in the main column, three rows that are a label and nothing else.
- * Collapse the sidebar and the label span's own `[:has([data-collapsed]_&)_&]:hidden`
- * matches out there too: three rows of nothing, and a settings menu that comes
- * back only when the sidebar is opened again.
+ * The settings pages are where that lands: their sub-navigation is a navlist
+ * too, out in the main column, so collapsing the sidebar leaves three rows of
+ * nothing.
  *
- * So refit re-keys the variant to the spelling it already writes everywhere else,
- * `[[data-collapsed]_[data-slot=sidebar]_&]:`, which asks about the element
- * instead of about the page: it is inside a sidebar, and the layout above it is
- * collapsed. Inside the sidebar every rule keeps meaning exactly what it meant.
- * Outside it, none of them mean anything at all.
+ * So the variant is re-keyed to `[[data-collapsed]_[data-slot=sidebar]_&]:`,
+ * which asks about the element instead of about the page. Sheaf's opposite
+ * spelling is left alone: a descendant combinator needs only one ancestor to
+ * match, so that rule is already on wherever it is written.
  *
- * Sheaf's opposite spelling, `[:not(:has([data-collapsed]_&))_&]:`, is left alone.
- * It reads as the other half of the same question and does not behave like one: a
- * descendant combinator needs only one ancestor to match, the sidebar holds no
- * `[data-collapsed]` of its own, and so the rule is on wherever it is written —
- * inside a collapsed sidebar included. That is already what the page outside the
- * sidebar wants, and re-keying it would change how a collapsed sidebar looks
- * rather than what it manages to show.
+ * One of the three places refit edits Sheaf's own source, so a later
+ * `sheaf:install` puts it back. It matches on the variant rather than on a line.
  *
- * Like the nav item icon and colour fixes, this edits files `sheaf:install`
- * copied into the project, which is what makes them the project's; a later
- * install overwrites it. It matches on the variant rather than on a line, so a
- * Sheaf that has fixed this upstream — or spelled it some other way — has nothing
- * here to change.
+ * @see /docs/development/internals/component-mapping#a-collapse-the-whole-page-answers-for
  */
 final class ScopeCollapseToSidebar extends BladeSweep
 {

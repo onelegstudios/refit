@@ -239,15 +239,12 @@ final class Project
      *
      * The other half of where a component's PHP lives. Volt keeps it inside the
      * view, so {@see blades()} already covers four of the five kits; the
-     * class-components kit puts it in `app/Livewire` instead, which nothing else
-     * in refit has ever needed to read.
+     * class-components kit puts it in `app/Livewire` instead.
      *
-     * Deliberately only `app/Livewire`, not all of `app`. Everything that rewrites
-     * PHP here rewrites it into `$this->dispatch(...)`, which is a promise about
-     * the class it lands in — and `app/Livewire` is the one directory where
-     * Laravel guarantees that promise holds. A `Flux::toast()` in a controller is
-     * reported rather than rewritten, because there is no `$this` there to
-     * dispatch from.
+     * Deliberately only `app/Livewire`, not all of `app`. Everything that
+     * rewrites PHP here rewrites it into `$this->dispatch(...)`, which is a
+     * promise about the class it lands in, and `app/Livewire` is the one
+     * directory where Laravel guarantees that promise holds.
      *
      * Scanned live, for the same reason as {@see blades()}.
      *

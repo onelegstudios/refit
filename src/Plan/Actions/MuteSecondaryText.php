@@ -15,46 +15,30 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Restate the contrast Sheaf's text component sits at the opposite end of.
  *
- * Flux draws `text` and `subheading` identically, and draws both muted:
- * `[:where(&)]:text-zinc-500 [:where(&)]:dark:text-white/70`. Sheaf's `text` is
- * the other end of the scale — `text-neutral-950 dark:text-neutral-50`, and
- * written bare rather than inside `:where()`. So the rename that collapses both
- * Flux tags onto `<x-ui.text>` is right about the component and wrong about the
- * contrast: left alone, every secondary line the kit writes — the sentence under
- * each settings heading, the description under each auth title — comes out at
- * full body contrast, indistinguishable from the text above it.
+ * Flux draws `text` and `subheading` alike, and draws both muted. Sheaf's `text`
+ * is `text-neutral-950`, the primary style, so the rename is right about the
+ * component and wrong about the contrast: every secondary line in the kit comes
+ * out at full body contrast.
  *
  * Sheaf mutes text with opacity rather than with a second component, so that is
- * what is restated here: `opacity-75` is [the documented muted step][1] and
+ * what is restated: `opacity-75` is [the documented muted step][1] and
  * `opacity-50` the more muted one. Opacity composes with whatever colour the
- * component declares instead of competing with it on specificity, which is the
- * reason it is the right tool and a `text-neutral-500` class would not be.
+ * component declares instead of competing with it on specificity.
  *
- * Three of Flux's props go the same way, because `x-ui.text` declares no props at
- * all — `text.blade.php` is one `<div>` with `{{ $attributes->class(...) }}` —
- * so each of them lands on the rendered element as a stray HTML attribute that
- * styles nothing:
+ * Three of Flux's props go the same way, because `x-ui.text` declares none:
+ * `variant="subtle"`, `color="red"` and `size="lg"` each land on the rendered
+ * element as a stray HTML attribute.
  *
- * - `variant="subtle"` is the fainter of Flux's two muted greys.
- * - `color="red"` is the invalid-code message on the two-factor challenge, which
- *   otherwise renders in ordinary body colour.
- * - `size="lg"` is the settings-page subheading.
- *
- * Note the asymmetry in `!`. Sheaf writes its size inside `[:where(&)]:` but its
- * colour bare, so a plain `text-base` beats `[:where(&)]:text-sm` on specificity
- * while a plain `text-red-600` only ties with `text-neutral-950` — the same
- * reasoning {@see PreserveTextAlignment} documents for `text-center!`.
+ * Note the asymmetry in `!`. Sheaf writes its size inside `[:where(&)]:` and its
+ * colour bare, so a plain size wins on specificity while a plain colour only
+ * ties — the same reasoning {@see PreserveTextAlignment} documents.
  *
  * The kit's own `text-zinc-500 dark:text-zinc-400` pairs come off at the same
- * time. They used to override a specificity-0 Flux default and always win;
- * against Sheaf's bare `text-neutral-950` they are a flat tie, decided by
- * whichever utility Tailwind happens to emit last. Dropping them leaves the kit
- * with one muting mechanism rather than two, one of which is a coin flip.
- *
- * Runs after the rename, over `x-ui.text`, which is the vocabulary the rest of
- * the after-the-rename group reads.
+ * time, leaving one muting mechanism rather than two.
  *
  * [1]: https://sheafui.dev/docs/components/text#content-muted-text
+ *
+ * @see /docs/development/internals/component-mapping#neither-is-contrast
  */
 final class MuteSecondaryText extends BladeSweep
 {

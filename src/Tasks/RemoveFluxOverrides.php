@@ -29,6 +29,8 @@ use Onelegstudios\Refit\Project\Project;
  *
  * The root goes too once it is empty, which only happens when the icon answer
  * emptied `icon/` as well — so an occupied root is expected, not reported.
+ *
+ * @see /docs/tasks#use-fluxs-own-components-instead-of-the-kits-overrides
  */
 final class RemoveFluxOverrides implements Task
 {

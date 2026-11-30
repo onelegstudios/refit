@@ -20,25 +20,21 @@ use Onelegstudios\Refit\Project\Project;
  * wraps its log out item in a `<form>`.
  *
  * Sheaf renders the panel as `grid grid-cols-[auto_1fr_auto]`, and every part it
- * ships declares where it sits — an item is `col-span-2`, a separator is
- * `col-span-full`, a group is `contents`. Anything else lands in the first
- * column, one narrow strip of a three-column grid, and takes its contents with
- * it. The log out row is the clearest tell: its item asks for `col-span-2`, but
- * the form around it is the actual grid child, so the item's span applies to
- * nothing and the row sits half the width of the one above it.
+ * ships declares where it sits. Anything else lands in the first column, one
+ * narrow strip of a three-column grid. The log out row is the clearest tell: its
+ * item asks for `col-span-2`, but the form around it is the actual grid child.
  *
- * Each direct child of a menu is therefore placed:
+ * So each direct child of a menu is placed:
  *
  * - a wrapper — something with a dropdown part inside it, like that form — gets
- *   `contents`, so the part it wraps becomes the grid child and lines up with
- *   its neighbours. This is what Sheaf's own `dropdown.group` does;
- * - anything else gets `col-span-full`, which is the full width Flux gave it;
- * - a component, whose outermost element is rendered by Sheaf rather than
- *   written here, is wrapped in a div that spans instead — no class on the tag
- *   would reach the element that ends up in the grid.
+ *   `contents`, which is what Sheaf's own `dropdown.group` does;
+ * - anything else gets `col-span-full`, the full width Flux gave it;
+ * - a component, whose outermost element Sheaf renders rather than this, is
+ *   wrapped in a div that spans instead.
  *
- * Children that already say where they sit are left alone, so a run over an
- * already-placed menu changes nothing.
+ * Children that already say where they sit are left alone.
+ *
+ * @see /docs/development/internals/component-mapping#a-menu-is-a-grid
  */
 final class PlaceDropdownChildren extends BladeSweep
 {

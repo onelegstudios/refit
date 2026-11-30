@@ -10,21 +10,15 @@ use RuntimeException;
 /**
  * The dark mode switch, written out as the Blade component refit installs.
  *
- * Every shape goes into the one file, whichever was chosen. The choice is the
- * default of a `variant` prop rather than the only thing installed, because a
- * component is not a decision that should need running refit again to revisit:
- * the shell wears the shape that was picked, a second placement can ask for
- * another one by name, and changing your mind is a word in `@props`. A shape
- * nobody wants is a `@case` to delete, which is a smaller thing to do than to
- * undo.
+ * Every shape goes into the one file, and the chosen one is the default of a
+ * `variant` prop rather than the only thing installed: a second placement can
+ * ask for another by name, and changing your mind is a word in `@props`.
  *
- * The shapes themselves live in `stubs/dark-mode-switch` rather than in PHP
- * strings, because they are markup and markup is better read as markup — the
- * same reason Sheaf's chrome is written from stubs. One stub per shape, and a
- * wrapper stub holding the prop and the `@switch` they are composed into.
+ * The shapes live in `stubs/dark-mode-switch` rather than in PHP strings. One
+ * stub per shape, and a wrapper stub holding the prop and the `@switch` they are
+ * composed into.
  *
- * What a stub does not know is the handful of things the run around it decides,
- * so each is left as a token:
+ * What a stub does not know is left as a token:
  *
  *     {stored}            the stored appearance, as this library's runtime holds it
  *     {resolved}          whether that resolves to dark
@@ -39,13 +33,10 @@ use RuntimeException;
  *     {icon:dark:size-4}  the icon for an appearance, in this run's set and library
  *     {name:dark}         the same icon as a bare name, for a prop that takes one
  *
- * {@see ThemeRuntime} answers the bindings, so a stub is written once and comes
- * out bound to Flux's `$flux` or Sheaf's `$theme`. {@see SwitchControls} answers
- * the components, so the same stub is written in Flux's tags or Sheaf's. The
- * icons are named by the task, which has already translated them into whichever
- * set the run is heading for — so a stub names an *appearance* and never an
- * icon, and a Lucide run gets `monitor` where a Heroicons one gets
- * `computer-desktop`.
+ * {@see ThemeRuntime} answers the bindings and {@see SwitchControls} answers the
+ * components, so one stub comes out bound to Flux's `$flux` or Sheaf's `$theme`
+ * and written in either library's tags. A stub names an *appearance* rather than
+ * an icon, the task having already translated those into the run's own set.
  *
  * What is left in a stub is the markup no library ships: the row a switch sits
  * in between its icons, and the spans that swap one icon for another.

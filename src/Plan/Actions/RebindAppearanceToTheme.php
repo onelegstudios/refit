@@ -11,45 +11,26 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Point the appearance controls at Sheaf's theme runtime instead of Flux's.
  *
- * Light/dark is the one piece of the kit that lives in JavaScript rather than in
- * a component, so renaming tags does nothing for it. Flux ships an Alpine magic
- * and the kit binds straight to it:
- *
- * ```blade
- * <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
- * ```
- *
- * ```blade
- * :style="($flux.appearance === 'dark' || ($flux.appearance === 'system' && $flux.dark)) ? '…' : ''"
- * ```
- *
- * `sheaf:init --with-dark-mode` writes the same feature a different way, in
- * `resources/js/globals/theme.js`, as a `$theme` magic: `storedTheme` holds the
- * `light | dark | system` preference, `isResolvedToDark` answers what that
- * currently resolves to, and `setTheme()` is the only thing that writes
- * localStorage and puts `.dark` on the document. So the two runtimes line up
- * property for property, and the bindings are all that have to move:
+ * Light and dark is the one piece of the kit that lives in JavaScript rather
+ * than in a component, so renaming tags does nothing for it. The two runtimes
+ * line up property for property, so the bindings are all that have to move:
  *
  * - `$flux.appearance` reads as `$theme.storedTheme`;
- * - `$flux.dark` reads as `$theme.isResolvedToDark`, which is the same
- *   "system means ask the OS" resolution Flux's getter does.
+ * - `$flux.dark` reads as `$theme.isResolvedToDark`.
  *
- * Writing is the part that is not a rename. `x-model` assigns to whatever it is
- * given, and assigning to `$theme.storedTheme` updates the reactive object
- * without persisting anything or touching the document — the segmented control
- * would move and nothing else would. So the model keeps reading `storedTheme`,
- * for the initial selection, and a `change` listener alongside it puts the click
- * through `setTheme()`. Sheaf's radio group cannot take the getter/setter pair
- * that would be the neater answer: it declares an `x-data` of its own, and a
- * second one passed in is a duplicate attribute the parser drops.
+ * Writing is the part that is not a rename. Assigning to `$theme.storedTheme`
+ * updates the reactive object without persisting anything or touching the
+ * document, so the model keeps reading `storedTheme` for the initial selection
+ * and a `change` listener puts the click through `setTheme()`.
  *
- * Left alone and reported: anything that assigns to `$flux.appearance` by hand,
- * and every other `$flux` magic, because a toast or a modal opened through Flux
- * is a different question with a different Sheaf answer.
+ * Sheaf's radio group cannot take the getter/setter pair that would be neater:
+ * it declares an `x-data` of its own, and a second one is a duplicate attribute
+ * the parser drops.
  *
- * `@fluxAppearance` is the same feature in a Blade directive, and it is not this
- * sweep's to worry about: it belongs to Flux's teardown, which strips it in the
- * write stage — before anything here reads a file.
+ * Left alone and reported: anything assigning to `$flux.appearance` by hand, and
+ * every other `$flux` magic. `@fluxAppearance` belongs to Flux's teardown.
+ *
+ * @see /docs/development/internals/component-mapping#light-and-dark-is-two-halves-and-only-one-is-a-rewrite
  */
 final class RebindAppearanceToTheme extends BladeSweep
 {

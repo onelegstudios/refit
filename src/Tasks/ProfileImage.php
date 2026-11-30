@@ -23,46 +23,30 @@ use Onelegstudios\Refit\Questions\Question;
 /**
  * Let the user upload a profile image, and keep it.
  *
- * The kit draws the signed-in user half a dozen times — the sidebar footer, the
- * menu that opens from it, the mobile header, the row inside that — and every
- * one of them is two letters on a tinted square. `initials()` is on the model,
- * `flux:avatar` is in the chrome, and there is no column, no uploader and no
- * disk behind any of it. Everything is in place for a photograph except the
- * photograph.
+ * The kit draws the signed-in user half a dozen times and every one of them is
+ * two letters on a tinted square. Everything is in place for a photograph except
+ * the photograph, so this is the rest of it:
  *
- * So this is the rest of it, in four parts:
- *
- * - a migration adding a nullable `{@see COLUMN}` to `users`, which holds the
- *   stored path rather than a URL;
- * - `avatarUrl()` on the user model, which is what turns that path into
- *   something a view can draw — {@see ResolveAvatarUrl};
+ * - a migration adding a nullable `{@see COLUMN}` to `users`, holding the stored
+ *   path rather than a URL;
+ * - `avatarUrl()` on the user model — {@see ResolveAvatarUrl};
  * - a Livewire component that uploads, replaces and removes it, rendered on the
  *   profile settings page — {@see Uploader} and {@see RenderAvatarUploader};
  * - `php artisan storage:link`, without which the `{@see DISK}` disk serves
  *   nothing.
  *
- * The one question is the chrome, because both answers are true of the project.
- * An image in the user menu is what most applications do and what somebody who
- * has just uploaded one expects to see. Initials in the user menu is also a
- * decision people make on purpose: a column of avatars in a 36px sidebar row is
- * busier than a column of initials, and a half-filled users table is a mix of
- * the two in the same place. Refit cannot read which of those a project wants
- * off disk, so it asks — see {@see ShowAvatarInChrome} for what the answer does.
+ * The one question is whether the chrome shows the image or keeps its initials,
+ * because both answers are true of a project — {@see ShowAvatarInChrome}. The
+ * settings page shows it either way.
  *
- * The settings page shows the image either way. That is the page the upload is
- * on, and a control that does not show you what you just chose is not a control.
+ * Nothing is offered on the WorkOS variations, or on any project that already
+ * declares an `avatar` column. Refit adds the column or leaves the feature
+ * alone; it does not guess at what somebody else's column is for.
  *
- * Nothing is offered on the WorkOS variations. Those kits already have an
- * `avatar` column, filled from AuthKit on every sign-in: the image belongs to
- * the identity provider, the application only mirrors it, and an uploader over
- * the top of that would be writing into a column WorkOS overwrites the next time
- * you log in. The same reasoning covers any project that has an `avatar` of its
- * own already — refit adds the column or leaves the feature alone, it does not
- * guess at what somebody else's column is for.
+ * The migration is written, not run. `migrate` is the one step that touches a
+ * database rather than a checkout, so it is named in the report.
  *
- * The migration is written, not run. Everything else here is a file, and running
- * `migrate` is the one step that touches a database rather than a checkout, so
- * it is named in the report and left to you.
+ * @see /docs/tasks#let-the-user-upload-a-profile-image
  */
 final class ProfileImage implements Asks, Task
 {

@@ -13,24 +13,19 @@ use Onelegstudios\Refit\Contracts\Asks;
  * purpose: one prompt to render, one value to put in `--answers`, and one answer
  * for a task to branch on. A yes/no question is two options with words on them —
  * "Move them too" and "Leave them where they are" tell the reader more than
- * "Yes" and "No" ever do, the same way an action's `describe()` has to.
+ * "Yes" and "No" ever do.
  *
  * A question is a choice of one unless `multiple` says otherwise. Some are not:
  * which developer logins a login page should offer is a list rather than a fork,
- * because every answer is true at once and picking one does not rule the others
- * out. Asked as four questions it would be four prompts nobody wants, and asked
- * as one option per combination it would be fifteen lines to read — so the
- * question itself carries which of the two it is, and the command puts a
- * multiselect rather than a select. The only thing that changes for the task is
- * which side of {@see Answers} it reads: `get()` for one answer, `many()` for
- * several.
+ * because every answer is true at once. The question carries which of the two it
+ * is, and the command puts a multiselect rather than a select. For the task, the
+ * only difference is which side of {@see Answers} it reads.
  *
- * The label does not have to carry the task. Several tasks can be asking in a
- * row, so the command names the task above its questions — leaving a label free
- * to read as a follow-up to it, the way "And the appearance page in the
- * settings?" does, rather than saying the task again in every prompt.
+ * The label does not have to carry the task. The command names that above the
+ * questions, leaving a label free to read as a follow-up to it.
  *
  * @see Asks
+ * @see /docs/custom-tasks#questions
  */
 final class Question
 {

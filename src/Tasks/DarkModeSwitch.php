@@ -32,50 +32,26 @@ use Symfony\Component\Finder\Finder;
 /**
  * Install a dark mode switch, and put it in the shell.
  *
- * The kit gives light and dark a settings page and nowhere else. Flux's runtime
- * is loaded on every page, the theme is already stored per browser, and the only
- * way to change it is to open the user menu, go to Settings, and find the third
- * tab — three clicks away from the page you wanted to read differently. Every
- * application that takes dark mode seriously has the control in the chrome
- * instead, and this is that control: one anonymous Blade component, written into
- * the project, rendered above the user menu by {@see RenderDarkModeSwitch}.
+ * The kit gives light and dark a settings page and nowhere else. This writes one
+ * anonymous Blade component into the project and renders it above the user menu
+ * — {@see RenderDarkModeSwitch}.
  *
  * Nothing is asked. Every shape {@see SwitchVariant} knows goes into the
- * component, and which one a shell wears is a property of the shell rather than
- * a matter of taste: a sidebar has a column of width going spare, so it gets the
- * segmented control across it; a header has other people's icons in it already,
- * so it gets the cycling button, which is one icon wide and still reaches all
- * three appearances. {@see RenderDarkModeSwitch} is where that is written down.
+ * component, and which one a shell wears is a property of the shell: a sidebar
+ * has width going spare and gets the segmented control, a header has icons in it
+ * already and gets the cycling button. The rest come along in the same file, so
+ * a second placement asks for one by name.
  *
- * The rest of the shapes come along with them, because they are in the same
- * file: a second placement asks for one by name —
- * `<x-dark-mode-switch variant="toggle" />` — and changing a shell's mind
- * afterwards is a word in a layout rather than another run of a command whose
- * changes are one-way. {@see SwitchComponent} is what composes them.
- *
- * What the switch is *made* of is not asked, because the project has already
- * answered it: every shape is built out of the library's own components, so a
- * switch is `flux:switch` or `x-ui.switch`, a button is that library's button in
- * its quiet variant, and three segments are its segmented radio group — the same
- * component the kit's own appearance page is written in. The control picks up
- * the accent colour, the focus ring and the sizing the rest of the application
- * has, and restyling the library's button restyles this one too.
- * {@see SwitchControls} is where the two spellings are kept.
- *
- * What is left hand-written is the markup no library ships: the row a switch
- * sits in between its icons, and the spans that swap one icon for another. The
- * bindings are {@see ThemeRuntime}'s, because a switch is a boolean and an
- * appearance is three words, and neither library has a field behind this control
- * to model. {@see SwitchComponent} is what puts the two together.
+ * Each shape is built out of the library's own components, so the control picks
+ * up the accent colour, the focus ring and the sizing the application already
+ * has. {@see SwitchControls} keeps the two spellings, {@see SwitchComponent}
+ * composes them, and {@see ThemeRuntime} holds the bindings.
  *
  * The icons are spelled in whichever set the run is heading for, and on a Lucide
- * run the task brings its own artwork for them — the same thing the settings
- * icons do, and for the same reason: nothing else in the run can know a name is
- * coming.
+ * run the task brings its own artwork: nothing else in the run can know a name
+ * is coming.
  *
- * Nothing is offered on a project heading for a library whose dark mode refit
- * cannot write, the way a corner no library can spell is not offered either. The
- * two it ships both qualify.
+ * @see /docs/tasks#add-a-dark-mode-switch-to-the-shell
  */
 final class DarkModeSwitch implements Asks, Task
 {

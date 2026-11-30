@@ -14,42 +14,26 @@ use Onelegstudios\Refit\Tasks\ProfileImage;
 /**
  * Show the uploaded image where the chrome was showing initials.
  *
- * The kit draws the signed-in user four or five times over: the sidebar's
- * footer, the row inside the menu that opens from it, the mobile header's
- * trigger and the row inside that menu. Every one of them is initials on a
- * tinted square, and every one of them is the same person — so once there is an
- * image, every one of them is where it belongs.
- *
- * What identifies them is not a path and not a tag. It is the one attribute they
- * all carry:
+ * The kit draws the signed-in user four or five times over, and what identifies
+ * them is not a path and not a tag. It is the one attribute they all carry:
  *
  *     :initials="auth()->user()->initials()"
  *
- * "Draw the signed-in user" is exactly what that says, and nothing else in the
- * kit says it — a team switcher names a team, and the teams page's member list
- * names `$member['initials']`, so neither is touched. Reading the attribute
- * rather than the file is also what survives everything that moves this markup:
- * `install:features` deletes one of the two shells, refit's own layout tasks
- * flatten and delete them, and a Sheaf run rewrites both from stubs.
+ * Nothing else in the kit says "draw the signed-in user" — a team switcher names
+ * a team, the teams page's member list names `$member['initials']`. Reading the
+ * attribute is also what survives everything that moves this markup.
  *
  * The image is added beside the initials rather than in place of them, because
- * both libraries' avatars fall back to the initials when the source is null —
- * which is every user who has not uploaded one, and every user on the day the
- * column is added. One attribute covers both states, so there is no condition to
- * write and nothing to get wrong on a half-filled users table.
+ * both libraries' avatars fall back to the initials when the source is null. One
+ * attribute covers both states, so there is no condition to write.
  *
  * Which attribute depends on the component, and {@see IMAGE} is that table. An
- * avatar takes the image as `src`. Flux's profile components take it as `avatar`
- * and hand it to the avatar they render inside themselves as `src`, which is why
- * the table is keyed by tag rather than being one attribute name.
+ * avatar takes the image as `src`; Flux's profile components take it as `avatar`
+ * and hand it on.
  *
  * Both libraries' spellings are in it, because this runs after the migration
- * that renames Flux's tags — the task order puts a task's actions behind the
- * library's in the same stage — so on a Sheaf run these tags are already Sheaf's
- * by the time this reads them.
- *
- * A tag that already names its image attribute is left alone: the value sitting
- * there is a decision the application has already made.
+ * that renames Flux's tags. A tag that already names its image attribute is left
+ * alone.
  *
  * @see ProfileImage
  */

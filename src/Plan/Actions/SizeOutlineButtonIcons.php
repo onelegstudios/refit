@@ -18,21 +18,20 @@ use Onelegstudios\Refit\Project\Project;
  *
  * Flux's default button icons are the solid `micro` and `mini` weights, which
  * carry their own 16px and 20px artwork. An outline icon is 24px artwork, so
- * Flux sizes it down to match: `size-4` beside a label, `size-5` on an icon-only
- * button that is not `xs`.
+ * Flux sizes it down to match.
  *
- * Sheaf sizes every button icon the same way whatever its weight — `size-5`, or
- * `size-4` on an `xs` button — so a labelled outline button comes out a step
- * larger. The kit's "View recovery codes" and "Hide recovery codes" are the two
- * that show it.
+ * Sheaf sizes every button icon the same way whatever its weight, so a labelled
+ * outline button comes out a step larger. The kit's recovery-code buttons are
+ * the two that show it.
  *
- * Sheaf's button takes extra icon classes through `iconClasses`, and appends
- * them to its own list, where Tailwind's ordering lets `size-5` win the tie. So
- * the size goes on with `!`.
+ * Sheaf's button takes extra icon classes through `iconClasses` and appends them
+ * to its own list, where Tailwind's ordering lets `size-5` win the tie. So the
+ * size goes on with `!`.
  *
- * Only a literal `outline` is read. A bound weight is an expression refit cannot
- * evaluate, and a button that already passes `iconClasses` has sized its icon
- * for itself.
+ * Only a literal `outline` is read, and a button that already passes
+ * `iconClasses` has sized its icon for itself.
+ *
+ * @see /docs/libraries#buttons-badges-and-items
  */
 final class SizeOutlineButtonIcons extends BladeSweep
 {

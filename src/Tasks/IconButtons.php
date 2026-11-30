@@ -25,46 +25,30 @@ use Onelegstudios\Refit\Project\Project;
  * Put an icon on the kit's buttons.
  *
  * The kit ships two buttons wearing an icon and several dozen that are words
- * alone. Both of the two are in the teams kits — `plus` on "New team",
- * `user-plus` on "Invite member" — so the starter kit has already decided that a
- * button with an icon is how it wants to look, and then written every other one
- * without one. "Save", "Cancel", "Delete account", "Log out", "Reset password":
- * all text, in a shell whose sidebar, navbar and user menu are nothing but
- * icon-and-label rows.
+ * alone, so this finishes the job: each button's own label picks its icon out of
+ * {@see ICONS}, a table of the words the five variations actually put on a
+ * button.
  *
- * This finishes the job. Each button's own label picks its icon, out of
- * {@see ICONS} — a table of the words the five variations actually put on a
- * button, because that is the set refit can answer for. A label refit has never
- * seen gets no icon and is named in the run report instead of being matched on a
- * guess; "Keep invitation" is deliberately not in the table, there being no icon
- * for declining to cancel something that is not the one for cancelling it.
+ * A label refit has never seen gets no icon and is named in the run report.
+ * "Keep invitation" is deliberately absent, there being no icon for declining to
+ * cancel something that is not the one for cancelling it.
  *
- * Nothing is asked, because nothing here is a choice the project cannot make for
- * itself. The icons are the kit's own labels read back, and which set they are
- * spelled in was settled by the icon question — {@see IconMap} translates each
- * name the same way the icon pass translates the kit's own, and on a Lucide run
- * the task brings the artwork for the names it is the first to use, because
- * nothing else in the run can know they are coming.
+ * Nothing is asked. Which set the names are spelled in was settled by the icon
+ * question, and on a Lucide run the task brings the artwork for the names it is
+ * the first to use.
  *
  * It runs after the tasks that write buttons of their own, so their buttons are
- * read the way the kit's are. {@see OpenLayoutsToGuests} asks only whether a
- * guest's way in is a button with words on it or an icon standing in for them,
- * and leaves the icon to this sweep either way: a way in made of words is given
- * the one its label asks for, and one that is already an icon has made the
- * decision itself and is left alone.
- *
- * A button nobody has written yet is the one thing the sweep cannot read, which
- * matters on a Lucide run: the artwork has to be in the plan before any of it
- * runs. So a sweep that is going to write a labelled button says so — and this
- * task brings the drawing for what it will put on it.
+ * read the way the kit's are. A button nobody has written yet is the one thing
+ * the sweep cannot read, so a task that is going to write a labelled button says
+ * so in advance and the drawing is in the plan before anything runs.
  *
  * Pass your own table to the constructor to name your application's own buttons.
  * It replaces this one rather than adding to it, so {@see ICONS} is public to
- * spread: labels are matched without regard to case or to how the tag happens to
- * be wrapped, and the names are Heroicons', the set every translation starts
- * from.
+ * spread:
  *
  *     Refit::task(new IconButtons([...IconButtons::ICONS, 'publish' => 'cloud-arrow-up']));
+ *
+ * @see /docs/tasks#put-an-icon-on-the-buttons-that-have-none
  */
 final class IconButtons implements Task
 {
@@ -89,19 +73,15 @@ final class IconButtons implements Task
      * The icon each button label wants, as Heroicons spells it.
      *
      * Heroicons because that is the set the kit speaks and the one every
-     * translation in {@see IconMap} starts from. Every name here is one that map
-     * can carry into Lucide and into Phosphor, so the table reads the same
+     * translation in {@see IconMap} starts from, so the table reads the same
      * whichever set the run is heading for.
      *
      * The labels are the kit's own, lower-cased, across all five variations. A
-     * pair that undoes itself gets one drawing and its opposite — "View recovery
-     * codes" and "Hide recovery codes" are the eye and the eye crossed out — and
-     * a button that removes something gets the trash whatever it is removing,
-     * because what the user is about to lose is the part worth drawing.
+     * pair that undoes itself gets one drawing and its opposite, and a button
+     * that removes something gets the trash whatever it is removing.
      *
-     * A handful of them are icons the kit chose itself, recorded here rather than
-     * decided: the recovery codes already read this way, so a project that wrote
-     * one of those buttons bare gets back what the kit would have given it.
+     * A handful are icons the kit chose itself, recorded here rather than
+     * decided: the recovery codes already read this way.
      *
      * @var array<string, string>
      */
@@ -301,23 +281,20 @@ final class IconButtons implements Task
      * Bring the artwork for the Lucide icons this task is the first to name.
      *
      * Flux draws Lucide through override files, and the icon pass generates one
-     * for every Lucide name the project already uses. A button icon is a name
-     * the project does not use yet — refit is what puts it there — so the task
-     * that names it is the task that has to bring its drawing.
+     * for every Lucide name the project already uses. A button icon is a name the
+     * project does not use yet, so the task that names it brings its drawing.
      *
-     * Only the names that are actually going to be written, which is why the
-     * tree is read rather than the table: a project with no teams has no "New
-     * team" button, and a preview promising a file nothing will draw from is a
-     * change nobody needs. An override somebody else is already writing is left
-     * to them, for the same reason.
+     * The tree is read rather than the table, so only names that are actually
+     * going to be written are planned, and an override somebody else is already
+     * writing is left to them.
      *
-     * The tree is the tree as it stands, though, and a button another task is
-     * going to write is not in it — so the labels those tasks announce are read
-     * alongside it. {@see announced()}
+     * A button another task is going to write is not in the tree yet, so the
+     * labels those tasks announce are read alongside it. {@see announced()}
      *
-     * Nothing to do on any other run. Heroicons needs no file at all — both
-     * libraries resolve a bare name out of the set themselves — and Phosphor
-     * arrives as a Composer package with Sheaf.
+     * Nothing to do on any other run. Heroicons needs no file at all, and
+     * Phosphor arrives as a Composer package with Sheaf.
+     *
+     * @see /docs/icons#icons-a-task-introduces
      */
     private function bundleArtwork(Plan $plan, Project $project): void
     {

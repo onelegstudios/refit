@@ -14,32 +14,24 @@ use RuntimeException;
  * Teach the user model to turn its stored path into a URL.
  *
  * The column holds a path on a disk — `avatars/9f2…c1.jpg` — and every place
- * that draws the image needs a URL instead. Three of those places are in the
- * chrome and one is on the settings page, so the translation belongs on the
- * model rather than in each of them:
+ * that draws the image needs a URL instead, so the translation belongs on the
+ * model:
  *
  *     <flux:avatar :src="auth()->user()->avatarUrl()" />
  *
- * It is written as a method rather than an accessor to match the one the kit
- * already has. `initials()` is a plain method on the same model, read the same
- * way from the same four views, and a profile image is the same kind of thing:
- * something derived from the row for the chrome to draw. An `Attribute` cast
- * would read as `$user->avatar_url` and be the only one of its kind in the file.
+ * A method rather than an accessor, to match the `initials()` the kit already
+ * has: read the same way, from the same four views. An `Attribute` cast would be
+ * the only one of its kind in the file.
  *
- * `Storage::disk()` rather than `asset('storage/'.…)`, naming the disk outright.
- * The URL is then whatever that disk is configured to serve from — a `public`
- * disk pointed at S3 or a CDN answers with its own host — and naming it is what
- * makes the method independent of `FILESYSTEM_DISK`, which a fresh Laravel
- * application leaves on `local`.
+ * `Storage::disk()` rather than `asset('storage/'.…)`, naming the disk outright,
+ * which is what makes the method independent of `FILESYSTEM_DISK` — a fresh
+ * Laravel application leaves that on `local`.
  *
- * Three edits, because a method is not enough on its own. The import is what
- * makes `Storage` resolve, and the `@property` line is what keeps the model
- * analysable: the kit documents every column in the class docblock, and a column
- * missing from it is an error the first time anybody runs PHPStan over their own
- * application.
+ * Three edits, because a method is not enough on its own. The import makes
+ * `Storage` resolve, and the `@property` line keeps the model analysable: the kit
+ * documents every column in the class docblock.
  *
- * A model that already has the method is left alone, which is what makes a
- * second run harmless.
+ * A model that already has the method is left alone.
  *
  * @see ProfileImage
  */

@@ -19,24 +19,21 @@ use Onelegstudios\Refit\Project\Project;
  * <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
  * ```
  *
- * Sheaf's item renders `{{ $label }}` inside a span and never touches `$slot`, so
- * the rename alone leaves an anchor with a href, a hover state and nothing to
- * read. On the settings pages that is the whole sub-navigation: three links that
- * are there, are clickable, and show no text at all. The appearance page loses the
- * three words in its segmented control the same way.
+ * Sheaf's item renders `{{ $label }}` and never touches `$slot`, so the
+ * rename alone leaves an anchor with a href, a hover state and nothing to read.
+ * On the settings pages that is the whole sub-navigation.
  *
  * So the contents come out and go on as an attribute, and the tag closes itself.
  * A single Blade echo becomes a bound `:label`, keeping `__()` where the kit put
  * it; plain text becomes a literal `label`.
  *
- * Anything richer is left exactly as it was and reported, because Sheaf's item has
- * nowhere to put markup — it draws an icon, a label and a badge, and the honest
- * answer to a slot holding more than a label is to say so rather than to flatten
- * it.
+ * Anything richer is left exactly as it was and reported, because Sheaf's item
+ * draws an icon, a label and a badge, and has nowhere to put markup.
  *
- * A dropdown group is the same rewrite for a different reason: it does render its
- * slot, but only `label` is drawn as a heading, and what the slot holds goes
- * straight into the panel's grid as a child of its own. See {@see self::LABELLED}.
+ * A dropdown group is the same rewrite for a different reason: it does render
+ * its slot, but only `label` is drawn as a heading. See {@see self::LABELLED}.
+ *
+ * @see /docs/development/internals/component-mapping#a-label-is-not-always-a-prop
  */
 final class PromoteContentsToLabel extends BladeSweep
 {

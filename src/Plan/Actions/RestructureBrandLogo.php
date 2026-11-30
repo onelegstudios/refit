@@ -14,26 +14,20 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Put the logo tile back under the mark, where Sheaf's brand will render it.
  *
- * The kit hands its logo to the brand as a slot carrying classes:
+ * The kit hands its logo to the brand as a slot carrying classes, and Flux's
+ * brand renders that slot as `<div {{ $logo->attributes->class(...) }}>` — so
+ * those classes become the accent tile the mark sits on.
  *
- * ```blade
- * <x-slot name="logo" class="flex aspect-square size-8 ... bg-accent-content">
- *     <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
- * </x-slot>
- * ```
+ * Sheaf's brand renders `{{ $logo }}` and nothing else, so the attributes are
+ * dropped and the tile goes with them. The kit's icon is
+ * `text-white dark:text-black`, so what is left is a white mark on a near-white
+ * sidebar and a black one on a near-black sidebar.
  *
- * Flux's brand renders that slot as `<div {{ $logo->attributes->class(...) }}>`,
- * so those classes become the accent tile the mark sits on. Sheaf's brand renders
- * `{{ $logo }}` and nothing else, so the attributes are dropped on the floor —
- * and with the tile goes the only background the mark contrasts with. The kit's
- * icon is `text-white dark:text-black`, so what is left is a white mark on a
- * near-white sidebar in light mode and a black one on a near-black sidebar in
- * dark mode. The logo does not so much move as disappear.
+ * So the classes come off the slot and go onto an element inside it — the same
+ * element Flux was rendering, written where Sheaf will keep it. Nothing about
+ * the classes changes.
  *
- * So the classes come off the slot and go onto an element inside it, which is
- * the same element Flux was rendering, written where Sheaf will keep it. Nothing
- * about the classes changes — a project that has restyled its tile keeps exactly
- * the tile it wrote.
+ * @see /docs/development/internals/component-mapping#some-of-the-kit-is-not-a-component-at-all
  */
 final class RestructureBrandLogo extends BladeSweep
 {

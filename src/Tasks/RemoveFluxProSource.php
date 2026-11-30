@@ -19,6 +19,8 @@ use Onelegstudios\Refit\Project\Project;
  * on line 6 of `resources/css/app.css`, pointing at a directory that only exists
  * with a Flux Pro licence. Offered only when Flux Pro is absent, so an upgrade
  * later is never quietly broken.
+ *
+ * @see /docs/tasks#remove-the-flux-pro-source-line-from-appcss
  */
 final class RemoveFluxProSource implements Task
 {

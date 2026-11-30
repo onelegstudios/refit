@@ -500,20 +500,16 @@ class RefitCommand extends Command
     /**
      * Put a chosen task's own questions to the user, and hand it the answers.
      *
-     * Only the tasks the user picked are asked, so nobody answers a question for
-     * work that is not going to happen, and the project is settled by now — the
-     * target is attached and the icon set chosen, so a question can be narrowed
-     * to the project the task is about to rewrite.
-     *
-     * The task is named above its questions, so a run of them never leaves you
-     * wondering which task you are answering for. {@see asking()}
+     * Only the tasks the user picked are asked, and the project is settled by
+     * now — the target is attached and the icon set chosen, so a question can be
+     * narrowed to the project the task is about to rewrite.
      *
      * A task answers its own questions out of `--answers` under a key of its
-     * own, beside `library`, `icons` and `tasks`, so one payload drives the whole
-     * run. An answer that is missing or not on offer falls back to the question's
-     * default, which is also what a question with a single option is given
-     * without asking. A question that takes several answers reads a list there
-     * and drops the values it never offered one at a time.
+     * own. An answer that is missing or not on offer falls back to the
+     * question's default, which is also what a question with a single option is
+     * given without asking.
+     *
+     * @see /docs/custom-tasks#asking-a-follow-up-question
      *
      * @param  array<string, mixed>|null  $answers
      */
@@ -550,21 +546,17 @@ class RefitCommand extends Command
     /**
      * Name the task whose questions come next.
      *
-     * Several tasks can be asking in a row: pick a handful and the prompts
-     * arrive as a run of questions with nothing in them to say which task each
-     * belongs to, and "And the appearance page in the settings?" only means
-     * something once you know which one is asking. The label the multiselect
-     * offered is the name the user chose the task by, so it goes above that
-     * task's questions as a heading — and a question is then free to read as a
-     * follow-up to the task rather than carrying the whole of it in one prompt.
+     * Several tasks can be asking in a row, and "And the appearance page in the
+     * settings?" only means something once you know which task is asking. The
+     * label the multiselect offered is the name the user chose the task by, so
+     * it goes above that task's questions as a heading.
      *
      * Only where something is actually going to be asked: a run on `--answers`
-     * puts no prompts at all, and a task whose questions all have a single
-     * option has them taken as answered without a heading over nothing.
+     * puts no prompts, and a task whose questions all have a single option has
+     * them taken as answered.
      *
      * The line needs no spacing of its own. Prompts keeps a blank line above
-     * every box and leaves one below a submitted one, so a bare line between two
-     * prompts lands with a blank on either side of it.
+     * every box and leaves one below a submitted one.
      *
      * @param  list<Question>  $questions
      */

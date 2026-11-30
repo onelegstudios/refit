@@ -14,24 +14,25 @@ Install refit as a dev dependency, right after `laravel new`:
 composer require --dev onelegstudios/refit
 ```
 
-It registers a single command and nothing else — no routes, no published views,
+It registers a single command and nothing else. No routes, no published views,
 no runtime behaviour.
 
 ## Before you run it
 
-Refit refuses to start unless two things are true:
+Refit refuses to start unless two things are true.
 
-1. **`install:features` has already run.** The Livewire kit ships every
-   authentication feature and carves the unwanted ones away afterwards, using a
-   `chisel.php` in the project root that deletes itself once it has run.
-   `laravel new` does this for you before handing back the shell, so you have
-   probably never seen the file — but if it is still there the file tree is not
-   the one you are keeping, and refit would be rewriting views you are about to
-   delete. See
-   [`install:features` and `chisel.php`](/docs/reference/starter-kits#installfeatures-and-chiselphp).
-2. **You are in a git repository with a clean working tree.** The changes are
-   one-way, and a clean tree means `git checkout .` is the undo. That is why
-   refit ships no backup or rollback of its own.
+**1. `install:features` has already run.** The Livewire kit ships every
+authentication feature and carves the unwanted ones away afterwards, using a
+`chisel.php` in the project root that deletes itself once it has run.
+
+`laravel new` does this for you, so you have probably never seen the file. If it
+is still there, the file tree is not the one you are keeping, and refit would be
+rewriting views you are about to delete. See
+[`install:features` and `chisel.php`](/docs/reference/starter-kits#installfeatures-and-chiselphp).
+
+**2. You are in a git repository with a clean working tree.** The changes are
+one-way, and a clean tree means `git checkout .` is the undo. Refit ships no
+backup or rollback of its own.
 
 ```bash
 php artisan install:features
@@ -39,8 +40,8 @@ git add . && git commit -m "Fresh starter kit"
 ```
 
 Both checks can be waived with `--force`, but the second one is the only safety
-net refit has. See [The refit command](/docs/the-refit-command#preflight)
-for the exact wording of each failure.
+net refit has. See [Preflight](/docs/the-refit-command#preflight) for the exact
+wording of each failure.
 
 ## Run it
 
@@ -101,8 +102,7 @@ php artisan refit --dry-run
 ## Next steps
 
 - [Icons](/docs/icons) — what each of the three answers does.
-- [Layouts](/docs/layouts) — the two app shells and three auth
-  layouts the kit ships.
+- [Layouts](/docs/layouts) — the two app shells and three auth layouts.
 - [Tasks](/docs/tasks) — the structural changes on offer.
 - [Configuration](/docs/reference/configuration) — change the component map, the
   notes file, or the list of tasks.

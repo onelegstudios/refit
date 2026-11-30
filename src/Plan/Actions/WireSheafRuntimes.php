@@ -11,38 +11,29 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Wire up the runtimes Sheaf's components ship but never ask for.
  *
- * A handful of Sheaf components are half Blade and half JavaScript. The Blade
- * half is what `sheaf:install` copies into `resources/views/components/ui`; the
- * other half lands in `resources/js`, in one of two directories. A file in
- * `globals` registers an Alpine magic on `alpine:init` — `$theme` from
- * `theme.js`, `$modal` from `modals.js`. A file in `components` registers the
- * `Alpine.data()` a component's own markup names in its `x-data`.
+ * A handful of Sheaf components are half Blade and half JavaScript. The other
+ * half lands in `resources/js`: a file in `globals` registers an Alpine magic on
+ * `alpine:init`, a file in `components` registers the `Alpine.data()` a
+ * component's markup names in its `x-data`.
  *
- * Only `sheaf:init` adds an import, and only for its own `theme.js`. Everything a
- * later `sheaf:install` drops in is written to disk and left out of the module
- * graph, so it never runs and what it registers never exists.
+ * Only `sheaf:init` adds an import, and only for its own `theme.js`. Everything
+ * a later `sheaf:install` drops in is left out of the module graph, so what it
+ * registers never exists.
  *
- * Nothing about that failure is visible. The components render, Vite is happy —
- * and then the browser hits an expression naming something undefined, throws
- * inside Alpine's handler, and stops there. For a global that expression is a
- * click: `$modal.open(...)` on "Enable 2FA" and "Delete account", buttons that do
- * nothing and do it silently. For a component runtime it is the `x-data` itself:
- * `selectComponent is not defined` before the page has finished painting, which
- * leaves every `<x-ui.select>` a box that will not open. In the teams kit that is
- * the invite modal's Role, so a team can be invited to no role at all.
+ * Nothing about that failure is visible until the browser hits an expression
+ * naming something undefined and throws inside Alpine's handler. For a global
+ * that is a click — `$modal.open(...)` on "Enable 2FA". For a component runtime
+ * it is the `x-data` itself, which leaves every `<x-ui.select>` unopenable.
  *
- * So refit imports the directories rather than a list. A file in either one is by
- * definition something the page wants loaded once, whatever it happens to
- * register — and naming today's files here would only mean the next component
- * with a runtime arrives just as quietly broken.
+ * So refit imports the directories rather than a list of files: a file in either
+ * is by definition something the page wants loaded once.
  *
  * The select needs one thing more. Its runtime drives the option list through
- * `$rover`, an Alpine plugin published separately as `@sheaf/rover` and installed
- * by nothing: the component's own manifest declares no external dependency, and
- * only Sheaf's documentation for the primitive mentions it. Importing the runtime
- * without registering the plugin swaps one silent failure for another, so refit
- * registers it here — and, when the package is not installed, says so rather than
- * writing an import Vite cannot resolve.
+ * `$rover`, an Alpine plugin published separately and installed by nothing, so
+ * refit registers it here — and says so rather than writing an import Vite
+ * cannot resolve when the package is missing.
+ *
+ * @see /docs/development/internals/component-mapping#a-component-can-be-half-javascript-and-the-install-only-wires-up-one-file
  */
 final class WireSheafRuntimes implements Action
 {

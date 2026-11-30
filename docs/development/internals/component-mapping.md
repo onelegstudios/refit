@@ -6,14 +6,9 @@ order: 4
 
 # Component mapping
 
-Refit shipped its first version with no library abstraction at all, deliberately.
-With Flux as the only target a `Library` would have been an identity adapter —
-mapping `flux:button` to `flux:button` — and an interface with one trivial
-implementation proves nothing about whether the contract is right.
-
-Sheaf is the second real case, and it disagrees with Flux almost everywhere the
-contract has to make a choice. That disagreement is what the shape below is built
-from.
+A `Library` is somewhere a project can end up, and the contract is shaped by the
+two that exist. Flux and Sheaf disagree almost everywhere it has to make a
+choice:
 
 | | Flux | Sheaf |
 |---|---|---|
@@ -119,10 +114,10 @@ The chosen library rides on `Project`, attached by `Project::targeting()` once t
 question has been answered. Detection fills in everything else; the target is the
 one field disk cannot answer.
 
-This deliberately leaves the `Task` contract at the two arguments it has always
-had. A task that cares reads `$project->targets('sheaf')`, so every shipped task,
-the [custom task example](/docs/custom-tasks), and any
-third-party task keep working unchanged.
+This deliberately leaves the `Task` contract at two arguments. A task that cares
+reads `$project->targets('sheaf')`, so a shipped task, the
+[custom task example](/docs/custom-tasks) and a third-party task all read the
+target the same way.
 
 ## ComponentMap
 
@@ -1089,6 +1084,61 @@ Worth knowing when reading Sheaf's radio: the item takes `variant` and
 prop defaults. Saying these explicitly on the group is therefore the only way the
 item hears them at all — which is also why the group's computed `name` default
 never reaches the item, and every input renders `name=""`.
+
+### The chrome stubs carry classes the components do not
+
+`layouts/app/sidebar.blade.php`, `layouts/app/header.blade.php` and
+`components/desktop-user-menu.blade.php` are written from stubs rather than
+rewritten, because Flux's sidebar is a root element and Sheaf's is a grid area of
+an `<x-ui.layout>`. No sequence of renames produces either nesting.
+
+The stubs are built entirely from components Sheaf ships, and the extra classes
+on them are load-bearing rather than taste.
+
+**The main.** Sheaf's main is a plain block, so a page that sizes itself against
+it has nothing to measure — the kit's dashboard fills the screen, and without a
+column to grow into it collapses to the height of its own borders.
+
+Sheaf also pads the main's children itself, by 2, from a selector on the main that
+a plain utility loses to. So the `p-6 lg:p-8` the kit's pages were written against
+comes back marked important on a child of its own.
+
+In the header layout the main is sized to its grid row as well. Sheaf asks for a
+screen of height whichever variant it lands in, and there the grid has already
+spent a header on the row above, so a screen is a header too many and the layout
+clips the difference off the bottom of every page.
+
+**The sidebar.** It carries the kit's border and tint, and the tint twice. Sheaf
+paints its own surface in two places — the panel, and the sticky brand row above
+it — and only the panel takes attributes, so restating `bg-zinc-50 dark:bg-zinc-900`
+on its own tints the panel and leaves the row white behind the logo. The second
+half of the pair reaches the row through the brand it wraps, the one child Sheaf
+gives a name to.
+
+All of it is marked important, because Sheaf paints both surfaces with a plain
+`bg-white` and draws the edge with a plain `border-black/5`. A plain utility of
+refit's own beside one of those is a tie the stylesheet's order decides rather
+than the view.
+
+Flux's `sticky` and `collapsible="mobile"` are not restated: Sheaf spells them
+`sticky-header` and `collapsable`, and left in place they rendered as literal
+attributes on the div rather than reaching a prop.
+
+**The user menu.** It is dressed as a nav row rather than as a button — a ghost
+button is taller, squarer, darker and heavier than a Sheaf nav item, and hovers
+neutral where every Sheaf nav hovers on the primary.
+
+It follows the nav one step further when the sidebar collapses to its 64px of
+icons: the name and the chevron go, and the avatar keeps the same 36px square the
+icons above it stand in. The rules name the sidebar rather than the collapse
+alone, because `data-collapsed` sits on the layout and the header sits under it
+too — the same component is the header's menu, and there it keeps its name at
+every width.
+
+**The main element, taken out of the wrapper.** Because the stubs render the main
+themselves, `DropFluxMain` removes the `<flux:main>` the kit wraps the slot in
+inside `layouts/app.blade.php`. Two of them would put a full-height scrolling box
+inside a full-height scrolling box.
 
 ### Some of the kit is not a component at all
 

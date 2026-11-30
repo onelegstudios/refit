@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Onelegstudios\Refit\Avatar;
 
 use Onelegstudios\Refit\Project\ComponentStyle;
-use Onelegstudios\Refit\Tasks\MoveComponentsOutOfPages;
 use Onelegstudios\Refit\Tasks\ProfileImage;
 use RuntimeException;
 
@@ -13,35 +12,26 @@ use RuntimeException;
  * The profile image uploader, written out as the files refit installs.
  *
  * A Livewire component of its own rather than a field bolted onto the kit's
- * profile form. The kit already draws that line itself — the account deletion is
- * `<livewire:settings.delete-user-form />` under the same page — and on this side
- * of it everything the upload needs stays in one file: the trait, the temporary
- * file, the validation, the disk write and the two toasts. Nothing has to be
- * threaded into a component the kit wrote and refit does not own.
+ * profile form. The kit already draws that line itself — account deletion is
+ * `<livewire:settings.delete-user-form />` on the same page — and this way
+ * everything the upload needs stays in one file.
  *
  * The markup and the PHP are two stubs rather than one, because the kit keeps a
- * Livewire component in one file or in two depending on the variation, and the
- * halves are identical either way:
+ * Livewire component in one file or in two depending on the variation:
  *
  *     single-file   resources/views/components/settings/⚡profile-image.blade.php
  *     class-based   app/Livewire/Settings/ProfileImage.php
  *                   resources/views/livewire/settings/profile-image.blade.php
  *
- * Both answer to `<livewire:settings.profile-image />`, so the one line the
- * profile page gains is the same line in every variation — and it is the name
- * the class-component kit uses for the same component, which is what
- * {@see MoveComponentsOutOfPages} argues every other settings component should
- * be called too.
+ * Both answer to `<livewire:settings.profile-image />`, so the line the profile
+ * page gains is the same in every variation.
  *
- * `components/` rather than `pages/settings/`, where the single-file kit keeps
- * the rest of them, because nothing routes to an uploader: the kit's own
- * `components/⚡team-switcher.blade.php` is the precedent, and it is where that
- * task would move this one anyway.
+ * `components/` rather than `pages/settings/`, because nothing routes to an
+ * uploader. The kit's own `components/⚡team-switcher.blade.php` is the
+ * precedent.
  *
  * The markup is written in Flux's components in both cases, because this lands
- * in the write stage and the migration that renames them runs later — so a
- * Sheaf run gets `<x-ui.avatar>` and `<x-ui.button>` out of the same stub,
- * through the same table that translates the rest of the kit.
+ * in the write stage and the migration that renames them runs later.
  *
  * What a stub does not know is left as a token:
  *

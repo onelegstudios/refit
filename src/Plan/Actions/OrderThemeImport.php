@@ -11,23 +11,22 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Put Sheaf's theme import back underneath Tailwind's, where a layer survives.
  *
- * `sheaf:init` prepends its own stylesheet to the top of `resources/css/app.css`,
- * so the file opens on `@import './theme.css';` and only then imports Tailwind.
+ * `sheaf:init` prepends its own stylesheet to the top of `app.css`, and anything
+ * ahead of `@import 'tailwindcss'` moves the point at which Tailwind can open
+ * `@layer theme`. The `:root, :host` block holding every theme variable is then
+ * emitted before it, unlayered.
  *
- * Anything ahead of `@import 'tailwindcss'` moves the point at which Tailwind can
- * open `@layer theme`, and the `:root, :host` block holding every theme variable
- * is emitted before it — unlayered. Unlayered declarations beat layered ones no
- * matter the order, so every `.dark { --color-* }` override written into
- * `@layer theme` stops applying: the kit's `--color-accent-content` trio, and
+ * Unlayered declarations beat layered ones whatever the order, so every
+ * `.dark { --color-* }` override stops applying: the kit's accent trio, and
  * Sheaf's own `--color-primary` trio with it.
  *
- * What that looks like is the logo. The kit's mark is `text-white dark:text-black`
- * on a tile of `bg-accent-content`, and the tile only turns white in dark mode
- * because of an override that no longer lands — so the mark goes black on a tile
- * that stayed dark, and the logo disappears at the one setting the layouts hard-code.
+ * The logo is where you see it. The kit's mark is `text-white dark:text-black`
+ * on a tile that is only white in dark mode because of one of those overrides,
+ * so it goes black on a tile that stayed dark.
  *
- * Moving the line below Tailwind's import is the whole fix. Nothing else about the
- * stylesheet changes, and the import keeps whatever path and comment Sheaf gave it.
+ * Moving the line below Tailwind's import is the whole fix.
+ *
+ * @see /docs/libraries#what-sheafinit-is-passed
  */
 final class OrderThemeImport implements Action
 {

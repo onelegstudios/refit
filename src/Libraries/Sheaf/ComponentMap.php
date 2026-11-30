@@ -12,14 +12,16 @@ use Onelegstudios\Refit\Plan\Actions\WrapControlsInFields;
 /**
  * Curated translations from Flux's components to Sheaf's.
  *
- * Semantic, not mechanical, in the same way {@see IconMap}
- * is: Flux's `callout` is Sheaf's `alerts`, and Flux's `menu.*` is Sheaf's
- * `dropdown.*`. The table covers every `<flux:*>` tag the five starter kit
- * variants write. Anything outside it is reported rather than guessed at.
+ * Semantic rather than mechanical, the same way {@see IconMap} is: Flux's
+ * `callout` is Sheaf's `alerts`, and Flux's `menu.*` is Sheaf's `dropdown.*`.
+ * The table covers every `<flux:*>` tag the five starter kit variants write, and
+ * anything outside it is reported rather than guessed at.
  *
  * Names are checked against `resources/sheaf/components.json`, which
- * `composer sheaf:run` records from Sheaf's own registry — so a component
- * renamed upstream fails CI rather than a user's view.
+ * `composer sheaf:run` records from Sheaf's own registry, so a component renamed
+ * upstream fails CI rather than a user's view.
+ *
+ * @see /docs/development/internals/component-mapping#componentmap
  */
 final class ComponentMap
 {
@@ -35,11 +37,9 @@ final class ComponentMap
         // Text and layout primitives.
         'flux:button' => 'x-ui.button',
         'flux:heading' => 'x-ui.heading',
-        // Sheaf has no `subheading`, and its `text` is the primary style rather
-        // than Flux's muted one — so both land here and MuteSecondaryText
-        // restates the contrast as a class. Sheaf's `description` is a form
-        // element, not a text style: it belongs inside a field and stays out of
-        // this table.
+        // Sheaf has no `subheading`, so both land here and MuteSecondaryText
+        // restates the contrast Sheaf's `text` does not keep. Its `description`
+        // is a form element rather than a text style.
         'flux:subheading' => 'x-ui.text',
         'flux:text' => 'x-ui.text',
         'flux:link' => 'x-ui.link',
@@ -47,36 +47,32 @@ final class ComponentMap
         'flux:separator' => 'x-ui.separator',
         'flux:avatar' => 'x-ui.avatar',
         'flux:tooltip' => 'x-ui.tooltip',
-        // Flux's longhand, and the shape RestructureOverlays has already rewritten
-        // the shorthand `content` attribute into by the time this rename runs.
+        // Flux's longhand, which RestructureOverlays has already rewritten the
+        // shorthand `content` attribute into.
         'flux:tooltip.content' => 'x-ui.tooltip.content',
-        // Flux calls it a callout; Sheaf files it under the plural. Both of its
-        // parts are the longhand RestructureCallouts has already rewritten the
-        // shorthand `heading` and `text` attributes into by the time this
-        // rename runs — Sheaf's alert takes neither as a prop.
+        // Sheaf files a callout under the plural. Both parts are the longhand
+        // RestructureCallouts has already written out, Sheaf's alert taking
+        // neither as a prop.
         'flux:callout' => 'x-ui.alerts',
         'flux:callout.heading' => 'x-ui.alerts.heading',
         'flux:callout.text' => 'x-ui.alerts.description',
 
         // Form controls.
         'flux:input' => 'x-ui.input',
-        // Both libraries name the bag key `name`, so the error under a control
-        // refit writes itself translates like any other tag. Nothing the kit
-        // ships writes one — Flux's own inputs draw their own — so this is here
-        // for the markup refit adds beside a bare `<input>`.
+        // Nothing the kit ships writes one, Flux's own inputs drawing their
+        // own. This is for the markup refit adds beside a bare `<input>`.
         'flux:error' => 'x-ui.error',
         'flux:checkbox' => 'x-ui.checkbox',
-        // Sheaf ships no bare `radio` — an option is always `radio.item` inside
-        // a `radio.group`, which is the shape the kit already writes anyway.
+        // Sheaf ships no bare `radio`: an option is always `radio.item` inside
+        // a `radio.group`, which is what the kit writes anyway.
         'flux:radio' => 'x-ui.radio.item',
         'flux:radio.group' => 'x-ui.radio.group',
         'flux:select' => 'x-ui.select',
         'flux:select.option' => 'x-ui.select.option',
         'flux:otp' => 'x-ui.otp',
 
-        // Icons. The dotted form is handled separately — it becomes an attribute
-        // rather than a tag name — but Flux's own spinner has a direct
-        // counterpart, so it maps like any other tag.
+        // Icons. The dotted form becomes an attribute rather than a tag name and
+        // is handled separately; Flux's own spinner maps like any other tag.
         'flux:icon' => 'x-ui.icon',
         'flux:icon.loading' => 'x-ui.icon.loading',
 
@@ -84,9 +80,8 @@ final class ComponentMap
         'flux:modal' => 'x-ui.modal',
         'flux:modal.trigger' => 'x-ui.modal.trigger',
         'flux:dropdown' => 'x-ui.dropdown',
-        // Sheaf takes a dropdown's contents as a named slot. RestructureOverlays
-        // has already lifted the trigger into <x-slot:button> by the time this
-        // rename runs, so the menu is all that is left to move.
+        // Sheaf takes a dropdown's contents as a named slot, and
+        // RestructureOverlays has already lifted the trigger out.
         'flux:menu' => 'x-slot:menu',
         'flux:menu.item' => 'x-ui.dropdown.item',
         'flux:menu.separator' => 'x-ui.dropdown.separator',
@@ -94,8 +89,8 @@ final class ComponentMap
         'flux:menu.radio.group' => 'x-ui.dropdown.group',
 
         // Chrome. These appear only in the layout files, which refit replaces
-        // wholesale — but a project that has moved one somewhere else still gets
-        // a sensible rewrite rather than a warning.
+        // wholesale — but a project that moved one elsewhere still gets a
+        // sensible rewrite rather than a warning.
         'flux:sidebar' => 'x-ui.sidebar',
         'flux:sidebar.toggle' => 'x-ui.sidebar.toggle',
         'flux:sidebar.nav' => 'x-ui.navlist',
@@ -111,19 +106,17 @@ final class ComponentMap
         'flux:header' => 'x-ui.layout.header',
         'flux:main' => 'x-ui.layout.main',
         'flux:toast' => 'x-ui.toast',
-        // Flux's toast.group is the container the toasts render into, which is
-        // what Sheaf's bare `toast` is.
+        // Flux's toast.group is the container, which Sheaf's bare `toast` is.
         'flux:toast.group' => 'x-ui.toast',
     ];
 
     /**
      * Flux tags with no Sheaf counterpart, and what to say about each.
      *
-     * Kept as an explicit table rather than left to fall through the unknown-tag
-     * path, so the report can explain the gap instead of only naming it. All of
-     * these are chrome, and refit rewrites the chrome files from stubs, so an
-     * ordinary run never produces these warnings — they exist for the project
-     * that has moved layout markup somewhere unusual.
+     * An explicit table rather than the unknown-tag path, so the report can
+     * explain the gap instead of only naming it. All of these are chrome, which
+     * refit rewrites from stubs, so an ordinary run produces none of these
+     * warnings.
      *
      * @var array<string, string>
      */
@@ -139,10 +132,8 @@ final class ComponentMap
      * Sheaf components refit writes itself, that no Flux tag maps to.
      *
      * The three parts of the wrapper {@see WrapControlsInFields} puts around a
-     * control Sheaf will neither label nor error. Nothing in the kit writes any
-     * of these tags before refit does, so nothing in TAGS asks for them and the
-     * install list has to name them here — `bin/scan-sheaf-components.php` checks
-     * these against the registry alongside the mapped ones.
+     * control Sheaf will neither label nor error. Nothing in TAGS asks for them,
+     * so the install list names them here.
      *
      * @var list<string>
      */
@@ -161,10 +152,9 @@ final class ComponentMap
         'icon:trailing' => 'iconAfter',
         'icon-leading' => 'icon',
         'icon:leading' => 'icon',
-        // The eye on a password field. Both libraries draw it, so the rename is
-        // the whole of the fix — but `viewable` is not a Sheaf prop, so left
-        // alone it lands on the wrapper div and every password in the kit
-        // quietly loses its reveal button.
+        // The eye on a password field. Both libraries draw it, but `viewable` is
+        // not a Sheaf prop — left alone it lands on the wrapper div and every
+        // password in the kit loses its reveal button.
         'viewable' => 'revealable',
     ];
 
@@ -172,10 +162,9 @@ final class ComponentMap
      * Flux attributes Sheaf has no use for, removed rather than renamed.
      *
      * `icon:variant` is the pass-through weight for a component's icon. The tags
-     * that declare an `iconVariant` get it renamed through {@see TAG_ATTRIBUTES};
-     * on any other Sheaf tag nothing reads it, and left in place it renders as a
-     * literal `icon:variant="…"` attribute on the element. Matched bound or not,
-     * and whatever its value.
+     * that declare an `iconVariant` get it renamed through
+     * {@see TAG_ATTRIBUTES}; anywhere else nothing reads it, and left in place
+     * it renders as a literal attribute. Matched bound or not.
      *
      * @var list<string>
      */
@@ -195,63 +184,46 @@ final class ComponentMap
      * Attributes that only one component renames, keyed by the Sheaf tag.
      *
      * ATTRIBUTES cannot carry these, because it matches on the attribute name
-     * alone and `name` is the one word both libraries spend everywhere: it is the
-     * icon on `<x-ui.icon>`, the field on `<x-ui.input>`, the bag key on
-     * `<x-ui.error>`. Renaming it globally would rewrite all of those.
+     * alone and `name` is the one word both libraries spend everywhere: the icon
+     * on `<x-ui.icon>`, the field on `<x-ui.input>`, the bag key on
+     * `<x-ui.error>`.
      *
      * A modal is the one place it means identity. Flux calls a modal and its
-     * trigger by `name`; Sheaf pairs them on `id`, and reads nothing from `name`
-     * — so the trigger opens `$modal.open(null)` and the modal sits waiting on a
-     * generated id that nothing will ever send. Both halves render, neither is
-     * wired to the other, and the button is simply dead: the kit's "Enable 2FA"
-     * and "Delete account" both land here.
+     * trigger by `name`; Sheaf pairs them on `id` and reads nothing from `name`,
+     * so both halves render, neither is wired to the other, and the button is
+     * dead. The kit's "Enable 2FA" and "Delete account" both land here.
      *
-     * Keyed by the Sheaf name rather than the Flux one because this table is read
-     * after the tag rename, over a tree that already says `x-ui.` — the same
-     * vocabulary the tags it matches are in.
+     * Keyed by the Sheaf name because this table is read after the tag rename.
      *
      * @var array<string, array<string, string>>
      */
     public const array TAG_ATTRIBUTES = [
-        // `focusable` rides along because it is the same story in miniature: Flux
-        // spells it `focusable`, Sheaf declares `autofocus`, and the word is only
-        // a modal's to claim. Sheaf already defaults it on, so this changes no
-        // behaviour — it just stops the prop landing on the wrapper div as a
-        // stray HTML attribute.
+        // `focusable` is the same story in miniature. Sheaf defaults it on, so
+        // this changes no behaviour; it stops the prop landing on the wrapper
+        // div as a stray HTML attribute.
         'x-ui.modal' => ['name' => 'id', 'focusable' => 'autofocus'],
         'x-ui.modal.trigger' => ['name' => 'id'],
-        // Where the bubble goes. Both libraries take the same four words for it
-        // and only the prop differs, so left alone every tooltip in a header
-        // points up and overlaps the bar it hangs from.
+        // Where the bubble goes. Both take the same four words and only the prop
+        // differs, so left alone every tooltip in a header points up.
         'x-ui.tooltip' => ['position' => 'placement'],
-        // The word above a group of nav items. Flux calls it the group's
-        // `heading`; Sheaf declares `label`, and reads nothing from `heading` —
-        // so left alone the "Platform" heading over the sidebar's links simply
-        // never renders.
+        // The word above a group of nav items. Sheaf reads nothing from
+        // `heading`, so left alone the sidebar's "Platform" never renders.
         'x-ui.navlist.group' => ['heading' => 'label'],
-        // Which nav item is the one you are on. Flux marks it `current`; Sheaf
-        // declares `active` and reads nothing from `current`, falling back to
-        // `url($href) === url()->current()` when nothing is passed. That
-        // fallback is why this hides: for an exact-match route it lands on the
-        // same answer, so the sidebar looks right while the prop does nothing.
-        // Where the two disagree it is a plain regression — the settings
-        // sidebar's `routeIs('teams.*')` covers `teams.edit` and `teams.create`
-        // as well, and URL equality against `route('teams.index')` does not.
+        // Which nav item is the one you are on. Sheaf reads nothing from
+        // `current` and falls back to URL equality, which is why this is easy to
+        // miss: on an exact-match route it lands on the same answer. The
+        // settings sidebar's `routeIs('teams.*')` is where the two disagree.
         'x-ui.navlist.item' => ['current' => 'active'],
         'x-ui.navbar.item' => ['current' => 'active'],
-        // How round a badge is. Flux calls it `rounded`; Sheaf declares `pill`,
-        // and spends `rounded` nowhere — so left alone it falls out of
-        // `{{ $attributes }}` onto the wrapper as a stray HTML attribute and the
-        // badge stays square. Tag-keyed rather than global because `rounded` is
-        // an ordinary enough word to want back later. {@see ShapeBadgePills}
-        // writes Flux's older `variant="pill"` into this spelling first, so both
-        // of Flux's names for the shape arrive here as one.
+        // How round a badge is. Sheaf spends `rounded` nowhere, so left alone it
+        // lands on the wrapper as a stray HTML attribute. Tag-keyed rather than
+        // global because `rounded` is an ordinary word to want back later.
+        // {@see ShapeBadgePills} writes Flux's older `variant="pill"` into this
+        // spelling first.
         'x-ui.badge' => ['rounded' => 'pill', 'icon:variant' => 'iconVariant'],
-        // The weight of the component's own icon. Flux passes it through as
-        // `icon:variant`; these three declare it as a prop, and read nothing from
-        // the Flux spelling. The kit asks for `outline` on nine buttons, which
-        // Sheaf draws as Heroicons' outline set — at `size-5` rather than Flux's
-        // `size-4`, which {@see SizeOutlineButtonIcons} restores.
+        // The weight of the component's own icon. These three declare it as a
+        // prop and read nothing from Flux's `icon:variant`. Sheaf draws an
+        // outline icon a step larger, which {@see SizeOutlineButtonIcons} fixes.
         'x-ui.button' => ['icon:variant' => 'iconVariant'],
         'x-ui.dropdown.item' => ['icon:variant' => 'iconVariant'],
     ];
@@ -261,34 +233,24 @@ final class ComponentMap
      *
      * Flux's `filled` is Sheaf's `solid` — the same 5% neutral wash, class for
      * class — and Flux's `subtle` is Sheaf's `ghost`. Sheaf's `soft` reads like
-     * the match and is not one: it is transparent with muted text, so every
-     * modal's Cancel button lost its surface.
-     * Only the variants the kit actually writes are listed; an unrecognised value
-     * is left alone, because Sheaf passes unknown variants through to classes
-     * rather than throwing.
+     * the match and is not one.
      *
-     * `primary` is one of those, and deliberately: the word means the same thing
-     * in both libraries. It is the prominent button — every submit in the kit's
-     * auth pages, and the one Sheaf's component falls back to when no variant is
-     * given at all. Translating it to `solid` reads as a synonym and is not one:
-     * Sheaf's `solid` is a 5% neutral wash, the quiet secondary of the set, so
-     * the rename left "Log in" and "Register" looking like the button beside
-     * them rather than the one to press.
+     * Only the variants the kit actually writes are listed. An unrecognised
+     * value is left alone, because Sheaf passes unknown variants through to
+     * classes rather than throwing.
      *
-     * A heading's `level` is the one column listed past what the kit writes, and
-     * for the opposite reason: Sheaf does not pass an unrecognised level through,
-     * it discards it. So the argument that stops the variant tables growing —
-     * guessing is worse than doing nothing — runs the other way here, and all six
-     * levels are listed even though the kit only ever writes two.
+     * `primary` is left alone deliberately: the word means the same thing in
+     * both libraries. Translating it to `solid` reads as a synonym and is not
+     * one — Sheaf's `solid` is the quiet secondary of the set.
      *
-     * A heading's `size` looks like the same exception and is not one. `base` is
-     * there because refit itself writes it into the tree first, so by the time
-     * this pass runs it is a value the file holds like any other.
+     * A heading's `level` is listed in full for the opposite reason: Sheaf does
+     * not pass an unrecognised level through, it discards it. A heading's `size`
+     * looks like the same exception and is not one — `base` is there because
+     * refit writes it into the tree first.
      *
-     * The value keys are `array-key` rather than `string` because of that column:
-     * PHP folds a numeric string key down to an int, so `'1'` is stored as `1`.
-     * {@see value()} still finds it — the lookup coerces the same way — but the
-     * type has to say so.
+     * The value keys are `array-key` rather than `string` because of the level
+     * column: PHP folds a numeric string key down to an int, so `'1'` is stored
+     * as `1`. {@see value()} coerces the same way.
      *
      * @var array<string, array<string, array<array-key, string>>>
      */
@@ -300,28 +262,18 @@ final class ComponentMap
                 'danger' => 'danger',
             ],
         ],
-        // Flux numbers a heading's level and casts it to an integer; Sheaf names
-        // them, matching `level` against `h1` through `h6` and falling back to
-        // `h2` for everything else. So `level="1"` renders an `<h2>` — the
-        // settings pages lose the only `<h1>` in their outline, and the recovery
-        // codes panel's `level="3"` flattens into the same level as the headings
-        // around it. Nothing about the rendered page shows either, since `h2` is
-        // a plausible tag to find there.
+        // Flux numbers a heading's level; Sheaf names them, and falls back to
+        // `h2` for anything that is not `h1` through `h6`. Nothing on the
+        // rendered page shows the difference, `h2` being plausible there.
         //
-        // The size column is the same two libraries spelling the same words at
-        // different points on the scale. Flux has three outcomes — `xl` is
-        // `text-2xl`, `lg` is `text-base`, everything else is `text-sm` — and
-        // Sheaf has eight, so `lg` means `text-xl` there. Left alone every
-        // `size="lg"` heading in the kit grows two steps, from 16px to 20px.
-        // `xl` lands on `text-2xl` in both and is listed anyway, for the same
-        // reason `flux:button`'s `danger` is: it records that the match was
-        // checked rather than missed.
+        // The size column is the two libraries spelling the same words at
+        // different points on the scale: Flux has three outcomes and Sheaf has
+        // eight, so `lg` is `text-base` there and `text-xl` here. `xl` lands on
+        // the same step in both and is listed to record that it was checked.
         //
         // `base` is Flux's own prop default, which the kit never writes out. An
-        // `AddAttribute` planned ahead of the rename puts it in the file, so this
-        // column can translate it like any other written value — the same shape
-        // `RestructureCallouts` works in: write Flux's own longhand first, and
-        // let the rename read it.
+        // `AddAttribute` ahead of the rename puts it in the file, so this column
+        // translates it like any other written value.
         'flux:heading' => [
             'level' => [
                 '1' => 'h1',
@@ -337,22 +289,14 @@ final class ComponentMap
                 'xl' => 'xl',
             ],
         ],
-        // A badge's variant is the one column where the interesting half is the
-        // value neither library writes. Flux leaves `variant` null and draws a
-        // translucent tinted chip; Sheaf defaults to `solid` and paints white on
-        // near-black. Neither has a grey in its colour list, so `color="zinc"`
-        // and no colour at all come out of the same fallback in both — which
-        // makes the kit's `color="zinc"` a restatement of Flux's default rather
-        // than a colour to translate, and leaves nothing here for it to do.
-        // Sheaf's `outline` is the tint, and an `AddAttribute` after the rename
-        // writes it onto every badge that named no variant.
+        // A badge's interesting half is the value neither library writes. Flux
+        // leaves `variant` null and draws a tinted chip; Sheaf defaults to
+        // `solid` and paints white on near-black, so an `AddAttribute` after the
+        // rename writes Sheaf's `outline` onto every badge that named none.
         //
-        // So `solid` is the only entry: a badge that asked for Flux's solid keeps
-        // it, and the pass over it is what stops the tint being added on top.
-        // Flux's other variant is `pill`, which is not a colour at all — it is a
-        // backwards-compatible alias for `rounded`, and {@see ShapeBadgePills}
-        // unwrites it into that before this table is ever asked, the same way
-        // Flux's own component does.
+        // So `solid` is the only entry, and the pass over it is what stops the
+        // tint being added on top. Flux's `pill` is not a colour at all, and
+        // {@see ShapeBadgePills} unwrites it before this table is asked.
         'flux:badge' => [
             'variant' => [
                 'solid' => 'solid',
@@ -360,8 +304,7 @@ final class ComponentMap
         ],
         // Sheaf names the red one after the state rather than the consequence,
         // and falls back to blue for a word it does not know — so the kit's
-        // `danger` callouts, which are all of them, come out as calm blue notices
-        // saying a two-factor code was rejected.
+        // `danger` callouts come out as calm blue notices.
         'flux:callout' => [
             'variant' => [
                 'danger' => 'error',
@@ -373,16 +316,14 @@ final class ComponentMap
      * Values refit can only translate when they are written out, and what to say
      * when a project has bound them instead.
      *
-     * VALUES reads literals. A bound attribute carries a PHP expression, so the
-     * sweep passes over it, and for a variant that is the right answer either
-     * way: Sheaf sends a word it does not know through to classes, so an
-     * untranslated variant looks wrong on the page rather than going missing.
+     * VALUES reads literals, and a bound attribute carries a PHP expression. For
+     * a variant that is the right answer either way: Sheaf sends a word it does
+     * not know through to classes, so an untranslated variant looks wrong on the
+     * page rather than going missing.
      *
      * A heading's level is the one place that reasoning fails, because the
-     * fallback there is silent — the page renders, the outline is wrong, and
-     * nothing in the markup says so. An ordinary run produces none of these
-     * warnings, since the kit writes its levels out; they exist for the project
-     * that has moved to `:level="$depth"`.
+     * fallback there is silent. An ordinary run produces none of these warnings,
+     * since the kit writes its levels out.
      *
      * Curated for the same reason {@see UNMAPPED} is: a warning that only names
      * the gap leaves the reader to work out why it matters.

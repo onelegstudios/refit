@@ -14,33 +14,26 @@ use Onelegstudios\Refit\Project\Project;
 /**
  * Put an icon on every button whose label says which one it wants.
  *
- * The kit's buttons are bare almost everywhere. Two of them in the teams kits
- * carry an icon — `plus` on "New team", `user-plus` on "Invite member" — and
- * every other button in five variations is words alone, which is what makes a
- * row of them read as a paragraph rather than as controls:
+ * The kit's buttons are bare almost everywhere — two in the teams kits carry an
+ * icon, and every other button in five variations is words alone:
  *
  *     <flux:button variant="primary" type="submit">{{ __('Save') }}</flux:button>
  *     <flux:button icon="check" variant="primary" type="submit">{{ __('Save') }}</flux:button>
  *
- * The label is the whole input. A button saying "Delete account" wants the
- * trash, one saying "Log out" wants the arrow leaving the rectangle, and no part
- * of that is a judgement about the project — which is why the table of labels
- * lives in the task and this only reads markup. What arrives here is already
- * spelled in whichever icon set the run is heading for.
+ * The label is the whole input, and the table of labels lives in the task, so
+ * this only reads markup. What arrives here is already spelled in whichever icon
+ * set the run is heading for.
  *
  * Only contents refit can read as a label count. A single `{{ __('…') }}` or a
  * line of plain text is a label; anything with markup, a variable or a second
- * node in it is not, and is left alone rather than matched on a guess — the
- * passkey buttons wrap two `<span>`s around a bound label, and there is no
- * reading of those that is not one.
+ * node in it is not, and is left alone rather than matched on a guess.
  *
- * Nothing is overwritten. A button already naming an icon in any of its
- * library's attributes has made the decision itself, bound or literal, leading
- * or trailing; an empty button is an icon-only one the kit sized and placed on
- * purpose, and has no label to read in the first place.
+ * Nothing is overwritten. A button already naming an icon has made the decision
+ * itself, and an empty button is an icon-only one the kit placed on purpose.
  *
- * A label with no icon behind it is reported once, with the words on it, so the
- * run says which buttons it left for you rather than leaving you to find them.
+ * A label with no icon behind it is reported once, with the words on it.
+ *
+ * @see /docs/tasks#put-an-icon-on-the-buttons-that-have-none
  */
 final class IconLabelledButtons extends BladeSweep
 {

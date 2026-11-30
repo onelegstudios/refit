@@ -18,42 +18,28 @@ use Onelegstudios\Refit\Project\Project;
  * Put an icon on each settings section, in the menu and over the page.
  *
  * The settings sub-navigation is the one navlist in the kit written without
- * icons. Every other nav row in the shell has one — the sidebar's Dashboard,
- * Repository and Documentation, the user menu's Settings and Log out — and then
- * the menu those rows lead to is four words in a column:
+ * icons. The same icon goes over the page the row opens, because on a narrow
+ * screen the menu is above the fold and the heading is what you are looking at.
  *
- *     <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
- *     <flux:navlist.item icon="user" :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
- *
- * The same icon goes over the page the row opens, because a menu selection that
- * is only a tint is easy to lose on a wide screen and gone entirely on a narrow
- * one, where the menu is above the fold and the heading is what you are looking
- * at. That heading is the layout's to draw and the section's to name, so the two
- * halves are rewritten together: the layout learns an `icon` prop, and each page
- * passes the one its heading asks for. The sections written further down a page
- * are its own headings, so those are given the icon on the spot.
+ * That heading is the layout's to draw and the section's to name, so the two
+ * halves are rewritten together: the layout learns an `icon` prop, each page
+ * passes the one its heading asks for, and sections written further down a page
+ * are given the icon on the spot.
  *
  *     <div class="flex items-center gap-2">
  *         <flux:icon :name="$icon" class="size-4" />
  *         <flux:heading>{{ $heading ?? '' }}</flux:heading>
  *     </div>
  *
- * Wrapped rather than written into the heading, so the heading tag itself is
- * left exactly as the kit wrote it — `<h2>` with nothing but words in it — and
- * the icon is a sibling the row centres. It goes behind an `isset` guard on the
- * prop, because a project's own settings page is free to call the layout with a
- * heading refit has no icon for; that page keeps the heading it always had.
+ * Wrapped rather than written into the heading, so the heading tag is left as
+ * the kit wrote it. The prop is guarded, so a project calling the layout with a
+ * heading refit has no icon for keeps the heading it always had.
  *
- * Only the label decides. A row saying "Profile" wants the person, one saying
- * "Teams" wants the group of them, and the table that says so lives in the task
- * — this reads markup and nothing else. A label refit has never seen is reported
- * rather than matched on a guess, and a row that already names an icon has made
- * the decision itself and keeps it.
- *
+ * Only the label decides, and the table that says which icon lives in the task.
  * The label is read wherever the library of the moment keeps it: Flux's nav item
- * carries it as contents, and Sheaf's carries it as a `label` attribute by the
- * time this runs, the migration having moved it there. Both spellings are the
- * same words, so both are read the same way.
+ * carries it as contents, Sheaf's as a `label` attribute by the time this runs.
+ *
+ * @see /docs/tasks#put-an-icon-on-the-settings-sections
  */
 final class IconSettingsSections extends BladeSweep
 {

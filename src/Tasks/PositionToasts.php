@@ -11,7 +11,6 @@ use Onelegstudios\Refit\Libraries\FluxLibrary;
 use Onelegstudios\Refit\Libraries\Sheaf\ComponentMap;
 use Onelegstudios\Refit\Libraries\SheafLibrary;
 use Onelegstudios\Refit\Plan\Actions\AddAttribute;
-use Onelegstudios\Refit\Plan\Actions\RewriteToastCalls;
 use Onelegstudios\Refit\Plan\Plan;
 use Onelegstudios\Refit\Plan\Report;
 use Onelegstudios\Refit\Plan\Stage;
@@ -23,40 +22,27 @@ use Onelegstudios\Refit\Questions\Question;
  * Stack the toasts in a corner of your choosing.
  *
  * Every kit renders a bare `<flux:toast.group>` in each layout, which leaves the
- * stack in the `bottom right` both libraries default to — the corner a cookie bar
- * or a mobile keyboard tends to occupy. Giving the container a `position` moves
- * it, and is the whole change: the container positions the toasts inside it.
+ * stack in the `bottom right` both libraries default to. Giving the container a
+ * `position` is the whole change.
  *
  * Which corner is asked rather than decided, because the project cannot answer
- * it. They are all equally true of it, and the layout is the only thing that
- * makes one better than another.
- *
- * The answer is a corner, not an attribute value, because the two libraries do
- * not spell a corner the same way and do not offer the same ones:
+ * it. The answer is a corner rather than an attribute value, because the two
+ * libraries neither spell a corner the same way nor offer the same ones:
  *
  *     Flux    position="top end"    top|bottom, start|center|end
  *     Sheaf   position="top-right"  top|bottom-left|right, and nothing else
  *
- * Flux's `start` and `end` follow the text direction, which is the better
- * attribute to write on a Flux project even though the labels here read as a
- * left and a right; Sheaf's four corners are literal, and it falls back to its
- * own default for anything it does not recognise. So each corner is spelled per
- * library in {@see SPELLINGS}, and a corner a library cannot reach is not
- * offered on a project heading for it — the two midpoints, on a Sheaf run.
+ * So each corner is spelled per library in {@see SPELLINGS}, and one a library
+ * cannot reach is not offered on a project heading for it.
  *
  * The bottom right is the one corner nobody is offered, because it is the one
- * every project already has. Leaving the task unpicked is how you keep it, and
- * that is a cheaper way of saying so than an attribute that changes nothing.
+ * every project already has. Leaving the task unpicked is how you keep it.
  *
  * The attribute lands on whatever the container is called by the time the plan
- * runs. A project leaving Flux has the group renamed on its way out, in the same
- * reconcile pass and ahead of this, so the tag is read from {@see ComponentMap}
- * rather than written out a second time — and Sheaf positions on the container
- * exactly as Flux does, which is what {@see RewriteToastCalls} reports when it
- * drops a `position` from a per-call `Flux::toast()`.
+ * runs, so the tag is read from {@see ComponentMap}. A container that already
+ * carries a position is left alone.
  *
- * A container that already carries a position is left alone, so a project that
- * has made its own choice keeps it — whichever corner was picked here.
+ * @see /docs/tasks#move-the-toast-stack-to-another-corner
  */
 final class PositionToasts implements Asks, Task
 {

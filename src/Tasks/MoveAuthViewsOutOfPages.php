@@ -17,24 +17,22 @@ use Onelegstudios\Refit\Project\Project;
  * Move the auth views out of `resources/views/pages`.
  *
  * `pages/` is Livewire's directory. Everything else in it is a single-file
- * component — an `⚡` on the filename, a class in the same file, a route pointing
- * at `pages::settings.profile`. The auth views are none of that. They are plain
- * Blade that Fortify renders itself:
+ * component — an `⚡` on the filename, a class in the same file, a route
+ * pointing at it. The auth views are plain Blade that Fortify renders itself:
  *
  *     Fortify::loginView(fn () => view('pages::auth.login'));
  *
  * The folder is the only thing they share with their neighbours, and it costs
- * something: it reads as though logging in were a Livewire page, and every
- * reference carries a namespace that means nothing here.
+ * something: logging in reads as though it were a Livewire page.
  *
- * They move to `resources/views/auth`, where a Laravel developer looks for
- * ordinary views, and `pages::auth.login` becomes `auth.login`. Fortify names
- * them in one place, so `FortifyServiceProvider` is the whole reconciliation —
- * nothing in the Blade tree points at them.
+ * They move to `resources/views/auth`, and `pages::auth.login` becomes
+ * `auth.login`. Fortify names them in one place, so `FortifyServiceProvider` is
+ * the whole reconciliation.
  *
- * The class-component kit keeps the same views under `resources/views/livewire`,
- * where the argument is the same one. That is a different pair of names, so pass
- * them to the constructor rather than being surprised by a second default.
+ * The class-component kit keeps the same views under `resources/views/livewire`.
+ * That is a different pair of names, so pass them to the constructor.
+ *
+ * @see /docs/tasks#move-the-auth-views-out-of-pages
  */
 final class MoveAuthViewsOutOfPages implements Task
 {
