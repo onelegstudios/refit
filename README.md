@@ -12,8 +12,8 @@
 
 Refit the starter. One-time scaffolding for Laravel's Livewire starter kit.
 
-One interactive command picks an icon set and a list of structural tasks, shows
-you exactly what it intends to change, and applies it.
+One interactive command picks a component library, an icon set and a list of
+structural tasks, shows you exactly what it intends to change, and applies it.
 
 It rewrites files in place, the changes are one-way, and it offers to remove
 itself when it is done.
@@ -41,8 +41,9 @@ It asks about:
 - **Libraries.** Keep Flux, or replace it entirely with Sheaf UI. The answer
   decides what everything after it means.
 - **Icons.** A fresh kit speaks Heroicons *and* Lucide at once. Refit takes you
-  to one or the other, including the icons Flux renders from inside its own
-  components.
+  to one set, and the library decides which are on offer — Heroicons or Lucide on
+  Flux, Heroicons or Phosphor on Sheaf. The icons a library draws from inside its
+  own components are translated too.
 - **Layouts.** The kit ships two app shells and three auth layouts and renders
   one of each. Refit asks which you want and points the layouts at it.
 - **Tasks.** Partials become components, loose components get sorted into folders,
