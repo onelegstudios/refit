@@ -8,7 +8,7 @@ order: 2
 
 ## Install
 
-Install refit as a dev dependency, right after `laravel new`:
+Install Refit as a dev dependency, right after `laravel new`:
 
 ```bash
 composer require --dev onelegstudios/refit
@@ -22,12 +22,11 @@ no runtime behaviour.
 Refit refuses to start unless two things are true.
 
 **1. `install:features` has already run.** The Livewire kit ships every
-authentication feature and carves the unwanted ones away afterwards, using a
+authentication feature and carves the unwanted ones away afterward, using a
 `chisel.php` in the project root that deletes itself once it has run.
 
-`laravel new` does this for you, so you have probably never seen the file. If it
-is still there, the file tree is not the one you are keeping, and refit would be
-rewriting views you are about to delete. See
+`laravel new` does this for you, so you have probably never seen the file.
+If it is still there, the file tree isn't the one you are keeping, and refit would rewrite views you are about to delete. See
 [`install:features` and `chisel.php`](/docs/reference/starter-kits#installfeatures-and-chiselphp).
 
 **2. You are in a git repository with a clean working tree.** The changes are
@@ -40,7 +39,7 @@ git add . && git commit -m "Fresh starter kit"
 ```
 
 Both checks can be waived with `--force`, but the second one is the only safety
-net refit has. See [Preflight](/docs/the-refit-command#preflight) for the exact
+net Refit has. See [Preflight](/docs/the-refit-command#preflight) for the exact
 wording of each failure.
 
 ## Run it
@@ -88,16 +87,16 @@ php artisan refit --dry-run
 
 ## After it runs
 
-1. **Read the diff.** `git diff` is the review, and it is the reason the clean
-   tree was required.
+1. **Read the diff.** `git diff` is the review, and it's why the clean tree was
+   required.
 2. **Check `REFIT-NOTES.md`** if refit wrote one. It only appears when something
    needs a human — see [Troubleshooting](/docs/reference/troubleshooting).
 3. **Say yes when refit offers to remove itself.** It deletes the published
    config on its way out and prints the removal command:
 
-   ```bash
-   composer remove --dev onelegstudios/refit
-   ```
+    ```bash
+    composer remove --dev onelegstudios/refit
+    ```
 
 ## Next steps
 
