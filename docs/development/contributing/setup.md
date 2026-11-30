@@ -104,7 +104,8 @@ applications above.
 
 The documentation you are reading is served from that same workbench: Laradocs is
 a dev dependency, and the workbench provider points it at this repository's
-`docs/` directory. `composer serve`, then open `/docs`.
+`docs/` directory. The workbench root redirects to `/docs`, so `composer serve`
+lands on the documentation.
 
 ## Contributing without a Flux Pro licence
 
