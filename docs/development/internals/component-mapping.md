@@ -256,16 +256,20 @@ The script written back reads what `theme.js` reads — the `theme` key, the
 `system` default, `prefers-color-scheme`, `.dark` on `documentElement`. Anything
 else and the two disagree for exactly the one frame the script exists for.
 
-It also listens for `livewire:navigated`, and that half is not optional. Livewire's
-`replaceHtmlAttributes()` copies the incoming document's `<html>` attributes onto
-the live element, so the kit's hardcoded `class="dark"` is reapplied on every
-`wire:navigate`. Its `mergeNewHead()` only adds head children the page does not
-already have, and this script is byte-identical on every page, so it is never
-re-run to correct that. `alpine:init` does not fire twice either, so Sheaf's
-runtime never gets a second look. The symptom without the listener is a preference
-that works until you click a link and then reverts — and with a dark OS it hides
-completely behind `dark` and `system`, because those resolve to the colour the
-hardcoded class was asserting anyway.
+It also listens for `livewire:navigated`, and that half is not optional.
+Livewire's `replaceHtmlAttributes()` copies the incoming document's `<html>`
+attributes onto the live element, so the kit's hardcoded `class="dark"` is
+reapplied on every `wire:navigate`.
+
+Its `mergeNewHead()` only adds head children the page does not already have, and
+this script is byte-identical on every page, so it is never re-run to correct
+that. `alpine:init` does not fire twice either, so Sheaf's runtime never gets a
+second look.
+
+The symptom without the listener is a preference that works until you click a
+link and then reverts. With a dark OS it hides completely behind `dark` and
+`system`, because those resolve to the colour the hardcoded class was asserting
+anyway.
 
 Finding the head is the fiddly part, and `@vite` alone does not do it: the kit
 calls `@vite('resources/js/passkeys.js')` inside `passkey-registration` and
@@ -326,28 +330,33 @@ anything else.
 
 A dropdown group is a target for the opposite reason. It *does* render its slot —
 it is `display: contents`, and handing its children to the panel's grid is the
-whole job — but only `label` is drawn as the muted heading. So Flux's
-`menu.heading`, which carries that word as contents, arrives in a
-`grid grid-cols-[auto_1fr_auto]` as a bare text node, and the panel takes it for a
-child of its own: unstyled, in the first of the three columns, with the first item
-of the list beside it in the other two rather than under it. The team switcher's
-"Teams" is the kit's one of these. Contents richer than a label are left alone
-there in silence rather than reported — `flux:menu.radio.group` renames to the
-same tag, and Sheaf passes those children through exactly as Flux did.
+whole job — but only `label` is drawn as the muted heading.
+
+So Flux's `menu.heading`, which carries that word as contents, arrives in a
+`grid grid-cols-[auto_1fr_auto]` as a bare text node and the panel takes it for a
+child of its own: unstyled, in the first of three columns, with the first item of
+the list beside it rather than under it. The team switcher's "Teams" is the kit's
+one of these.
+
+Contents richer than a label are left alone there in silence rather than
+reported: `flux:menu.radio.group` renames to the same tag, and Sheaf passes those
+children through exactly as Flux did.
 
 `select.option` is the last component taking a `label`, and it renders its slot as
 a slot, so it is not a target either.
 
 ### A label is not always a prop
 
-One tag further along, the same word fails in the opposite direction. Flux's input
-is the label, the control, the spacing and the validation message in a single tag;
-Sheaf splits those into four components — `field` around, `label` above, `error`
-below, `input` for the control alone — so a `label` handed to the control has
-nowhere to land and the message stops being rendered by anything. Nothing throws,
-which is the problem: `input` and `otp` have no such prop, so the label falls
-through to the attribute bag and renders as `label="…"` on the wrapper div, and
-`select` declares the prop and then never writes it out. Both are simply gone, in
+One tag further along, the same word fails in the opposite direction. Flux's
+input is the label, the control, the spacing and the validation message in a
+single tag; Sheaf splits those into four components — `field` around, `label`
+above, `error` below, `input` for the control alone — so a `label` handed to the
+control has nowhere to land and the message stops being rendered by anything.
+
+Nothing throws, which is the problem: `input` and `otp` have no such prop, so the
+label falls through to the attribute bag and renders as `label="…"` on the
+wrapper div, and `select` declares the prop and then never writes it out. Both
+are simply gone, in
 twenty controls across eleven files of the plainest kit — which are also the kit's
 whole authentication flow, rejecting people without saying why.
 
@@ -903,13 +912,16 @@ names no variant, so every badge in the kit inverts on a rename.
 
 The colour is the part worth being careful about, because it is what the defect
 looks like from the outside. Four of the kit's badges say `color="zinc"`, and it
-is tempting to read those as a colour that failed to translate. They are not:
-neither library has a grey in its colour list. Flux's seventeen colours run `red`
-through `rose` and so do Sheaf's, and `zinc` — like `neutral`, `gray`, `slate`
-and `stone` — misses both and lands in each library's `default` arm. In Flux that
-arm *is* the grey pill, so `color="zinc"` restates the default it already had. In
-Sheaf it is the neutral chip, which under `variant="outline"` is the grey pill
-again.
+is tempting to read those as a colour that failed to translate.
+
+They are not: neither library has a grey in its colour list. Flux's seventeen
+colours run `red` through `rose` and so do Sheaf's, and `zinc` — like `neutral`,
+`gray`, `slate` and `stone` — misses both and lands in each library's `default`
+arm.
+
+In Flux that arm *is* the grey pill, so `color="zinc"` restates the default it
+already had. In Sheaf it is the neutral chip, which under `variant="outline"` is
+the grey pill again.
 
 That is why the fix leaves `color` alone and adds `variant`, and why it covers
 all seven of the kit's badges rather than the four that name a colour. The three
@@ -917,13 +929,17 @@ that name none had the identical defect with nothing in the markup to hint at it
 
 `outline` is the nearest tint Sheaf has, and it is not exact: alongside Flux's
 translucent wash it draws a 1px `border-neutral-900` in light and `border-white`
-in dark, which Flux does not. The alternative was to strip the variant question
-and restate Flux's classes by hand — `bg-zinc-400/15 text-zinc-700` and their
-dark counterparts — and that trades a visible border for an invisible fight over
-precedence: Sheaf's badge merges with `$attributes->class(...)`, which
-concatenates rather than resolves, so two competing `bg-*` utilities are settled
-by Tailwind's source order and not by the attribute. `YieldIconColour` exists
-because of exactly that, one component over. A border refit can describe beats a
+in dark, which Flux does not.
+
+The alternative was to strip the variant question and restate Flux's classes by
+hand — `bg-zinc-400/15 text-zinc-700` and their dark counterparts — and that
+trades a visible border for an invisible fight over precedence. Sheaf's badge
+merges with `$attributes->class(...)`, which concatenates rather than resolves,
+so two competing `bg-*` utilities are settled by Tailwind's source order and not
+by the attribute.
+
+`YieldIconColour` exists because of exactly that, one component over. A border
+refit can describe beats a
 tie it has to win.
 
 The mechanism is the heading's, run from the other end. `AddAttribute` skips a
@@ -1188,13 +1204,15 @@ module graph.
 
 Nothing about that is visible from the outside. The components render, Vite is
 happy, and the failure waits for the browser to evaluate an expression naming
-something undefined — where it throws inside Alpine's handler and stops. For a
-global that expression is a click: `$modal.open(...)` on "Enable 2FA" and "Delete
-account". For a component runtime it is the `x-data` itself, so the failure is on
-the way in: `selectComponent is not defined` before the page has finished
-painting, and every `<x-ui.select>` is then a box that will not open. The teams
-kit puts one of those in the invite modal, which is how a team member gets
-invited to no role at all.
+something undefined — where it throws inside Alpine's handler and stops.
+
+For a global that expression is a click: `$modal.open(...)` on "Enable 2FA" and
+"Delete account". For a component runtime it is the `x-data` itself, so the
+failure is on the way in — `selectComponent is not defined` before the page has
+finished painting, and every `<x-ui.select>` is then a box that will not open.
+
+The teams kit puts one of those in the invite modal, which is how a team member
+gets invited to no role at all.
 
 `WireSheafRuntimes` imports both directories rather than a list of files, for the
 reason the component graph is resolved by name rather than by the CLI's config: a

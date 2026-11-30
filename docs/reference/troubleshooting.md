@@ -71,9 +71,10 @@ skips the check.
 
 The name is outside refit's curated map, so that usage stays Heroicons. The map
 is deliberately semantic rather than mechanical — `arrow-right-start-on-rectangle`
-is Lucide's `log-out` — and guessing would be worse than reporting. Adding a
-translation is a small change to refit itself; see
-[The icon pipeline](/docs/development/internals/icon-pipeline).
+is Lucide's `log-out` — and guessing would be worse than reporting.
+
+Adding a translation is a small change to refit itself; see
+[The icon pipeline](/docs/development/internals/icon-pipeline#adding-a-translation).
 
 **"No Lucide artwork bundled for X"**
 
@@ -90,10 +91,11 @@ by hand.
 **"Left resources/views/… alone — '…' would have broken it"**
 
 A rewrite would have left that file's Blade less balanced than it found it, so
-that one file was skipped and everything else went ahead. Skipping beats aborting
-here: a half-applied run is harder to reason about than one bad file, and
-`git checkout .` is always available as the real undo. The warning names the tag
-and the counts, so the file is worth a look either way.
+that one file was skipped and everything else went ahead.
+
+Skipping beats aborting here: a half-applied run is harder to reason about than
+one bad file, and `git checkout .` is always available as the real undo. The
+warning names the tag and the counts, so the file is worth a look either way.
 
 **"Left [resources/views/partials] in place — it still holds …"**
 
@@ -102,28 +104,31 @@ remove. Nothing was deleted; move or delete the remaining files yourself.
 
 **"Sheaf's select is driven by the `$rover` Alpine plugin, and @sheaf/rover is not installed"**
 
-The `npm install @sheaf/rover` step did not run or did not work, so refit imported
-the select's runtime but left the plugin it depends on unregistered. Run the
-install, then add `import rover from '@sheaf/rover'` and `Alpine.plugin(rover)` to
-`resources/js/app.js` — the message says both. Until then every `<x-ui.select>`
-renders and never opens; nothing else in the migration is waiting on it.
+The `npm install @sheaf/rover` step did not run or did not work, so refit
+imported the select's runtime but left the plugin it depends on unregistered.
+
+Run the install, then add `import rover from '@sheaf/rover'` and
+`Alpine.plugin(rover)` to `resources/js/app.js` — the message says both. Until
+then every `<x-ui.select>` renders and never opens, and nothing else in the
+migration is waiting on it.
 
 **"Skipped importing Sheaf's runtimes — resources/js/app.js does not exist"**
 
 Sheaf writes half of some components as JavaScript and imports none of it, and
 refit does that importing from the Vite entrypoint the kit ships. With no
-entrypoint there is nowhere to put the lines. Import
-`resources/js/globals/*.js` and `resources/js/components/*.js` from whichever file
-your build actually reads.
+entrypoint there is nowhere to put the lines.
+
+Import `resources/js/globals/*.js` and `resources/js/components/*.js` from
+whichever file your build actually reads.
 
 **"Installing Flux Pro failed"**
 
 Composer could not resolve `livewire/flux-pro`. A 401 means the licence it sent
-was not accepted — the email address and key are the two
-`php artisan flux:activate` asks for, and a key stored earlier on the machine is
-reused without asking, so an old or revoked one is the usual cause. Everything
-else in the run still applied, and the project is on the free tier it started on.
-Run `php artisan flux:activate` to store a working licence, then
+was not accepted, and an old or revoked key stored earlier on the machine is the
+usual cause — refit reuses one without asking.
+
+Everything else in the run still applied, and the project is on the free tier it
+started on. Run `php artisan flux:activate` to store a working licence, then
 `composer require livewire/flux-pro`.
 
 **"Formatting with Pint failed"**
@@ -136,9 +141,11 @@ however your project normally does.
 
 The last thing a run does is `php artisan view:clear`, and it could not run.
 Everything else still applied, but Blade is still holding the views it compiled
-before the rewrite — and with `livewire/blaze` folding one component's source
-into another's compiled output, a stale copy is not limited to the files refit
-touched. Run it yourself before you reload the page:
+before the rewrite.
+
+With `livewire/blaze` folding one component's source into another's compiled
+output, a stale copy is not limited to the files refit touched. Run it yourself
+before you reload the page:
 
 ```bash
 php artisan view:clear

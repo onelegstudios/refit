@@ -44,20 +44,21 @@ imports and traits, and drops the npm packages it needed.
 You have almost certainly never run that command yourself, because `laravel new`
 runs it for you. The kit lists it under
 `extra.laravel.installer.post-create-project` in `composer.json`, so it fires
-while the installer is still working — between the questions you answered and
-the shell prompt coming back. Its last act is to delete itself: `chisel.php`,
-`chisel-paths.php`, `app/Console/Commands/InstallFeaturesCommand.php` and the
-`composer.json` lines that invoked it all go. By the time you `cd` into the new
-project there is nothing left to see, which is why the file is unfamiliar to
-most people who have used the kit for years.
+while the installer is still working.
 
-That disappearing act is exactly what makes it a useful signal. A `chisel.php`
-still sitting in the root means the carving has **not** happened yet — usually
-because the starter kit repository was cloned directly instead of created with
-`laravel new`, or because the installer's run was interrupted or failed partway
-through. Either way the tree still holds every feature, including the ones that
-are about to be deleted, so refit stops rather than spend a run rewriting views
-with no future. See [Preflight](/docs/the-refit-command#preflight).
+Its last act is to delete itself: `chisel.php`, `chisel-paths.php`,
+`app/Console/Commands/InstallFeaturesCommand.php` and the `composer.json` lines
+that invoked it all go. By the time you `cd` into the new project there is
+nothing left to see.
+
+That disappearing act is what makes it a useful signal. A `chisel.php` still
+sitting in the root means the carving has **not** happened yet — usually because
+the kit repository was cloned directly instead of created with `laravel new`, or
+because the installer stopped partway.
+
+Either way the tree still holds every feature, including the ones about to be
+deleted, so refit stops rather than spend a run rewriting views with no future.
+See [Preflight](/docs/the-refit-command#preflight).
 
 ## What varies between them
 
