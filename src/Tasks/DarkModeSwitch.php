@@ -84,14 +84,9 @@ final class DarkModeSwitch implements Asks, Task
 
     /**
      * The route the kit's own tests are pointed at once the appearance page has
-     * gone.
-     *
-     * They name the appearance page as an example rather than as a destination:
-     * `EmailVerificationTest` asks what an unverified user gets when they open a
-     * page behind the `verified` middleware, and the appearance page happens to
-     * be one. The security page is another, written into the same middleware
-     * group two lines further down every kit's `routes/settings.php` — so the
-     * test keeps asking the question it was written to ask.
+     * gone. They name it as an example rather than as a destination:
+     * `EmailVerificationTest` wants a page behind the `verified` middleware, and
+     * the security page is another one in the same group.
      */
     public const string INSTEAD = 'security.edit';
 
@@ -116,27 +111,18 @@ final class DarkModeSwitch implements Asks, Task
     public const string SYSTEM = 'system';
 
     /**
-     * The shape the component falls back to where nothing names one.
-     *
-     * The cycling button: one icon wide, so it fits wherever a placement of your
-     * own is likely to be, and it still reaches all three appearances. It is
-     * also what the header wears, so the component's default and the shape most
-     * projects see are the same thing.
+     * The shape the component falls back to where nothing names one: the cycling
+     * button, one icon wide and still reaching all three appearances. Also what
+     * the header wears, so the default and the common case are the same thing.
      */
     public const SwitchVariant DEFAULT = SwitchVariant::Cycle;
 
     /**
-     * The icon each appearance wears, as Heroicons spells it.
+     * The icon each appearance wears, as Heroicons spells it — the set the kit
+     * speaks and the one every translation in {@see IconMap} starts from.
      *
-     * Heroicons because that is the set the kit speaks and the one every
-     * translation in {@see IconMap} starts from. All three are names the kit's
-     * own appearance page already writes, so a run that changes icon set is
-     * already translating them — this table is what lets the switch be written
-     * with the result rather than with the Flux spelling.
-     *
-     * All three are needed whichever shape was picked, because every shape is
-     * written into the component and the two that reach `system` need something
-     * to draw it with.
+     * All three are needed whichever shape was picked, because every shape goes
+     * into the component and two of them reach `system`.
      *
      * @var array<string, string>
      */
@@ -241,9 +227,8 @@ final class DarkModeSwitch implements Asks, Task
         $icons = $this->icons($project);
 
         // Neither branch is reachable through a prompt: the task is not offered
-        // where it cannot be written. This is --answers, which resolves a task by
-        // key without asking whether it applies, or a run driving the task by
-        // hand. Worth a line rather than a silent no-op.
+        // where it cannot be written. This is `--answers`, which resolves a task
+        // by key without asking whether it applies.
         if ($runtime === null) {
             $report->warn(sprintf(
                 'Left the dark mode switch out — refit does not know how %s holds the appearance.',
@@ -295,17 +280,12 @@ final class DarkModeSwitch implements Asks, Task
      * same control in it.
      *
      * Three things name the page and all three have to go together, because two
-     * of them fail loudly without the third: `route('appearance.edit')` throws
-     * once the route is gone, and the route points at a view that is no longer
-     * there. The page and its class are deleted, the lines that route to it come
-     * out of wherever they were written, and {@see DropAppearanceRow} takes the
-     * row out of the settings menu in the reconcile pass — after the other tasks
-     * have finished moving that menu around.
+     * fail loudly without the third: `route('appearance.edit')` throws once the
+     * route is gone, and the route points at a view that is no longer there.
      *
-     * Anything else that names the route is reported rather than rewritten. In a
-     * stock kit that is one line in `EmailVerificationTest`, which uses the
-     * appearance page as a page behind the `verified` middleware; another
-     * verified route is all it wants, and choosing which is not refit's call.
+     * {@see DropAppearanceRow} takes the row out of the settings menu in the
+     * reconcile pass, after the other tasks have finished moving that menu
+     * around. Anything else naming the route is reported rather than rewritten.
      */
     private function removePage(Plan $plan, Project $project, Report $report): void
     {
@@ -351,14 +331,10 @@ final class DarkModeSwitch implements Asks, Task
      *
      * `route()` on a name Laravel cannot find throws, so this is not tidying:
      * every one of these is a page that stops rendering or a test that stops
-     * passing. The kit's own are in its tests, naming the appearance page as an
-     * example of a page behind the `verified` middleware, and those are
-     * rewritten to {@see INSTEAD} — the same example, still behind the same
-     * middleware.
+     * passing. The kit's own are in its tests, and those are rewritten to
+     * {@see INSTEAD} — the same example, still behind the same middleware.
      *
-     * Everything else is named in the report instead. Application code pointing
-     * at the appearance page is pointing somewhere on purpose, and where it
-     * should point now is not refit's call.
+     * Everything else is named in the report instead.
      */
     private function repoint(Plan $plan, Project $project, Report $report): void
     {
@@ -408,9 +384,7 @@ final class DarkModeSwitch implements Asks, Task
      * The appearance page's view, wherever this kit keeps its Livewire views.
      *
      * Read off the tree rather than built from a path, because the two kinds of
-     * kit disagree about both the folder and the filename: a single-file
-     * component is `pages/settings/⚡appearance.blade.php`, prefix and all, and a
-     * class component's view is `livewire/settings/appearance.blade.php`.
+     * kit disagree about both the folder and the filename.
      */
     private function page(Project $project): ?string
     {
@@ -513,12 +487,9 @@ final class DarkModeSwitch implements Asks, Task
     }
 
     /**
-     * Can a switch be written for this project at all?
-     *
-     * Two things have to be true, and neither is about the shape: refit has to
-     * know where the library keeps the appearance, and the icon set the run is
-     * heading for has to be able to spell all three of them. A switch is icons
-     * and nothing else, so one that cannot draw an appearance is not a switch.
+     * Can a switch be written for this project at all? Refit has to know where
+     * the library keeps the appearance, and the icon set the run is heading for
+     * has to be able to spell all three.
      */
     private function writable(Project $project): bool
     {

@@ -38,6 +38,8 @@ unless `install:features` has already run and your git working tree is clean.
 
 It asks about:
 
+- **Libraries.** Keep Flux, or replace it entirely with Sheaf UI. The answer
+  decides what everything after it means.
 - **Icons.** A fresh kit speaks Heroicons *and* Lucide at once. Refit takes you
   to one or the other, including the icons Flux renders from inside its own
   components.
@@ -74,6 +76,7 @@ Full documentation lives in [`docs/`](docs), and is served by
 - [Architecture](docs/development/internals/architecture.md)
 - [Blade rewriting](docs/development/internals/blade-rewriting.md)
 - [The icon pipeline](docs/development/internals/icon-pipeline.md)
+- [Component mapping](docs/development/internals/component-mapping.md)
 - [Testing](docs/development/contributing/testing.md)
 - [Releasing](docs/development/contributing/releasing.md)
 

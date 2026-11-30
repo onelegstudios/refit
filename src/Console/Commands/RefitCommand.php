@@ -90,9 +90,8 @@ class RefitCommand extends Command
 
         if ($pro instanceof Pro) {
             // Attached before the icon and task questions, because it changes
-            // what the project is rather than what is done to it: the cleanup
-            // task that drops the Flux Pro `@source` line is only worth offering
-            // to a project staying on the free tier.
+            // what the project is: the cleanup task that drops the Flux Pro
+            // `@source` line is only worth offering to a free-tier project.
             $project = $project->upgrading(FluxLibrary::KEY);
         }
 
@@ -107,8 +106,7 @@ class RefitCommand extends Command
         if ($layouts instanceof LayoutChoice) {
             // Attached for the same reason, and for one more: the cleanup task
             // deletes the layouts nothing renders, and "nothing renders it" has
-            // to mean the shell this run is leaving rather than the one the kit
-            // shipped.
+            // to mean the shell this run is leaving.
             $project = $project->rendering($layouts);
         }
 
@@ -144,7 +142,7 @@ class RefitCommand extends Command
                 $this->line('  <fg=gray>'.$action->describe().'</>');
 
                 // File rewrites finish before a spinner could draw a frame; the
-                // installs and Pint can take minutes and print nothing meanwhile.
+                // installs and Pint can take minutes and print nothing.
                 if ($action instanceof RunProcess) {
                     spin($run, $action->description());
 
@@ -154,9 +152,8 @@ class RefitCommand extends Command
                 $run();
             });
         } catch (DependencyFailed $exception) {
-            // Dependencies are the first stage, so nothing has been rewritten and
-            // there is nothing to unpick — which is the only reason stopping dead
-            // is the kind thing to do here.
+            // Dependencies are the first stage, so nothing has been rewritten
+            // and there is nothing to unpick.
             $this->newLine();
             $this->components->error($exception->getMessage());
 
@@ -225,9 +222,9 @@ class RefitCommand extends Command
     /**
      * Which library the user wants to end on.
      *
-     * Asked before icons because it decides what the icon question even means:
-     * Flux resolves artwork through a view directory it owns, Sheaf through a
-     * component the application owns, and only one of them can offer Lucide.
+     * Asked before icons because it decides what the icon question means: Flux
+     * resolves artwork through a view directory it owns, Sheaf through a
+     * component the application owns.
      *
      * @param  array<string, mixed>|null  $answers
      */
@@ -242,8 +239,7 @@ class RefitCommand extends Command
         }
 
         if ($answers !== null) {
-            // Flux is the default because it is what the kit ships: an --answers
-            // payload written before libraries existed still means "keep Flux".
+            // Flux is the default because it is what the kit ships.
             $given = $answers['library'] ?? FluxLibrary::KEY;
             $library = $refit->resolveLibrary(is_string($given) ? $given : '');
 
@@ -294,16 +290,15 @@ class RefitCommand extends Command
     /**
      * Whether to add Flux's paid tier, for a project that is staying on Flux.
      *
-     * Asked here rather than offered as a task because it is not one: it decides
-     * what the project *is* before anything is planned, and the questions after
-     * it read the answer. Named libraries rather than asked generically — Flux
-     * Pro is a Composer package behind a licence, where Sheaf's paid tier is an
-     * account its own CLI logs in to, so there is no second case to abstract over
-     * yet.
+     * Asked here rather than offered as a task because it decides what the
+     * project *is* before anything is planned. Named rather than asked
+     * generically: Flux Pro is a Composer package behind a licence, where
+     * Sheaf's paid tier is an account its own CLI logs in to.
      *
-     * `--answers` takes `true` for "add it, the licence is already on this
-     * machine", or an object with `email` and `key` for one where it is not.
-     * Anything else, including the key being absent, leaves the project alone.
+     * `--answers` takes `true` where the licence is already on the machine, or
+     * an object with `email` and `key` where it is not.
+     *
+     * @see /docs/libraries#flux-pro
      *
      * @param  array<string, mixed>|null  $answers
      */
@@ -410,16 +405,15 @@ class RefitCommand extends Command
     /**
      * Which of the layouts the kit ships the application should render.
      *
-     * Asked here rather than offered as a task, for the reason `askPro()` gives:
-     * it decides what the project *is* rather than what is done to it, and the
-     * questions after it read the answer. The kit ships two app shells and three
-     * auth layouts and renders one of each, so this is the one question whose
-     * answer is already true of the project — leaving it on the default is how
-     * you keep what you were given.
+     * Asked here rather than offered as a task, for the reason `askPro()` gives.
+     * The kit renders one layout per family already, so this is the one question
+     * whose answer is true of the project before it is asked.
      *
-     * `--answers` takes an object under `layouts`, keyed by family:
-     * `{"layouts": {"app": "header", "auth": "split"}}`. A family left out, or
-     * answered with a layout the kit does not have, keeps the one it renders now.
+     * `--answers` takes an object under `layouts`, keyed by family. A family left
+     * out, or answered with a layout the kit does not have, keeps the one it
+     * renders now.
+     *
+     * @see /docs/layouts
      *
      * @param  array<string, mixed>|null  $answers
      */
@@ -471,8 +465,7 @@ class RefitCommand extends Command
      * The tasks the user picked, before any of them has been asked anything.
      *
      * Each task's hint rides on the bottom edge of the box, resolved against
-     * whichever row is highlighted, so the list stays one line per task and
-     * still explains itself as you move down it.
+     * whichever row is highlighted, so the list stays one line per task.
      *
      * @param  array<string, string>  $options
      * @param  array<string, string>  $hints
@@ -574,10 +567,9 @@ class RefitCommand extends Command
     /**
      * One question's answer — asked, or resolved without asking.
      *
-     * The multiselect insists on an answer, rather than letting an empty list
-     * through, because the task has already been picked by this point. "None of
-     * them" is an answer the multiselect question above it already has — leaving
-     * the task unchosen.
+     * The multiselect insists on an answer rather than letting an empty list
+     * through, because the task has already been picked. "None of them" is an
+     * answer the task multiselect above it already has.
      *
      * @return string|list<string>
      */
@@ -610,11 +602,9 @@ class RefitCommand extends Command
     /**
      * Is this question answered without putting it to anyone?
      *
-     * A run on `--answers` decides every question that way. So does a question
-     * with a single option, in either shape: there is nothing to choose between,
-     * so its one answer is taken as given — a select with one line is a prompt
-     * with no decision in it, and a multiselect that insists on an answer can
-     * only be answered the one way.
+     * A run on `--answers` decides every question that way, and so does a
+     * question with a single option: there is nothing to choose between, so its
+     * one answer is taken as given.
      */
     private function decided(Question $question, bool $unprompted): bool
     {
@@ -630,14 +620,11 @@ class RefitCommand extends Command
 
         // Before the migration, so the licensed package is in place by the time
         // anything reads the vendor directory. Contributed here rather than by
-        // the library, for the reason `askPro()` gives: this is the user's answer
-        // to a question only Flux has.
+        // the library, this being an answer to a question only Flux has.
         $pro?->contribute($plan, $project);
 
-        // Then the layout choice, which is the user's other answer about what the
-        // project is. It lands in the write stage either way, so where it is
-        // contributed only decides where it reads in the preview — above the
-        // migration, beside the rest of what was asked before the task list.
+        // Then the layout choice. It lands in the write stage either way, so
+        // where it is contributed only decides where it reads in the preview.
         $project->layouts?->contribute($plan, $project, $report);
 
         // Migration first: the icon sweeps rewrite tags, so they have to run
@@ -646,8 +633,8 @@ class RefitCommand extends Command
         $target->planMigration($plan, $project, $strategy, $report);
         $target->planIcons($plan, $project, $strategy, $report);
 
-        // Then the libraries being left clean up after themselves, which they can
-        // only do once the tags that used them are gone.
+        // Then the libraries being left clean up after themselves, which they
+        // can only do once the tags that used them are gone.
         foreach ($this->leaving($refit, $project, $target) as $library) {
             $library->planTeardown($plan, $project, $report);
         }
@@ -663,12 +650,9 @@ class RefitCommand extends Command
             ));
 
             // Blade keys a compiled view by the file it was compiled from, and
-            // the kit installs `livewire/blaze`, which folds other components'
-            // source into that output at compile time. So a compiled view can be
-            // stale because a file it folded in changed rather than itself — and
-            // a refit run is nothing but that, for every view in the tree. The
-            // last thing it does is throw the compiled copies away, so the first
-            // page load after it renders what is now on disk.
+            // `livewire/blaze` folds other components' source into that output.
+            // So a compiled view can be stale because a file it folded in
+            // changed rather than itself, which a refit run is nothing but.
             $plan->add(Stage::Finish, new RunProcess(
                 ['php', 'artisan', 'view:clear'],
                 'Clearing the compiled views',
@@ -683,9 +667,7 @@ class RefitCommand extends Command
      *
      * Detection records what is on disk; the target is what the user chose. Every
      * library that is one but not the other is being left, and gets to say what
-     * that means for the project. In practice that is Flux, because Flux is what
-     * the kit ships — but nothing here names it, so the next target is a
-     * migration and no cleanup at all.
+     * that means. In practice that is Flux, but nothing here names it.
      *
      * @return list<Library>
      */
@@ -773,11 +755,8 @@ class RefitCommand extends Command
     }
 
     /**
-     * Delete the published config, if this project has one.
-     *
-     * It only ever configured refit itself, so once the package is on its way
-     * out the file is a config entry pointing at classes that will not be
-     * autoloadable any more.
+     * Delete the published config, if this project has one. It would otherwise
+     * be left pointing at classes that are no longer autoloadable.
      */
     private function removePublishedConfig(): void
     {

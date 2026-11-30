@@ -45,10 +45,8 @@ final class IconSettingsSections extends BladeSweep
 {
     /**
      * The settings menu's rows, under whichever prefix the library spells them.
-     *
-     * The kit writes this component in exactly one place — the settings layout —
-     * so there is no narrowing to do here. Its own shell nav is
-     * `sidebar.item` and `navbar.item`, both of which already wear icons.
+     * The kit writes this component in exactly one place, so there is no
+     * narrowing to do: the shell's own nav uses `sidebar.item` and `navbar.item`.
      */
     private const string ITEM = 'navlist.item';
 
@@ -56,13 +54,10 @@ final class IconSettingsSections extends BladeSweep
     private const string HEADING = 'heading';
 
     /**
-     * The settings layout, as any of the names it is called by.
-     *
-     * `<x-pages::settings.layout>` in the four Volt kits, `<x-settings.layout>`
-     * in the class-components one — and in the others too, once the task that
-     * moves the non-page components out of the pages folder has run earlier in
-     * this same pass. Matched on the tail rather than listed, so the sweep does
-     * not need to know which of those happened.
+     * The settings layout, as any of the names it is called by:
+     * `<x-pages::settings.layout>` in the Volt kits, `<x-settings.layout>` in the
+     * class-components one, and in the others once the components have moved out
+     * of `pages/`. Matched on the tail, so the sweep need not know which.
      */
     private const string LAYOUT = 'settings.layout';
 
@@ -76,27 +71,21 @@ final class IconSettingsSections extends BladeSweep
     private const string TITLE = 'heading';
 
     /**
-     * How the icon beside a heading is sized.
-     *
-     * The kit's own, and not a choice: the recovery codes panel already writes an
-     * iconed section heading, and it writes a `size-4` icon with no colour on it,
-     * so the icon takes the heading's. Flux sizes it to `size-6` otherwise, which
-     * beside a `text-sm` heading is a drawing with a line of text next to it.
+     * How the icon beside a heading is sized. The kit's own rather than a choice:
+     * the recovery codes panel already writes an iconed section heading, with a
+     * `size-4` icon and no colour, so the icon takes the heading's.
      */
     private const string CLASSES = 'size-4';
 
     /**
      * How the icon and the words are laid out, which goes on the heading itself.
      *
-     * On the heading rather than on a wrapper around it, because the gap under a
-     * heading is the heading's own: Flux draws it with
-     * `[&:has(+[data-flux-subheading])]:mb-2`, a rule that only fires while the
-     * subheading is the heading's next sibling. A wrapper puts a `<div>` between
-     * the two and the gap goes with it — so the icon goes inside the heading,
-     * where the kit's own arrangement of the page is left exactly as it was.
+     * On the heading rather than on a wrapper, because the gap under a heading is
+     * drawn by a rule that only fires while the subheading is its next sibling —
+     * a wrapper would put a `<div>` between the two and take the gap with it.
      *
-     * The svg is `aria-hidden` and `shrink-0` in both libraries, so a heading
-     * reads the same to a screen reader with one in it as without.
+     * The svg is `aria-hidden` in both libraries, so a heading reads the same to
+     * a screen reader with one in it as without.
      */
     private const string ROW = 'flex items-center gap-2';
 
@@ -160,14 +149,12 @@ final class IconSettingsSections extends BladeSweep
     /**
      * The icon names this sweep would write into one file, without writing them.
      *
-     * What the task asks to decide whether it is worth offering at all, and —
-     * on a Lucide run, where Flux draws an icon from a file rather than from a
-     * set — which artwork it has to bring with it.
+     * What the task asks to decide whether it is worth offering, and which
+     * artwork it has to bring on a Lucide run.
      *
      * The layout's own heading names nothing: it writes the prop, and the pages
      * that pass it are where the names are. So this is the menu, the call sites
-     * and the sections written inside one, which between them cover every name
-     * the sweep puts on disk.
+     * and the sections inside one.
      *
      * @return list<string>
      */
@@ -219,9 +206,8 @@ final class IconSettingsSections extends BladeSweep
                 continue;
             }
 
-            // In front of the attributes the tag already carries, where the icon
-            // reads as the first thing about the row rather than as something
-            // appended to its wiring.
+            // In front of the attributes the tag already carries, so the icon
+            // reads as the first thing about the row.
             $edits->replace(
                 $tag->nameOffset() + strlen($tag->name),
                 0,
@@ -294,10 +280,9 @@ final class IconSettingsSections extends BladeSweep
      * Every call to the settings layout that could name an icon, with the label
      * its heading reads as.
      *
-     * The heading rather than the menu row, because the heading is the words on
-     * the page the icon lands over: the security page's menu row says "Security"
-     * and its heading says "Update password", and each is answered on its own
-     * terms.
+     * The heading rather than the menu row, because the heading is the words the
+     * icon lands over: the security page's row says "Security" and its heading
+     * says "Update password".
      *
      * @return list<array{0: Tag, 1: string}>
      */
@@ -335,8 +320,7 @@ final class IconSettingsSections extends BladeSweep
      *
      * The layout is found by what it writes rather than by where it lives: a
      * heading whose whole contents are the `$heading` it was handed is the page
-     * title, and nothing else in the kit writes one. So the file moving out of
-     * the pages folder earlier in the run changes nothing here.
+     * title, and nothing else in the kit writes one.
      */
     private function iconHeadings(string $source, Edits $edits): void
     {
@@ -365,21 +349,14 @@ final class IconSettingsSections extends BladeSweep
 
     /**
      * The sections a settings page writes inside the layout, with the labels
-     * they read as.
-     *
-     * The security page is where this earns its keep. Its two-factor and passkey
-     * sections are headings of their own inside the layout's slot, under the one
-     * the layout draws — so they are where the icons go, the same way the menu
-     * row is.
+     * they read as. The security page's two-factor and passkey blocks are the
+     * ones that earn this.
      *
      * Scoped to what the layout encloses, which is what makes a label safe to
-     * match on at all: `<flux:heading>{{ __('Teams') }}</flux:heading>` is a
-     * settings section inside the slot, and the screen-reader heading of the same
-     * words above it is not. The headings a page writes outside the slot are left
-     * alone for that reason, modal titles among them, and so are the ones that
-     * live in components of their own — the account deletion form, the recovery
-     * codes panel — because nothing in their own file says they belong to a
-     * settings page.
+     * match on at all: a heading saying "Teams" inside the slot is a settings
+     * section, and the screen-reader heading of the same words above it is not.
+     * So headings outside the slot are left alone, modal titles among them, as
+     * are the ones living in components of their own.
      *
      * @return list<array{0: Element, 1: string}>
      */
@@ -422,11 +399,10 @@ final class IconSettingsSections extends BladeSweep
     /**
      * Does this heading already have an icon in front of it?
      *
-     * The icon is a sibling rather than something on the tag, so there is no
-     * attribute to read: what says a heading has one is an icon element closing
-     * immediately before it. Which is both halves of the same question — a
-     * project that drew one itself keeps it, and a heading this sweep has already
-     * been past is not wrapped a second time.
+     * The icon is a sibling rather than something on the tag, so what says a
+     * heading has one is an icon element closing immediately before it. That
+     * answers both halves: a project's own icon is kept, and a heading this
+     * sweep has been past is not wrapped twice.
      */
     private function behindAnIcon(string $source, Element $element): bool
     {
@@ -444,9 +420,8 @@ final class IconSettingsSections extends BladeSweep
 
         $tag = substr($before, $opens + 1, strlen($this->vocabulary->iconTag) + 1);
 
-        // The dotted form counts too, so the name is matched up to its boundary
-        // rather than whole: `<flux:icon.key />` is the same decision as
-        // `<flux:icon name="key" />`.
+        // The dotted form counts too, so the name is matched up to its boundary:
+        // `<flux:icon.key />` is the same decision as `<flux:icon name="key" />`.
         return preg_match(
             '/^'.preg_quote($this->vocabulary->iconTag, '/').'[\s.\/]/',
             $tag,
@@ -472,9 +447,8 @@ final class IconSettingsSections extends BladeSweep
     /**
      * Put an icon in front of a heading's words, inside the heading.
      *
-     * The element is reflowed rather than edited in place, because a heading the
-     * kit wrote on one line has three things in it afterwards and reads better
-     * down the page than along it.
+     * The element is reflowed rather than edited in place: a heading the kit
+     * wrote on one line has three things in it afterwards.
      *
      * @param  list<string>  $icon  the lines that draw it, indented against the heading
      */
@@ -509,11 +483,9 @@ final class IconSettingsSections extends BladeSweep
     /**
      * A heading's opening tag, laid out as a row.
      *
-     * The class is appended to whatever the tag already carries rather than
-     * written over it, since a heading the kit or the project styled keeps its
-     * styling. A bound class is a decision refit cannot read, and a second
-     * `class` beside it would be a fight between the two, so such a heading is
-     * left alone — which is what the null says.
+     * The class is appended rather than written over, so a heading the kit or
+     * the project styled keeps its styling. A bound class is left alone, which
+     * is what the null says.
      */
     private function rowed(string $source, Tag $tag): ?string
     {
@@ -589,10 +561,8 @@ final class IconSettingsSections extends BladeSweep
     }
 
     /**
-     * Has this row already named an icon?
-     *
-     * Every attribute the library carries a name in counts, bound or literal: a
-     * bound one is a decision refit cannot read but can certainly leave alone.
+     * Has this row already named an icon? Every attribute the library carries a
+     * name in counts, bound or literal.
      */
     private function iconed(Tag $tag): bool
     {
@@ -606,10 +576,9 @@ final class IconSettingsSections extends BladeSweep
     }
 
     /**
-     * Has this layout call already been given an icon to draw?
-     *
-     * The plain prop only. The layout is the kit's own anonymous component, not
-     * a library one, and `icon` is the single name it reads.
+     * Has this layout call already been given an icon to draw? The plain prop
+     * only: the layout is the kit's own component, and `icon` is the one name it
+     * reads.
      */
     private function named(Tag $tag): bool
     {
@@ -617,11 +586,9 @@ final class IconSettingsSections extends BladeSweep
     }
 
     /**
-     * What an attribute says, where it says a label.
-     *
-     * A literal is the words themselves; a bound one is a label only when it is
-     * a single `__()` around a literal string, which is how the kit writes every
-     * one of these. Anything richer is a decision refit cannot read.
+     * What an attribute says, where it says a label. A literal is the words
+     * themselves; a bound one counts only when it is a single `__()` around a
+     * literal string, which is how the kit writes every one of these.
      */
     private function attributeLabel(Tag $tag, string $name): ?string
     {
@@ -678,12 +645,9 @@ final class IconSettingsSections extends BladeSweep
     }
 
     /**
-     * What a label is matched on: the words rather than their spacing.
-     *
-     * Case and runs of whitespace are the two differences that say nothing — a
-     * label is written across lines wherever the tag is, and "Log in" and "Log
-     * In" are the same row — so they are also what one finding is collapsed on
-     * when there is nothing to match.
+     * What a label is matched on: the words rather than their spacing. Case and
+     * runs of whitespace say nothing — a label is wrapped wherever the tag is —
+     * so they are also what a finding is collapsed on.
      */
     private function key(string $label): string
     {
