@@ -91,11 +91,9 @@ When it finishes there is no `<flux:*>` tag anywhere in `resources/views`, no
 `resources/views/flux` directory, and nothing left but the Composer package —
 which refit tells you to remove rather than removing for you.
 
-### You do not need to install it first
+### What a Sheaf run does
 
-Sheaf is a copy-paste library: its CLI writes component source into your
-application, and that code is then yours. Refit runs that CLI rather than
-reimplementing it.
+Four stages, every step of them in the plan you confirm before anything runs:
 
 | Stage | What happens |
 |---|---|
@@ -104,8 +102,30 @@ reimplementing it.
 | Reconcile | The overlays are reshaped, then every remaining tag and attribute is mapped |
 | Format | `pint --dirty`, as always |
 
-All of it shows up in the plan you confirm, so nothing is installed behind your
-back.
+What that asks of you is short:
+
+- **You do not need to install Sheaf first.** Refit runs Sheaf's own CLI, and
+  skips whatever you have already run yourself.
+- **Three chrome files are rewritten from stubs** rather than renamed, so
+  whatever you had customised in them is in your git history rather than in the
+  new files. This is the main reason refit insists on a clean tree.
+- **A dependency step that fails stops the run** with nothing rewritten. Fix it
+  and run refit again.
+- **Nothing is guessed.** A tag Sheaf has no answer for is left exactly as it
+  was and named in `REFIT-NOTES.md`. For a stock kit that list is empty.
+- **Two commands afterwards are yours**: `composer remove livewire/flux` and
+  `npm run build`. The build is not optional.
+
+That is enough to run it. The rest of this section is the reasoning: what the
+dependency stage installs and why, and the places where a Sheaf view is more
+than a renamed Flux one.
+
+### What gets installed
+
+Sheaf is a copy-paste library: its CLI writes component source into your
+application, and that code is then yours. Refit runs that CLI rather than
+reimplementing it, and every command it runs is a line in the plan you confirm,
+so nothing is installed behind your back.
 
 If you would rather do it yourself, run those commands first and refit will find
 them done. It leaves alone any component already sitting in
@@ -114,20 +134,43 @@ customised.
 
 #### Why the plan installs more components than your views mention
 
-Sheaf's CLI resolves the dependencies a component's config declares, and some of
-those configs declare less than the component actually renders — the dropdown
-writes `<x-ui.kbd>` without naming `kbd` anywhere. Refit records what each
-component's source really reaches for and installs the whole graph by name.
+Sheaf's components are not self-contained. A dropdown item renders
+`<x-ui.button.abstract>` for its own row, `<x-ui.icon>` for the glyph beside the
+label, and `<x-ui.kbd>` around a `shortcut` when the item is given one — the key
+cap in "Settings ⌘S". So installing the dropdown means installing `button`,
+`icon` and `kbd` too, and whatever those reach for in turn. The plan names every
+component in that chain, which is more than the tags in your views do.
+
+Sheaf's CLI resolves part of this itself, from the dependencies each component's
+config declares. But those declare less than the component renders: the
+dropdown's config names `icon` and nothing else, though its item cannot draw a
+single row without the button. Install it through the CLI and the first dropdown
+you open dies on a component that was never installed. The dropdown is the one
+this kit lands on, but it is not the only component with a gap like that.
+
+So refit does not lean on that resolution. It keeps its own record of what each
+component's source really reaches for, follows it to the end, and installs
+everything in the result by name.
 
 `field`, `label` and `error` are there for the opposite reason: no Flux tag
 becomes any of them, but refit writes all three itself, around every control it
 [labels](#form-labels-and-errors).
 
-#### Two components are half JavaScript
+#### The modal and the select are half JavaScript
 
-The CLI installs only the Blade half in any meaningful sense. The other half
-lands in `resources/js` — a magic in `globals/`, an `Alpine.data()` in
-`components/` — and nothing imports it, so the module never reaches the bundle.
+Both are Blade *and* JavaScript, and `sheaf:install` writes both halves: the
+Blade into `resources/views/components/ui`, the JavaScript into `resources/js`.
+Only the Blade half lands somewhere Laravel finds on its own. JavaScript has to
+be imported from your entrypoint, and the one import an install ever writes is
+the one `sheaf:init` writes for its own `theme.js` — so the rest sits on disk,
+outside the bundle, defining nothing.
+
+The modal's half is an Alpine magic in `globals/modals.js`. The select's is the
+`Alpine.data()` its own markup names, in `components/select.js`. Either way the
+components render and the build passes; it breaks when the browser reaches an
+expression naming something that was never defined. For the modal that is a
+click, on "Enable 2FA" or "Delete account". For the select it is the `x-data`
+itself, so every select is a box that will not open.
 
 Refit imports both directories from your entrypoint, whatever they happen to
 hold, because a file in either is by definition something the page wants loaded
@@ -187,10 +230,13 @@ will not open.
 
 ### The parts that move rather than rename
 
-Most of a Flux view is a rename away from a Sheaf one. These are the places it is
-not, which is where a diff will look surprising.
+Most of the migration is a rename: `<flux:button>` becomes `<x-ui.button>` and
+its attributes carry across as they are. The sections below are the rest — the
+places where Sheaf needs the markup moved, wrapped, split into three tags, or
+rewritten in PHP instead.
 
-The full reasoning for each is in
+They are worth reading before you review the diff, because they are the parts
+that will look like more than a rename. The full reasoning for each is in
 [Component mapping](/docs/development/internals/component-mapping).
 
 #### The chrome is rewritten from stubs
@@ -202,10 +248,6 @@ either nesting, so three files are written from stubs instead:
 - `resources/views/layouts/app/sidebar.blade.php`
 - `resources/views/layouts/app/header.blade.php`
 - `resources/views/components/desktop-user-menu.blade.php`
-
-> [!IMPORTANT]
-> Anything you had customised in those three files is in your git history rather
-> than in the new ones. This is the main reason refit insists on a clean tree.
 
 The stubs are built entirely from components Sheaf ships. Because they render the
 main themselves, refit also drops the `<flux:main>` from

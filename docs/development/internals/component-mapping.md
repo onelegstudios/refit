@@ -210,6 +210,27 @@ components in a project and refit runs that CLI.
 Unlike the Flux manifest this needs no licence and no sidecar install —
 `sheafui/components` is public and MIT.
 
+### The dependency half of the manifest
+
+The same scan records what each component cannot render without, unioned from
+both halves of the registry: the `dependencies: internal:` list in a
+`config.yml`, and the `<x-ui.*>` tags in the component's own Blade. Both halves
+are needed because neither is complete on its own.
+
+When the manifest was last recorded, Sheaf shipped 61 components. Twenty-four of
+them render another component's tag; nineteen declare a dependency; and the two
+sets do not line up. Nine render something their config leaves out — the
+dropdown declares `icon` while its item renders `<x-ui.button.abstract>` for
+every row and wraps a `shortcut` in `<x-ui.kbd>`. Three point the other way,
+declaring a component their own Blade never writes, which costs an install and
+nothing else.
+
+So neither half can be trusted alone, and the union is the cheap side of the
+trade: a component installed for nothing is a file on disk, while a component
+missed is a view that throws. `Components::closure()` walks that union
+transitively, which is why the plan's install list is longer than the tags in a
+project's views.
+
 ## The order the passes run in
 
 Inside `Stage::Reconcile`, and it matters:
