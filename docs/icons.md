@@ -17,11 +17,11 @@ what it does to the project in a line under the list, as you move onto it.
 
 ## Staying on Flux
 
-| Choice | What happens |
-|---|---|
-| **Keep the mix** | Nothing changes — what a fresh starter kit gives you |
+| Choice             | What happens                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Keep the mix**   | Nothing changes — what a fresh starter kit gives you                                                          |
 | **Heroicons only** | Deletes the vendored Lucide overrides and points their usages at the Heroicons equivalents Flux already ships |
-| **Lucide only** | Generates a Flux override for every icon in use, translating names as it goes |
+| **Lucide only**    | Generates a Flux override for every icon in use, translating names as it goes                                 |
 
 The two directions are not symmetric. Going to Heroicons is subtraction: four
 files deleted, their usages renamed. Going to Lucide is generation: one override
@@ -32,13 +32,13 @@ file per icon, written from artwork refit bundles.
 Sheaf resolves icons through an `<x-ui.icon>` component that lives in your own
 codebase, so there is no override directory and nothing to generate.
 
-| Choice | What happens |
-|---|---|
+| Choice             | What happens                                                                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Heroicons only** | What Sheaf reads by default, and where a Flux kit almost entirely is already. The four vendored Lucide names are pointed back at Heroicons |
-| **Phosphor only** | The same, then every icon name is translated to Phosphor's spelling and prefixed with `ps:`, which is how Sheaf picks its provider |
+| **Phosphor only**  | The same, then every icon name is translated to Phosphor's spelling and prefixed with `ps:`, which is how Sheaf picks its provider         |
 
 The prefix alone would not be enough. The two sets agree on `check` and `folder`
-and disagree on nearly everything longer: Heroicons' `finger-print` is Phosphor's
+and disagree on nearly everything else: Heroicons' `finger-print` is Phosphor's
 `fingerprint`, `x-mark` is `x`, `cog` is `gear`, and every chevron is a caret.
 
 A prefixed name that was not translated resolves to a component that does not
@@ -46,7 +46,7 @@ exist, which takes the page down. So refit carries a translation table, the same
 way the Lucide direction does.
 
 A name outside that table keeps its Heroicons spelling, stays unprefixed, and
-goes on being drawn by Heroicons. It is reported with the files it was left in. A
+continues to be drawn by Heroicons. It is reported with the files it was left in. A
 page with two icon sets on it looks inconsistent; a page with a missing component
 does not render at all.
 
@@ -69,7 +69,7 @@ glyph at no size at all — `navlist.item` and `navbar.item`. See
 
 **Lucide is not offered under Sheaf.** It would need a third artwork mechanism —
 `blade-ui-kit/blade-icons` and the `bk:` name prefix — and a dependency you did
-not ask for. Nothing stops you doing it by hand afterwards.
+not ask for. Nothing stops you from doing it by hand afterward.
 
 ## Where names are read from
 
@@ -81,10 +81,6 @@ Icon names are read in all three forms the kit writes them:
 <flux:icon name="users" />
 ```
 
-An attribute has to be read together with the tag it sits on. `name` names an
-icon on `<flux:icon>` and nowhere else — treating it as an icon everywhere would
-rewrite the `name="email"` on every `<flux:input>` in the kit.
-
 Bound values (`:icon="$icon"`) and interpolated ones (`name="{{ $icon }}"`) hold
 an expression rather than a name, so they are left alone.
 
@@ -93,29 +89,30 @@ never silently dropped or guessed at.
 
 ## The icons Flux draws itself
 
-The rest of this page is about a Flux target. Sheaf's components are ordinary
-application Blade, so the scanner reads them like any other view.
+The rest of this page is about a Flux target.
 
-Going all-Lucide also covers the icons Flux renders from *inside* its own
+Going all-Lucide also covers the icons Flux renders from _inside_ its own
 components — the chevron on a `flux:select`, the eye on a `viewable` input.
+Without them, half your icons would follow the switch and half would not.
 
-Refit cannot rewrite vendor code, so it writes those overrides at the
-**Heroicons** name instead, and says so in the file:
+Flux resolves those names itself, so the override has to sit at the
+**Heroicons** name rather than the Lucide one. Every other generated file is
+named after the icon it draws. This one is not, and says so:
 
 ```blade
 {{-- Credit: Lucide (https://lucide.dev) --}}
 {{-- Lucide's "chevrons-up-down", overriding the Heroicons name Flux resolves internally. --}}
 ```
 
-Without that, half your icons would follow the switch and half would not.
-
 `flux:icon.loading` gets the same treatment. It is Flux's own spinner rather than
 a Heroicon, so the override is written at `loading` and your markup is left alone.
 It draws Lucide's `loader-circle`, with `animate-spin` so it still spins.
 
-Which icons Flux renders internally is read from the Flux package installed
-alongside your project, so it stays right as Flux changes, and it sees the
-`livewire/flux-pro` stubs when you have a licence.
+Which icons Flux renders internally is read from the Flux in your project's
+`vendor` directory at the moment refit runs, rather than from a list baked into
+refit, so a Flux newer than refit is still read correctly. Pro ships components
+of its own, which draw their own icons, so `livewire/flux-pro` is read as well
+when your project has a licence.
 
 When there is nothing to scan, refit falls back to the list recorded in
 `resources/flux/internal-icons.json`. That list covers both editions, so a
